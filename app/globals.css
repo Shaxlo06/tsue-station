@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+/* TSUE STATION — design tokens */
+:root {
+  --green-900: #09291f;
+  --green-800: #103d2e;
+  --lime: #c5f36b;
+  --soft-green: #e8f4e8;
+  --off-white: #f7f8f5;
+  --ink: #151a17;
+  --muted: #66736b;
+  --lavender: #eee6fa;
+  --sky: #e3f0fc;
+  --amber: #fff1d6;
+  --line: #dfe4dd;
+  --danger: #b42318;
+  --success: #17803d;
+}
+
+@theme inline {
+  --color-green-950: var(--green-900);
+  --color-brand: var(--green-800);
+  --color-brand-deep: var(--green-900);
+  --color-lime: var(--lime);
+  --color-soft-green: var(--soft-green);
+  --color-off-white: var(--off-white);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-lavender: var(--lavender);
+  --color-sky-soft: var(--sky);
+  --color-amber-soft: var(--amber);
+  --color-line: var(--line);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #fff;
+  color: var(--ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+:focus-visible {
+  outline: 2px solid var(--green-800);
+  outline-offset: 2px;
+}
+
+.on-dark :focus-visible,
+.on-dark:focus-visible {
+  outline-color: var(--lime);
+}
+
+::selection {
+  background: var(--lime);
+  color: var(--green-900);
+}
+
+/* Editorial type helpers */
+.display-xl {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 0.95;
+  font-size: clamp(2.75rem, 7vw, 6.5rem);
+}
+.display-lg {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-size: clamp(2.25rem, 5vw, 4.5rem);
+}
+.display-md {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+}
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.prose-ts p {
+  margin: 0 0 1em;
+  line-height: 1.7;
+}
+.prose-ts h2 {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 1.6em 0 0.6em;
+}
+.prose-ts ul {
+  list-style: disc;
+  padding-left: 1.25rem;
+  margin-bottom: 1em;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+
+/* Abstract brand pattern used where no real photograph exists (never presented as a TDIU photo) */
+.ts-pattern {
+  background-image:
+    radial-gradient(circle at 1px 1px, rgb(16 61 46 / 0.18) 1px, transparent 0);
+  background-size: 18px 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
