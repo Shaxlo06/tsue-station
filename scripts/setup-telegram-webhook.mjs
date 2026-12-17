@@ -1,7 +1,14 @@
-const [webhookUrl] = process.argv.slice(2);
+const [requestedWebhookUrl] = process.argv.slice(2);
+const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+const webhookUrl =
+  requestedWebhookUrl ??
+  (process.env.VERCEL_ENV === "production" && productionHost
+    ? `https://${productionHost}/api/telegram/webhook`
+    : undefined);
 
 if (!webhookUrl) {
-  throw new Error("Usage: node --env-file=.env.local scripts/setup-telegram-webhook.mjs <webhook-url>");
+  console.log("Telegram webhook setup skipped outside Vercel Production.");
+  process.exit(0);
 }
 
 const token = process.env.TELEGRAM_BOT_TOKEN;
