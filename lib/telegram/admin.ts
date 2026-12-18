@@ -30,7 +30,7 @@ export async function adminStatisticsText() {
 const sheets: Array<{ category: SurveyCategory; name: string; color: string }> = [
   { category: "student", name: "Talabalar", color: "FF70AD47" },
   { category: "researcher", name: "Ilmiy izlanuvchilar", color: "FF7030A0" },
-  { category: "staff", name: "Professor-o‘qituvchilar va xodimlar", color: "FF5B9BD5" },
+  { category: "staff", name: "Prof.-o‘qituvchilar va xodimlar", color: "FF5B9BD5" },
   { category: "partner", name: "Hamkor tashkilotlar", color: "FFFFC000" },
 ];
 
