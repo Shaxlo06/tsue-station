@@ -463,7 +463,10 @@ async function handleCallback(callback: TelegramCallbackQuery) {
 
   if (action === "review" && value === "confirm" && ["review", "edit_select"].includes(context.session.state)) {
     await completeSubmission(context.user.id);
-    await sendMessage(context.chatId, copy[localeOf(context.user)].completed, { replyMarkup: { remove_keyboard: true } });
+    await sendMessage(context.chatId, copy[localeOf(context.user)].completed, {
+      parseMode: "HTML",
+      replyMarkup: { remove_keyboard: true },
+    });
     return;
   }
 
