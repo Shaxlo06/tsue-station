@@ -5,6 +5,14 @@ export function validatePhone(value: string): string | null {
   return digits.length >= 7 && digits.length <= 15 ? phone : null;
 }
 
+export function isAdminTelegramId(value: string | number): boolean {
+  const candidate = String(value);
+  return (process.env.ADMIN_TELEGRAM_IDS ?? "")
+    .split(/[\s,;]+/)
+    .filter((item) => /^\d+$/.test(item))
+    .includes(candidate);
+}
+
 export function splitTelegramMessage(text: string, limit = 3900): string[] {
   if (text.length <= limit) return [text];
   const chunks: string[] = [];

@@ -9,7 +9,8 @@ import {
   researcherStatuses,
   type Locale,
 } from "@/lib/telegram/catalog";
-import { answerCallbackQuery, sendMessage } from "@/lib/telegram/api";
+import { adminKeyboard, adminReportFilename, adminStatisticsText, createAdminWorkbook } from "@/lib/telegram/admin";
+import { answerCallbackQuery, sendDocument, sendMessage } from "@/lib/telegram/api";
 import { copy, languageNames, surveyIntroductions } from "@/lib/telegram/i18n";
 import {
   awaitConfirmation,
@@ -32,7 +33,7 @@ import type {
   TelegramUpdate,
   TelegramUser,
 } from "@/lib/telegram/types";
-import { safeTelegramId, splitTelegramMessage, validatePhone } from "@/lib/telegram/utils";
+import { isAdminTelegramId, safeTelegramId, splitTelegramMessage, validatePhone } from "@/lib/telegram/utils";
 
 type Context = { user: TelegramUser; session: TelegramSession; chatId: string };
 
@@ -361,6 +362,15 @@ async function handleText(context: Context, text: string) {
 
 async function handleMessage(message: TelegramMessage) {
   if (!message.from || message.chat.type !== "private") return;
+  if (message.text && /^\/admin(?:@\w+)?(?:\s|$)/.test(message.text)) {
+    const chatId = safeTelegramId(message.chat.id);
+    if (!isAdminTelegramId(message.from.id)) {
+      await sendMessage(chatId, "⛔ Administrator huquqi mavjud emas.");
+      return;
+    }
+    await sendMessage(chatId, "🔐 <b>Administrator menyusi</b>", { parseMode: "HTML", replyMarkup: adminKeyboard });
+    return;
+  }
   if (message.text && /^\/start(?:@\w+)?(?:\s|$)/.test(message.text)) {
     await handleStart(message);
     return;
@@ -380,6 +390,22 @@ async function handleMessage(message: TelegramMessage) {
 async function handleCallback(callback: TelegramCallbackQuery) {
   await answerCallbackQuery(callback.id);
   if (!callback.message || callback.message.chat.type !== "private" || !callback.data) return;
+  if (callback.data.startsWith("admin:")) {
+    const chatId = safeTelegramId(callback.message.chat.id);
+    if (!isAdminTelegramId(callback.from.id)) {
+      await sendMessage(chatId, "⛔ Administrator huquqi mavjud emas.");
+      return;
+    }
+    if (callback.data === "admin:stats") {
+      await sendMessage(chatId, await adminStatisticsText(), { parseMode: "HTML", replyMarkup: adminKeyboard });
+      return;
+    }
+    if (callback.data === "admin:excel") {
+      await sendMessage(chatId, "⏳ Excel hisobot tayyorlanmoqda...");
+      await sendDocument(chatId, await createAdminWorkbook(), adminReportFilename());
+      return;
+    }
+  }
   const context = await contextFor(callback.from, callback.message.chat.id);
   const [action, value, extra] = callback.data.split(":");
 

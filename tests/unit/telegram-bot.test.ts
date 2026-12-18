@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from "vitest";
 import { categories, locales, questionsFor, researcherStatuses, surveyQuestions } from "@/lib/telegram/catalog";
 import { parseTelegramUpdate, verifyWebhookSecret } from "@/lib/telegram/webhook";
-import { splitTelegramMessage, validatePhone } from "@/lib/telegram/utils";
+import { isAdminTelegramId, splitTelegramMessage, validatePhone } from "@/lib/telegram/utils";
 
 describe("Telegram survey catalog", () => {
   it("contains exactly the required 36 category questions", () => {
@@ -34,6 +34,14 @@ describe("Telegram survey catalog", () => {
 });
 
 describe("Telegram input helpers", () => {
+  afterEach(() => delete process.env.ADMIN_TELEGRAM_IDS);
+
+  it("checks administrator IDs from the environment", () => {
+    process.env.ADMIN_TELEGRAM_IDS = "123, 456;789";
+    expect(isAdminTelegramId(456)).toBe(true);
+    expect(isAdminTelegramId(999)).toBe(false);
+  });
+
   it("accepts reasonable manual phone formats and rejects malformed values", () => {
     expect(validatePhone("+998 90 123-45-67")).toBe("+998 90 123-45-67");
     expect(validatePhone("901234567")).toBe("901234567");

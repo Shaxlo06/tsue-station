@@ -34,3 +34,24 @@ export function answerCallbackQuery(callbackQueryId: string) {
   return telegramRequest("answerCallbackQuery", { callback_query_id: callbackQueryId });
 }
 
+export async function sendDocument(chatId: string, document: Buffer, filename: string) {
+  const token = process.env.TELEGRAM_BOT_TOKEN;
+  if (!token) throw new Error("TELEGRAM_BOT_TOKEN is not configured");
+  const form = new FormData();
+  form.append("chat_id", chatId);
+  form.append(
+    "document",
+    new Blob([new Uint8Array(document)], {
+      type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    }),
+    filename,
+  );
+  const response = await fetch(`https://api.telegram.org/bot${token}/sendDocument`, {
+    method: "POST",
+    body: form,
+    cache: "no-store",
+  });
+  const result = (await response.json().catch(() => null)) as { ok?: boolean; description?: string } | null;
+  if (!response.ok || !result?.ok) throw new Error(`Telegram API sendDocument failed: ${result?.description ?? response.status}`);
+}
+

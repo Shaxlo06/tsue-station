@@ -4,7 +4,7 @@ import { claimUpdate, finishUpdate, maintenanceCleanup, releaseUpdate } from "@/
 import { parseTelegramUpdate, verifyWebhookSecret } from "@/lib/telegram/webhook";
 
 export const runtime = "nodejs";
-export const maxDuration = 30;
+export const maxDuration = 60;
 
 export async function POST(request: Request) {
   if (!verifyWebhookSecret(request)) return NextResponse.json({ error: "unauthorized" }, { status: 401 });

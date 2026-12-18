@@ -1,6 +1,6 @@
 import "server-only";
 import { createSupabaseAdminClient } from "@/lib/supabase/server";
-import type { Locale, SurveyCategory } from "@/lib/telegram/catalog";
+import { categories, type Locale, type SurveyCategory } from "@/lib/telegram/catalog";
 import type { SessionState, SurveyAnswer, SurveyQuestion, SurveyStatus, TelegramSession, TelegramUser } from "@/lib/telegram/types";
 
 function db() {
@@ -162,4 +162,75 @@ export async function awaitConfirmation(userId: string, category: SurveyCategory
 export async function completeSubmission(userId: string) {
   const { error } = await db().rpc("complete_telegram_survey", { p_user_id: userId });
   fail("complete survey submission", error);
+}
+
+export type AdminStats = {
+  total: number;
+  categories: Record<SurveyCategory, number>;
+  completed: number;
+  inProgress: number;
+};
+
+export type ExportUser = Pick<
+  TelegramUser,
+  "id" | "full_name" | "phone" | "telegram_username" | "user_category" | "completed_at"
+> & { user_category: SurveyCategory };
+
+export type ExportResponse = { user_id: string; question_id: string; response_text: string };
+
+export async function getAdminStats(): Promise<AdminStats> {
+  const client = db();
+  const results = await Promise.all([
+    client.from("telegram_users").select("id", { count: "exact", head: true }),
+    client.from("telegram_users").select("id", { count: "exact", head: true }).eq("user_category", "student"),
+    client.from("telegram_users").select("id", { count: "exact", head: true }).eq("user_category", "staff"),
+    client.from("telegram_users").select("id", { count: "exact", head: true }).eq("user_category", "researcher"),
+    client.from("telegram_users").select("id", { count: "exact", head: true }).eq("user_category", "partner"),
+    client.from("telegram_sessions").select("id", { count: "exact", head: true }).eq("survey_status", "completed"),
+    client
+      .from("telegram_sessions")
+      .select("id", { count: "exact", head: true })
+      .in("survey_status", ["in_progress", "awaiting_confirmation"]),
+  ]);
+  results.forEach((result) => fail("count admin statistics", result.error));
+  const [total, student, staff, researcher, partner, completed, inProgress] = results.map((result) => result.count ?? 0);
+  return { total, categories: { student, staff, researcher, partner }, completed, inProgress };
+}
+
+export async function getCompletedSurveyExport() {
+  const client = db();
+  const users: ExportUser[] = [];
+  const pageSize = 100;
+  for (let from = 0; ; from += pageSize) {
+    const result = await client
+      .from("telegram_users")
+      .select("id,full_name,phone,telegram_username,user_category,completed_at")
+      .eq("personal_data_consent", true)
+      .not("completed_at", "is", null)
+      .order("id")
+      .range(from, from + pageSize - 1);
+    fail("read completed survey users", result.error);
+    const page = (result.data ?? []).filter((item) => item.user_category) as ExportUser[];
+    users.push(...page);
+    if ((result.data?.length ?? 0) < pageSize) break;
+  }
+
+  const responses: ExportResponse[] = [];
+  for (let start = 0; start < users.length; start += pageSize) {
+    const ids = users.slice(start, start + pageSize).map((user) => user.id);
+    for (let from = 0; ids.length; from += 1000) {
+      const result = await client
+        .from("survey_responses")
+        .select("user_id,question_id,response_text")
+        .in("user_id", ids)
+        .order("user_id")
+        .range(from, from + 999);
+      fail("read completed survey responses", result.error);
+      responses.push(...((result.data ?? []) as ExportResponse[]));
+      if ((result.data?.length ?? 0) < 1000) break;
+    }
+  }
+
+  const questions = await Promise.all(categories.map((category) => getQuestions(category)));
+  return { users, responses, questions: questions.flat() };
 }
