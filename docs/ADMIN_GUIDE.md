@@ -5,18 +5,9 @@
 There is no default account or password, and public registration can never grant an administrator role.
 
 1. Register at `/register` with the owner's real e-mail and confirm it.
-2. In Supabase → SQL Editor run (replace the address). It reads `auth.users`, because users cannot edit it, and only
-   accepts a confirmed address:
-
-   ```sql
-   insert into public.user_roles (profile_id, role_code)
-   select id, 'super_admin' from auth.users
-    where lower(email) = lower('<owner e-mail>') and email_confirmed_at is not null
-   on conflict do nothing;
-   ```
-
-   `node scripts/build-full-setup.mjs --admin-email <address> --out <file>` puts the same step into the setup file.
-   Never commit that file.
+2. In Supabase → SQL Editor run `supabase/grant-super-admin.sql` with `OWNER_EMAIL` replaced. It accepts only a confirmed
+   address in `auth.users`, stores the role against the account's UUID and lists everyone with admin access.
+   Never commit a copy that contains a real address.
 
 3. Sign in and open `/admin`. Grant further roles in Admin → Users.
 

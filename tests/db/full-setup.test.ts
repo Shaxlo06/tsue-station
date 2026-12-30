@@ -139,6 +139,32 @@ describe("full-setup.sql", { timeout: 60_000 }, () => {
     for (const q of [`insert into public.user_roles (profile_id, role_code) values ('${attacker}', 'super_admin')`, `update public.user_roles set role_code = 'super_admin'`]) await expect(as("authenticated", attacker, q)).rejects.toThrow(/permission denied/);
   });
 
+  it("grant-super-admin.sql binds the role to one confirmed UUID and otherwise changes nothing", async () => {
+    const { db, run, as, addUser } = await database({ defaultPrivileges: true });
+    await run(buildFullSetup());
+    const template = fs.readFileSync(path.join(process.cwd(), "supabase", "grant-super-admin.sql"), "utf8");
+    expect(template).toContain("lower('OWNER_EMAIL')");
+    const grant = template.replace("OWNER_EMAIL", OWNER);
+    const roles = async () => (await db.query(`select profile_id, role_code from public.user_roles order by role_code, profile_id`)).rows;
+    const other = await addUser("other@test.uz", true);
+    await db.query(`update public.profiles set email = $1 where id = $2`, [OWNER, other]);
+    const before = await roles();
+    await expect(run(grant)).rejects.toThrow(/no account is registered/);
+    const owner = await addUser("Owner@Test.uz", false);
+    await expect(run(grant)).rejects.toThrow(/not confirmed/);
+    expect((await roles()).length).toBe(before.length + 1); // only the owner's own applicant role
+    await db.query(`update auth.users set email_confirmed_at = now() where id = $1`, [owner]);
+    await run(grant);
+    const result = (await run(grant)).at(-1)!.rows;
+    expect(result).toMatchObject([{ user_uuid: owner, email: "Owner@Test.uz", role_code: "super_admin", is_active: true }]);
+    expect((await db.query(`select 1 from public.audit_logs`)).rows).toHaveLength(1);
+    // the role follows the UUID, not the address
+    await db.query(`update auth.users set email = 'new@test.uz' where id = $1`, [owner]);
+    await db.query(`update auth.users set email = $1 where id = $2`, [OWNER, other]);
+    expect(await as("authenticated", owner, `select public.is_staff() as s`)).toEqual([{ s: true }]);
+    expect(await as("authenticated", other, `select public.is_staff() as s`)).toEqual([{ s: false }]);
+  });
+
   it.each([true, false])("API roles get exactly the access the website needs (default privileges: %s)", async (defaultPrivileges) => {
     const { db, run, as, addUser } = await database({ defaultPrivileges });
     await run(sql);
