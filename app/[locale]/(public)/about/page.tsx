@@ -22,7 +22,7 @@ export default async function AboutPage({ params }: PageProps) {
     <>
       <PageHeader eyebrow={t("meta.orgFull")} title={t("pages.aboutTitle")} text={t("pages.aboutLead")} />
       <Container className="grid gap-12 py-16 lg:grid-cols-2 lg:items-center">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-3xl lg:max-w-md">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-[32px] lg:max-w-md">
           <Image src="/images/tsue-building.webp" alt={t("home.heroCaption")} fill sizes="(min-width:1024px) 450px, 100vw" className="object-cover object-[50%_40%]" />
         </div>
         <div>
@@ -43,8 +43,8 @@ export default async function AboutPage({ params }: PageProps) {
             ))}
           </div>
           <dl className="mt-12 grid grid-cols-2 gap-6 md:grid-cols-4">
-            {([[stats.startups, "statsStartups"], [stats.programs, "statsPrograms"], [stats.mentors, "statsMentors"], [stats.partners, "statsPartners"]] as const).map(([v, k]) => (
-              <div key={k}><dd className="font-[family-name:var(--font-display)] text-5xl font-semibold text-brand">{v}</dd><dt className="mt-1 text-sm text-muted">{t(`home.${k}`)}</dt></div>
+            {([[stats.startups, "statsStartups"], [stats.active, "statsPrograms"], [stats.mentors, "statsMentors"], [stats.partners, "statsPartners"]] as const).map(([v, k]) => (
+              <div key={k}><dd className="font-display text-5xl font-semibold text-brand">{v}</dd><dt className="mt-1 text-sm text-muted">{t(`home.${k}`)}</dt></div>
             ))}
           </dl>
         </Container>

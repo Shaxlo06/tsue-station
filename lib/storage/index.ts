@@ -95,3 +95,19 @@ export async function uploadPublicImage(objectPath: string, bytes: Buffer, conte
   writeDemoObject(PUBLIC_BUCKET, objectPath, bytes);
   return `/api/media/${objectPath}`;
 }
+
+export type MediaObject = { path: string; url: string; size: number; createdAt: string | null };
+
+/** Files uploaded through the admin panel (public-media/cms). */
+export async function listPublicMedia(limit = 48, offset = 0): Promise<MediaObject[]> {
+  if (getAppMode() === "supabase") {
+    const bucket = createSupabaseAdminClient().storage.from(PUBLIC_BUCKET);
+    const { data, error } = await bucket.list("cms", { limit, offset, sortBy: { column: "created_at", order: "desc" } });
+    if (error) throw new Error(error.message);
+    return (data ?? []).filter((o) => o.id).map((o) => ({ path: `cms/${o.name}`, url: bucket.getPublicUrl(`cms/${o.name}`).data.publicUrl, size: Number((o.metadata as { size?: number } | null)?.size ?? 0), createdAt: o.created_at ?? null }));
+  }
+  const dir = demoPath(PUBLIC_BUCKET, "cms");
+  if (!fs.existsSync(dir)) return [];
+  return fs.readdirSync(dir).map((name) => ({ name, stat: fs.statSync(path.join(dir, name)) })).sort((a, b) => b.stat.mtimeMs - a.stat.mtimeMs).slice(offset, offset + limit)
+    .map(({ name, stat }) => ({ path: `cms/${name}`, url: `/api/media/cms/${name}`, size: stat.size, createdAt: stat.mtime.toISOString() }));
+}

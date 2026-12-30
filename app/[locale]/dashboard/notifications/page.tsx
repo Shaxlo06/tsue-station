@@ -23,7 +23,7 @@ export default async function NotificationsPage({ params }: PageProps) {
           {items.map((n) => {
             const r = renderNotification(n, t);
             const body = (
-              <div className={cn("flex gap-4 p-5", !n.read_at && "bg-soft-green/40")}>
+              <div className={cn("flex gap-4 p-5", !n.read_at && "bg-tint/40")}>
                 <span className={cn("mt-1.5 h-2 w-2 shrink-0 rounded-full", n.read_at ? "bg-line" : "bg-brand")} aria-hidden />
                 <div className="min-w-0">
                   <p className={cn("text-sm", !n.read_at && "font-semibold")}>{r.title}{!n.read_at ? <span className="sr-only"> ({t("common.unread")})</span> : null}</p>

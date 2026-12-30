@@ -1,10 +1,10 @@
 import { cn } from "@/lib/utils";
 
-export function Badge({ className, tone = "neutral", ...props }: React.HTMLAttributes<HTMLSpanElement> & { tone?: "neutral" | "green" | "lime" | "amber" | "red" | "blue" | "lavender" | "dark" }) {
+export function Badge({ className, tone = "neutral", ...props }: React.HTMLAttributes<HTMLSpanElement> & { tone?: "neutral" | "brand" | "accent" | "amber" | "red" | "blue" | "lavender" | "dark" }) {
   const tones = {
     neutral: "bg-off-white text-ink border-line",
-    green: "bg-soft-green text-brand border-brand/15",
-    lime: "bg-lime text-brand-deep border-transparent",
+    brand: "bg-tint text-brand border-brand/15",
+    accent: "bg-accent text-brand-deep border-transparent",
     amber: "bg-amber-soft text-[#7a4d00] border-[#f0d9a8]",
     red: "bg-[#fdecea] text-danger border-[#f5c2bc]",
     blue: "bg-sky-soft text-[#1d4f85] border-[#c4dcf3]",
@@ -38,16 +38,16 @@ export function Card({ className, ...props }: React.HTMLAttributes<HTMLDivElemen
 }
 
 export function Container({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn("mx-auto w-full max-w-[1320px] px-5 md:px-8", className)} {...props} />;
+  return <div className={cn("mx-auto w-full max-w-7xl px-4 md:px-6", className)} {...props} />;
 }
 
 export function SectionHeading({ eyebrow, title, text, action, className, dark }: { eyebrow?: string; title: string; text?: string; action?: React.ReactNode; className?: string; dark?: boolean }) {
   return (
-    <div className={cn("mb-10 flex flex-col gap-6 md:mb-14 md:flex-row md:items-end md:justify-between", className)}>
+    <div className={cn("mb-8 flex items-start justify-between gap-6", className)}>
       <div className="max-w-3xl">
-        {eyebrow ? <p className={cn("eyebrow mb-4", dark ? "text-lime" : "text-brand")}>{eyebrow}</p> : null}
+        {eyebrow ? <p className={cn("eyebrow mb-4", dark ? "text-accent" : "text-brand")}>{eyebrow}</p> : null}
         <h2 className={cn("display-md", dark ? "text-white" : "text-ink")}>{title}</h2>
-        {text ? <p className={cn("mt-4 max-w-2xl text-lg leading-relaxed", dark ? "text-white/70" : "text-muted")}>{text}</p> : null}
+        {text ? <p className={cn("mt-3 max-w-3xl text-lg", dark ? "text-white/70" : "text-muted")}>{text}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
@@ -56,11 +56,11 @@ export function SectionHeading({ eyebrow, title, text, action, className, dark }
 
 export function PageHeader({ eyebrow, title, text, children }: { eyebrow?: string; title: string; text?: string; children?: React.ReactNode }) {
   return (
-    <section className="border-b border-line bg-off-white pt-32 pb-14 md:pt-40 md:pb-20">
+    <section className="pt-28 pb-6 md:pt-36 md:pb-8">
       <Container>
-        {eyebrow ? <p className="eyebrow mb-5 text-brand">{eyebrow}</p> : null}
+        {eyebrow ? <p className="eyebrow mb-3 text-brand">{eyebrow}</p> : null}
         <h1 className="display-lg max-w-4xl">{title}</h1>
-        {text ? <p className="mt-6 max-w-2xl text-lg leading-relaxed text-muted">{text}</p> : null}
+        {text ? <p className="mt-4 max-w-3xl text-lg text-muted">{text}</p> : null}
         {children}
       </Container>
     </section>

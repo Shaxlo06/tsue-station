@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   BarChart3, Bell, BookOpen, Briefcase, Building2, CalendarDays, ClipboardCheck, Coins, FileText, FlaskConical, FolderKanban, GraduationCap, Handshake, Inbox,
-  LayoutDashboard, LogOut, Mail, Menu, Newspaper, Plug, PlusCircle, Rocket, Settings, Shield, Sparkles, Trophy, User, UserCog, Users, X, Layers, Megaphone, type LucideIcon,
+  LayoutDashboard, LogOut, Mail, Menu, Newspaper, Plug, PlusCircle, Images, Rocket, ScrollText, Settings, Tags, Shield, Sparkles, Trophy, User, UserCog, Users, X, Layers, Megaphone, type LucideIcon,
 } from "lucide-react";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { Wordmark } from "@/components/layout/wordmark";
@@ -18,7 +18,7 @@ const ICONS: Record<string, LucideIcon> = {
   overview: LayoutDashboard, projects: FolderKanban, new: PlusCircle, documents: FileText, mentorship: GraduationCap, evaluations: ClipboardCheck, notifications: Bell,
   profile: User, investor: Coins, partner: Handshake, admin: Shield, applications: Inbox, students: GraduationCap, staff: Briefcase, researchers: FlaskConical,
   partnerProjects: Handshake, programs: Layers, investors: Coins, partners: Building2, pilots: Rocket, investments: Coins, commercialization: Sparkles, competitions: Trophy,
-  events: CalendarDays, news: Newspaper, users: UserCog, reports: BarChart3, content: BookOpen, integrations: Plug, settings: Settings, mentors: Users, messages: Mail, broadcast: Megaphone,
+  events: CalendarDays, news: Newspaper, users: UserCog, reports: BarChart3, content: BookOpen, integrations: Plug, settings: Settings, mentors: Users, messages: Mail, broadcast: Megaphone, categories: Tags, media: Images, audit: ScrollText,
 };
 
 export type NavItem = { href: string; label: string; icon: string; badge?: number; group?: string; exact?: boolean };
@@ -55,12 +55,12 @@ export function AppShell({ items, user, title, children, variant = "light" }: { 
               aria-current={active ? "page" : undefined}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
-                dark ? (active ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/5 hover:text-white") : active ? "bg-soft-green font-medium text-brand" : "text-ink/75 hover:bg-off-white hover:text-ink",
+                dark ? (active ? "bg-white/10 text-white" : "text-white/70 hover:bg-white/5 hover:text-white") : active ? "bg-tint font-medium text-brand" : "text-ink/75 hover:bg-off-white hover:text-ink",
               )}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden />
               <span className="flex-1 truncate">{item.label}</span>
-              {item.badge ? <span className="rounded-full bg-lime px-1.5 text-xs font-semibold text-brand-deep">{item.badge}</span> : null}
+              {item.badge ? <span className="rounded-full bg-accent px-1.5 text-xs font-semibold text-brand-deep">{item.badge}</span> : null}
             </Link>
           </div>
         );
@@ -71,7 +71,7 @@ export function AppShell({ items, user, title, children, variant = "light" }: { 
   const footer = (
     <div className={cn("border-t p-4", dark ? "border-white/10" : "border-line")}>
       <div className="flex items-center gap-3">
-        <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-semibold", dark ? "bg-lime text-brand-deep" : "bg-brand text-white")}>{initials(user.name || user.email)}</span>
+        <span className={cn("grid h-9 w-9 shrink-0 place-items-center rounded-full text-xs font-semibold", dark ? "bg-accent text-brand-deep" : "bg-brand text-white")}>{initials(user.name || user.email)}</span>
         <div className="min-w-0 flex-1">
           <p className={cn("truncate text-sm font-medium", dark && "text-white")}>{user.name || user.email}</p>
           <p className={cn("truncate text-xs", dark ? "text-white/50" : "text-muted")}>{user.roleLabel}</p>
@@ -132,7 +132,7 @@ export function PageTitle({ title, text, actions }: { title: string; text?: stri
   return (
     <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="text-3xl font-bold">{title}</h1>
         {text ? <p className="mt-1 text-muted">{text}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap gap-2">{actions}</div> : null}

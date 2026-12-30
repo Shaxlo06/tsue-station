@@ -26,7 +26,7 @@ export default async function EvaluationsPage({ params }: PageProps) {
               </div>
               <div className="flex items-center gap-2">
                 {e.total_score != null ? <span className="font-mono text-sm">{e.total_score}</span> : null}
-                <Badge tone={e.status === "submitted" ? "green" : e.conflict_of_interest ? "red" : "amber"}>{t(`dashboard.eval_${e.status}`)}</Badge>
+                <Badge tone={e.status === "submitted" ? "brand" : e.conflict_of_interest ? "red" : "amber"}>{t(`dashboard.eval_${e.status}`)}</Badge>
               </div>
             </Link>
           ))}

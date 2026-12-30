@@ -19,7 +19,7 @@ export default async function NewsPage({ params, searchParams }: PageProps) {
   const news = await listNews(page, 9);
   return (
     <>
-      <PageHeader eyebrow="TSUE STATION" title={t("pages.newsTitle")} text={t("pages.newsText")} />
+      <PageHeader title={t("pages.newsTitle")} text={t("pages.newsText")} />
       <Container className="py-14 md:py-20">
         {news.items.length ? <div className="grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">{news.items.map((n) => <NewsCard key={n.id} item={n} locale={locale} />)}</div> : <EmptyState title={t("common.emptyTitle")} text={t("home.newsEmpty")} />}
         <Pagination page={news.page} total={news.total} pageSize={news.pageSize} basePath={localePath(locale, "/news")} query={{}} locale={locale} />

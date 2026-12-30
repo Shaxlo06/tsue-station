@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { ActionResult } from "@/lib/actions";
 
-type Variant = "primary" | "lime" | "outline" | "ghost" | "danger" | "link";
+type Variant = "primary" | "accent" | "outline" | "ghost" | "danger" | "link";
 
 /** Runs a bound server action; optional inline confirmation (no browser dialogs). */
 export function ActionButton({ action, label, variant = "outline", size = "sm", confirm, successMessage, redirectTo }: { action: () => Promise<ActionResult<unknown>>; label: string; variant?: Variant; size?: "sm" | "md" | "lg"; confirm?: string; successMessage?: string; redirectTo?: string }) {

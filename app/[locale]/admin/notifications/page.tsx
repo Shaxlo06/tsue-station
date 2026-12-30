@@ -27,7 +27,7 @@ export default async function AdminNotifications({ params }: PageProps) {
           <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-semibold">{t("admin.outbox")}</h2>{can(session.roles, "integrations.manage") ? <ActionButton action={dispatchNowAction} label={t("admin.dispatchNow")} /> : null}</div>
           <p className="mb-3 text-xs text-muted">{t("admin.outboxNote")}</p>
           <ul className="divide-y divide-line text-sm">
-            {outbox.map((o) => <li key={o.id} className="flex items-center justify-between py-2"><span>{o.channel} · {formatDateTime(o.created_at, locale)}{o.last_error ? <span className="block text-xs text-danger">{o.last_error}</span> : null}</span><Badge tone={o.status === "sent" ? "green" : o.status === "failed" ? "red" : "neutral"}>{o.status} · {o.attempts}</Badge></li>)}
+            {outbox.map((o) => <li key={o.id} className="flex items-center justify-between py-2"><span>{o.channel} · {formatDateTime(o.created_at, locale)}{o.last_error ? <span className="block text-xs text-danger">{o.last_error}</span> : null}</span><Badge tone={o.status === "sent" ? "brand" : o.status === "failed" ? "red" : "neutral"}>{o.status} · {o.attempts}</Badge></li>)}
             {!outbox.length ? <li className="py-6 text-center text-muted">—</li> : null}
           </ul>
         </Card>

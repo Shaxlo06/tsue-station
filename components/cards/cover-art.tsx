@@ -2,11 +2,10 @@ import Image from "next/image";
 import { cn, initials } from "@/lib/utils";
 
 const PALETTES = [
-  ["bg-soft-green", "text-brand"],
-  ["bg-lavender", "text-[#4b3577]"],
-  ["bg-amber-soft", "text-[#7a4d00]"],
-  ["bg-sky-soft", "text-[#1d4f85]"],
-  ["bg-brand", "text-lime"],
+  ["bg-tint", "text-brand"],
+  ["bg-off-white", "text-brand-deep"],
+  ["bg-sky-soft", "text-brand-bright"],
+  ["bg-brand", "text-accent"],
 ];
 
 function hash(s: string) {
@@ -31,7 +30,7 @@ export function CoverArt({ src, alt, label, className, sizes = "(min-width: 1024
   return (
     <div className={cn("relative overflow-hidden", bg, className)} role="img" aria-label={alt}>
       <div className="absolute inset-0 ts-pattern opacity-60" aria-hidden />
-      <div className={cn("absolute bottom-0 right-5 translate-y-[18%] font-[family-name:var(--font-display)] text-[9rem] font-bold leading-none tracking-tighter", fg)} aria-hidden>
+      <div className={cn("absolute bottom-0 right-5 translate-y-[18%] font-display text-[9rem] font-bold leading-none tracking-tighter", fg)} aria-hidden>
         {(initials(label) || "T").slice(0, 1)}
       </div>
       <div className={cn("absolute left-5 top-5 h-3 w-3 rounded-full", fg.replace("text-", "bg-"))} aria-hidden />

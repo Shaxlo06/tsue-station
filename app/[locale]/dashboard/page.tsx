@@ -35,7 +35,7 @@ export default async function DashboardHome({ params, searchParams }: PageProps)
         {kpis.map(([label, value]) => (
           <Card key={label} className="p-5">
             <p className="text-sm text-muted">{label}</p>
-            <p className="mt-2 font-[family-name:var(--font-display)] text-4xl font-semibold">{value}</p>
+            <p className="mt-2 font-display text-4xl font-semibold">{value}</p>
           </Card>
         ))}
       </div>
@@ -61,7 +61,7 @@ export default async function DashboardHome({ params, searchParams }: PageProps)
           <Card className="p-6">
             <h2 className="mb-4 text-lg font-semibold">{t("dashboard.meetings")}</h2>
             {upcoming.length ? (
-              <ul className="space-y-3">{upcoming.map((s) => <li key={s.id} className="rounded-lg bg-soft-green p-3 text-sm"><p className="font-medium">{s.topic}</p><p className="text-xs text-muted">{formatDateTime(s.scheduled_at, locale)} · {s.project} · {s.mentor}</p></li>)}</ul>
+              <ul className="space-y-3">{upcoming.map((s) => <li key={s.id} className="rounded-lg bg-tint p-3 text-sm"><p className="font-medium">{s.topic}</p><p className="text-xs text-muted">{formatDateTime(s.scheduled_at, locale)} · {s.project} · {s.mentor}</p></li>)}</ul>
             ) : <p className="text-sm text-muted">{t("dashboard.noMeetings")}</p>}
           </Card>
           <Card className="p-6">

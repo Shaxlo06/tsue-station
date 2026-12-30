@@ -6,7 +6,7 @@ import type { Permission } from "@/lib/auth/permissions";
  * content module (programs, events, news, partners, mentors, investors, funding, ...).
  * Client-safe: contains no server code.
  */
-export type FieldType = "text" | "textarea" | "i18n" | "i18n-textarea" | "select" | "tags" | "date" | "datetime" | "number" | "boolean" | "image" | "slug" | "project" | "email" | "url";
+export type FieldType = "text" | "textarea" | "i18n" | "i18n-textarea" | "select" | "tags" | "date" | "datetime" | "number" | "boolean" | "image" | "slug" | "project" | "email" | "url" | "relation" | "lines" | "team";
 
 export interface FieldDef {
   name: string;
@@ -17,6 +17,8 @@ export interface FieldDef {
   optionsPrefix?: string; // i18n prefix for option labels
   help?: string;
   slugFrom?: string;
+  relation?: { table: string; value: "id" | "code"; label: string };
+  virtual?: boolean; // form-only value, translated to columns in lib/services/cms.ts
   private?: boolean; // never shown publicly (marked in UI)
 }
 
@@ -33,12 +35,95 @@ export interface ResourceDef {
   readOnly?: boolean;
   allowCreate?: boolean;
   searchCols?: string[];
+  statusOptions?: readonly string[]; // enables the status filter on the list page
 }
 
 const status: FieldDef = { name: "status", label: "common.status", type: "select", options: CONTENT_STATUSES, optionsPrefix: "contentStatus", required: true };
 const publishAt: FieldDef = { name: "publish_at", label: "Publish at (scheduled)", type: "datetime" };
 
+const COMPETITION: FieldDef = { name: "competition_id", label: "admin.competition", type: "relation", relation: { table: "competitions", value: "id", label: "title" }, required: true };
+
+export const PUBLICATION_STATES = ["draft", "published", "archived"] as const;
+
 export const RESOURCES: Record<string, ResourceDef> = {
+  startups: {
+    key: "startups",
+    table: "projects",
+    title: "nav.startups",
+    permission: "projects.publish",
+    titleField: "name",
+    orderBy: { col: "display_order", ascending: true },
+    list: ["name", "industry_code", "stage", "display_order", "is_featured", "publication"],
+    searchCols: ["name", "tagline"],
+    statusOptions: PUBLICATION_STATES,
+    fields: [
+      { name: "name", label: "admin.startup.name", type: "text", required: true },
+      { name: "slug", label: "Slug", type: "slug", slugFrom: "name", required: true },
+      { name: "publication", label: "common.status", type: "select", options: PUBLICATION_STATES, optionsPrefix: "contentStatus", required: true, virtual: true },
+      { name: "is_featured", label: "admin.isFeatured", type: "boolean" },
+      { name: "logo_url", label: "Logo", type: "image" },
+      { name: "cover_url", label: "Cover image", type: "image" },
+      { name: "industry_code", label: "common.category", type: "relation", relation: { table: "industries", value: "code", label: "name_uz" } },
+      { name: "supporting_org", label: "admin.startup.supportingOrg", type: "text" },
+      { name: "short_description", label: "admin.startup.short", type: "i18n-textarea" },
+      { name: "full_description", label: "admin.startup.full", type: "i18n-textarea" },
+      { name: "founder", label: "admin.startup.founder", type: "text" },
+      { name: "faculty", label: "forms.faculty", type: "text" },
+      { name: "public_team", label: "pages.team", type: "team", help: "admin.teamFormat" },
+      { name: "achievements", label: "pages.achievements", type: "lines", help: "admin.startup.achievementsHint" },
+      { name: "stage", label: "admin.projectStage", type: "select", options: PROJECT_STAGES.filter((x) => x !== "archived"), optionsPrefix: "stages", required: true },
+      { name: "mentor_id", label: "admin.startup.mentor", type: "relation", relation: { table: "mentors", value: "id", label: "full_name" } },
+      { name: "program_id", label: "pages.program", type: "relation", relation: { table: "programs", value: "id", label: "title" } },
+      { name: "launch_date", label: "admin.startup.launchDate", type: "date" },
+      { name: "website", label: "links.website", type: "url" },
+      { name: "demo_url", label: "links.demo_url", type: "url" },
+      { name: "github_url", label: "links.github_url", type: "url" },
+      { name: "telegram_url", label: "links.telegram_url", type: "url" },
+      { name: "instagram_url", label: "links.instagram_url", type: "url" },
+      { name: "app_store_url", label: "links.app_store_url", type: "url" },
+      { name: "google_play_url", label: "links.google_play_url", type: "url" },
+      { name: "video_url", label: "links.video_url", type: "url" },
+      { name: "display_order", label: "Sort order", type: "number" },
+    ],
+  },
+  categories: {
+    key: "categories",
+    table: "industries",
+    title: "admin.menu.categories",
+    permission: "content.manage",
+    titleField: "name_uz",
+    orderBy: { col: "sort_order", ascending: true },
+    list: ["name_uz", "name_en", "name_ru", "sort_order"],
+    searchCols: ["name_uz", "name_en", "name_ru"],
+    fields: [
+      { name: "name_uz", label: "admin.nameUz", type: "text", required: true },
+      { name: "name_en", label: "admin.nameEn", type: "text", required: true },
+      { name: "name_ru", label: "admin.nameRu", type: "text", required: true },
+      { name: "code", label: "Slug", type: "slug", slugFrom: "name_uz", required: true },
+      { name: "sort_order", label: "Sort order", type: "number" },
+    ],
+  },
+  "competition-criteria": {
+    key: "competition-criteria",
+    table: "competition_criteria",
+    title: "admin.criteria",
+    permission: "content.manage",
+    titleField: "name",
+    orderBy: { col: "sort_order", ascending: true },
+    list: ["name", "max_points", "sort_order"],
+    fields: [COMPETITION, { name: "name", label: "Name", type: "i18n", required: true }, { name: "max_points", label: "admin.maxPoints", type: "number", required: true }, { name: "sort_order", label: "Sort order", type: "number" }],
+  },
+  "competition-jury": {
+    key: "competition-jury",
+    table: "competition_jury",
+    title: "admin.jury",
+    permission: "content.manage",
+    titleField: "full_name",
+    orderBy: { col: "sort_order", ascending: true },
+    list: ["full_name", "position"],
+    searchCols: ["full_name"],
+    fields: [COMPETITION, { name: "full_name", label: "forms.fullName", type: "text", required: true }, { name: "position", label: "common.position", type: "text" }, { name: "sort_order", label: "Sort order", type: "number" }],
+  },
   programs: {
     key: "programs",
     table: "programs",
@@ -58,6 +143,7 @@ export const RESOURCES: Record<string, ResourceDef> = {
       { name: "cover_url", label: "Cover image", type: "image" },
       { name: "application_state", label: "common.status", type: "select", options: PROGRAM_APPLICATION_STATES, required: true },
       { name: "deadline", label: "common.deadline", type: "date" },
+      { name: "completed_at", label: "admin.completedAt", type: "date", help: "admin.completedHint" },
       { name: "sort_order", label: "Sort order", type: "number" },
       status,
       publishAt,
@@ -100,8 +186,15 @@ export const RESOURCES: Record<string, ResourceDef> = {
       { name: "slug", label: "Slug", type: "slug", slugFrom: "title", required: true },
       { name: "summary", label: "Summary", type: "i18n-textarea" },
       { name: "description", label: "Description", type: "i18n-textarea" },
+      { name: "rules", label: "pages.rules", type: "i18n-textarea" },
+      { name: "eligibility", label: "pages.eligibility", type: "i18n-textarea" },
       { name: "prize", label: "pages.prize", type: "i18n" },
+      { name: "categories", label: "admin.menu.categories", type: "tags" },
+      { name: "registration_starts_at", label: "pages.registrationStart", type: "date" },
       { name: "registration_deadline", label: "pages.registrationDeadline", type: "date" },
+      { name: "application_questions", label: "admin.applicationQuestions", type: "i18n-textarea", help: "admin.applicationQuestionsHint" },
+      { name: "results", label: "pages.results", type: "i18n-textarea" },
+      { name: "results_published", label: "admin.resultsPublished", type: "boolean" },
       { name: "starts_at", label: "Starts at", type: "datetime" },
       { name: "ends_at", label: "Ends at", type: "datetime" },
       { name: "cover_url", label: "Cover image", type: "image" },
@@ -308,6 +401,8 @@ export const RESOURCES: Record<string, ResourceDef> = {
     ],
   },
 };
+
+for (const def of Object.values(RESOURCES)) if (!def.statusOptions && def.fields.includes(status)) def.statusOptions = CONTENT_STATUSES;
 
 export function getResource(key: string): ResourceDef | null {
   return Object.prototype.hasOwnProperty.call(RESOURCES, key) ? RESOURCES[key] : null;

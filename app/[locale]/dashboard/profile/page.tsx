@@ -23,7 +23,7 @@ export default async function ProfilePage({ params }: PageProps) {
         <div className="space-y-6">
           <Card className="p-6">
             <h2 className="mb-3 text-lg font-semibold">{t("admin.rolesLabel")}</h2>
-            <div className="flex flex-wrap gap-2">{session.roles.map((r) => <Badge key={r} tone="green">{t(`roles.${r}`)}</Badge>)}</div>
+            <div className="flex flex-wrap gap-2">{session.roles.map((r) => <Badge key={r} tone="brand">{t(`roles.${r}`)}</Badge>)}</div>
             <p className="mt-3 text-xs text-muted">{t("dashboard.rolesNote")}</p>
           </Card>
           <Card className="p-6">

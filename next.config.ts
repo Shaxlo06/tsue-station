@@ -31,6 +31,14 @@ const supabaseHost = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   turbopack: { root: process.cwd() },
+  // Admin image uploads go through server actions (default limit is 1 MB; Vercel allows 4.5 MB).
+  experimental: { serverActions: { bodySizeLimit: "4.5mb" } },
+  async redirects() {
+    return [
+      { source: "/challenges", destination: "/competitions", permanent: true },
+      { source: "/:locale(en|ru)/challenges", destination: "/:locale/competitions", permanent: true },
+    ];
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: supabaseHost ? [{ protocol: "https", hostname: supabaseHost, pathname: "/storage/v1/object/public/**" }] : [],

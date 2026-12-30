@@ -46,3 +46,8 @@ export function initials(name: string | null | undefined) {
 export function isFuture(iso: string | null | undefined) {
   return Boolean(iso) && new Date(iso as string).getTime() > Date.now();
 }
+
+/** Defence in depth for links read from the database: only http(s) URLs are ever rendered. */
+export function safeExternalUrl(value: string | null | undefined): string | null {
+  return value && /^https?:\/\/[^\s]+$/i.test(value) ? value : null;
+}

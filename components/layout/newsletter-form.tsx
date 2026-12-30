@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 export function NewsletterForm() {
   const { t, locale } = useI18n();
   return (
-    <ActionForm action={subscribeNewsletter} successClassName="text-lime">
+    <ActionForm action={subscribeNewsletter} successClassName="text-accent">
       {({ pending, fieldError }) => (
         <>
           <input type="hidden" name="locale" value={locale} />
@@ -24,9 +24,9 @@ export function NewsletterForm() {
               autoComplete="email"
               placeholder={t("footer.newsletterPlaceholder")}
               aria-invalid={Boolean(fieldError("email"))}
-              className="h-11 flex-1 rounded-full border border-white/25 bg-white/5 px-5 text-sm text-white placeholder:text-white/50 focus:border-lime focus:outline-none"
+              className="h-11 flex-1 rounded-full border border-white/25 bg-white/5 px-5 text-sm text-white placeholder:text-white/50 focus:border-accent focus:outline-none"
             />
-            <Button type="submit" variant="lime" className="h-11" disabled={pending}>
+            <Button type="submit" variant="accent" className="h-11" disabled={pending}>
               {t("footer.subscribe")}
             </Button>
           </div>

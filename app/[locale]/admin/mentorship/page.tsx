@@ -44,7 +44,7 @@ export default async function AdminMentorship({ params }: PageProps) {
                   <td className="px-4 py-3">{m[a.mentor_id]}</td>
                   <td className="px-4 py-3 font-mono">{ss.filter((x) => x.status === "completed").length}/{ss.length}</td>
                   <td className="px-4 py-3 font-mono">{ts.filter((x) => x.status === "done").length}/{ts.length}</td>
-                  <td className="px-4 py-3"><Badge tone={a.status === "active" ? "green" : "neutral"}>{a.status}</Badge></td>
+                  <td className="px-4 py-3"><Badge tone={a.status === "active" ? "brand" : "neutral"}>{a.status}</Badge></td>
                   <td className="px-4 py-3 text-muted">{formatDate(a.created_at, locale)}</td>
                 </tr>
               );

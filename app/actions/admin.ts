@@ -9,11 +9,12 @@ import { saveCriterion } from "@/lib/services/evaluations";
 import { setUserActive, setUserRole } from "@/lib/services/users";
 import { broadcast } from "@/lib/services/notifications";
 import { forwardInvestmentRequest } from "@/lib/services/investors";
-import { deleteResource, saveResource, saveSection, saveSettings } from "@/lib/services/cms";
+import { deleteResource, moveStartup, saveResource, setStartupFlags, saveSection, saveSettings } from "@/lib/services/cms";
 import { dispatchOutbox } from "@/lib/services/dispatch";
 import { getResource } from "@/lib/admin/resources";
 import { ServiceError } from "@/lib/services/errors";
-import { APPLICATION_STATUSES, PROJECT_STAGES, ROLES, type ApplicationStatus, type ProjectStage, type Role } from "@/lib/constants";
+import { deleteMedia, uploadMedia } from "@/lib/services/media";
+import { APPLICATION_STATUSES, OPPORTUNITIES, PROJECT_STAGES, ROLES, type ApplicationStatus, type ProjectStage, type Role } from "@/lib/constants";
 import { slugify } from "@/lib/utils";
 
 const revalidateAll = () => revalidatePath("/", "layout");
@@ -219,4 +220,46 @@ export async function saveHeroAction(_: unknown, form: FormData): Promise<Action
     await saveSection(actor, "hero", { label: field("label"), title1: field("title1"), title2: field("title2"), text: field("text"), imageUrl: imageUrl || undefined }, status);
     revalidateAll();
   }, "admin.saved");
+}
+
+const STARTUP_CHANGES = ["publish", "unpublish", "archive", "feature", "unfeature"] as const;
+export async function startupFlagAction(id: string, change: (typeof STARTUP_CHANGES)[number]): Promise<ActionResult> {
+  return runAction(async () => {
+    const actor = await requirePermission("projects.publish");
+    if (!STARTUP_CHANGES.includes(change)) throw new ServiceError("validation.invalid");
+    await setStartupFlags(actor, z.string().uuid().parse(id), change);
+    revalidateAll();
+  }, "admin.saved");
+}
+
+export async function moveStartupAction(id: string, direction: -1 | 1): Promise<ActionResult> {
+  return runAction(async () => {
+    await moveStartup(await requirePermission("projects.publish"), z.string().uuid().parse(id), direction === -1 ? -1 : 1);
+    revalidateAll();
+  }, "admin.saved");
+}
+
+export async function saveOpportunitiesAction(_: unknown, form: FormData): Promise<ActionResult> {
+  return runAction(async () => {
+    const actor = await requirePermission("content.manage");
+    const state = z.enum(["available", "planned", "hidden"]);
+    await saveSection(actor, "opportunities", Object.fromEntries(OPPORTUNITIES.map((k) => [k, state.parse(form.get(k))])), "published");
+    revalidateAll();
+  }, "admin.saved");
+}
+
+export async function uploadMediaAction(_: unknown, form: FormData): Promise<ActionResult> {
+  return runAction(async () => {
+    const file = form.get("file");
+    if (!(file instanceof File) || !file.size) throw new ServiceError("validation.checkFields", 400, { file: "validation.required" });
+    await uploadMedia(await requirePermission("content.manage"), file);
+    revalidateAll();
+  }, "admin.saved");
+}
+
+export async function deleteMediaAction(path: string): Promise<ActionResult> {
+  return runAction(async () => {
+    await deleteMedia(await requirePermission("content.manage"), path);
+    revalidateAll();
+  }, "admin.deleted");
 }

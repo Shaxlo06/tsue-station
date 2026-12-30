@@ -14,18 +14,19 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
   const L = (p: string) => localePath(locale, p);
   const socials = Object.entries(social).filter(([, url]) => typeof url === "string" && /^https?:\/\//.test(url));
   const columns = [
-    { title: t("footer.explore"), links: [[t("nav.startups"), "/startups"], [t("nav.programs"), "/programs"], [t("nav.research"), "/research"], [t("nav.competitions"), "/competitions"]] },
+    { title: t("footer.explore"), links: [[t("nav.startups"), "/startups"], [t("nav.programs"), "/programs"], [t("nav.research"), "/research"], [t("nav.academy"), "/academy"], [t("nav.challenges"), "/competitions"], [t("nav.apply"), "/apply"]] },
     { title: t("footer.community"), links: [[t("nav.mentors"), "/mentors"], [t("nav.investors"), "/investors"], [t("nav.partners"), "/partners"], [t("nav.events"), "/events"]] },
     { title: t("footer.center"), links: [[t("nav.aboutCenter"), "/about"], [t("nav.team"), "/team"], [t("nav.news"), "/news"], [t("nav.contact"), "/contact"]] },
   ];
   return (
     <footer className="bg-brand-deep text-white on-dark">
-      <Container className="pt-20 pb-10">
+      <Container className="pt-16 pb-8 md:pt-20">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <p className="text-sm text-white/60">{t("meta.orgFull")}</p>
-            <h2 className="mt-6 text-2xl font-semibold tracking-tight">{t("footer.newsletterTitle")}</h2>
-            <p className="mt-2 max-w-md text-sm text-white/60">{t("footer.newsletterText")}</p>
+            <Wordmark tone="light" />
+            <p className="mt-5 max-w-md text-white/70">{t("meta.orgFull")}</p>
+            <h2 className="mt-10 text-xl font-bold">{t("footer.newsletterTitle")}</h2>
+            <p className="mt-2 max-w-md text-sm text-white/70">{t("footer.newsletterText")}</p>
             <div className="mt-6 max-w-md">
               <NewsletterForm />
             </div>
@@ -33,7 +34,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-3 lg:col-span-7">
             {columns.map((col) => (
               <div key={col.title}>
-                <h3 className="eyebrow mb-4 text-lime">{col.title}</h3>
+                <h3 className="eyebrow mb-4 text-accent">{col.title}</h3>
                 <ul className="space-y-2.5">
                   {col.links.map(([label, href]) => (
                     <li key={href}>
@@ -46,7 +47,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
               </div>
             ))}
             <div className="col-span-2 sm:col-span-3">
-              <h3 className="eyebrow mb-4 text-lime">{t("pages.contactInfo")}</h3>
+              <h3 className="eyebrow mb-4 text-accent">{t("pages.contactInfo")}</h3>
               {contact.address || contact.email || contact.phone ? (
                 <ul className="space-y-1.5 text-sm text-white/80">
                   {contact.address ? <li>{contact.address}</li> : null}
@@ -66,13 +67,13 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
                   ) : null}
                 </ul>
               ) : (
-                <p className="text-sm text-white/50">{t("pages.contactNotSet")}</p>
+                <p className="text-sm text-white/65">{t("pages.contactNotSet")}</p>
               )}
               {socials.length ? (
                 <ul className="mt-5 flex flex-wrap gap-2" aria-label={t("footer.social")}>
                   {socials.map(([key, url]) => (
                     <li key={key}>
-                      <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full border border-white/20 px-3 py-1 text-xs hover:border-lime hover:text-lime">
+                      <a href={url} target="_blank" rel="noopener noreferrer" className="inline-flex rounded-full border border-white/20 px-3 py-1 text-xs hover:border-accent hover:text-accent">
                         {SOCIAL_LABELS[key] ?? key}
                       </a>
                     </li>
@@ -82,10 +83,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
             </div>
           </div>
         </div>
-        <div className="mt-20 overflow-hidden">
-          <Wordmark tone="light" size="xl" />
-        </div>
-        <div className="mt-10 flex flex-col gap-4 border-t border-white/10 pt-6 text-xs text-white/50 md:flex-row md:items-center md:justify-between">
+        <div className="mt-16 flex flex-col gap-4 border-t border-white/10 pt-6 text-xs text-white/65 md:flex-row md:items-center md:justify-between">
           <p>
             © {new Date().getFullYear()} TSUE STATION · {t("meta.orgFull")}. {t("common.copyright")}
           </p>

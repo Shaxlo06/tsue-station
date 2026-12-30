@@ -5,8 +5,8 @@ import { useI18n } from "@/components/providers/i18n-provider";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { AdminForm } from "./admin-forms";
-import { broadcastAction, saveCriterionAction, saveHeroAction, saveSettingsAction } from "@/app/actions/admin";
-import { ROLES } from "@/lib/constants";
+import { broadcastAction, saveCriterionAction, saveHeroAction, saveOpportunitiesAction, saveSettingsAction } from "@/app/actions/admin";
+import { OPPORTUNITIES, ROLES } from "@/lib/constants";
 import { locales } from "@/lib/i18n/config";
 
 export function CriterionForm({ c }: { c?: { id: string; code: string; name: Record<string, string>; max_points: number; sort_order: number; is_active: boolean } }) {
@@ -54,6 +54,24 @@ export function SettingsForm({ group, fields, values }: { group: "contact" | "so
           {fields.map((f) => (
             <Field key={f.name} label={f.label} htmlFor={`s-${group}-${f.name}`}>
               {f.type === "textarea" ? <Textarea id={`s-${group}-${f.name}`} name={f.name} rows={3} defaultValue={String(values[f.name] ?? "")} /> : <Input id={`s-${group}-${f.name}`} name={f.name} type={f.type ?? "text"} defaultValue={String(values[f.name] ?? "")} />}
+            </Field>
+          ))}
+          <Button type="submit" size="sm" disabled={pending}>{t("common.save")}</Button>
+        </>
+      )}
+    </AdminForm>
+  );
+}
+
+export function OpportunitiesForm({ values }: { values: Record<string, string> }) {
+  const { t } = useI18n();
+  return (
+    <AdminForm action={saveOpportunitiesAction} className="space-y-3">
+      {({ pending }) => (
+        <>
+          {OPPORTUNITIES.map((k) => (
+            <Field key={k} label={t(`opportunities.${k}.title`)} htmlFor={`op-${k}`}>
+              <Select id={`op-${k}`} name={k} defaultValue={values[k] ?? "planned"}>{(["available", "planned", "hidden"] as const).map((o) => <option key={o} value={o}>{t(`opportunities.${o}`)}</option>)}</Select>
             </Field>
           ))}
           <Button type="submit" size="sm" disabled={pending}>{t("common.save")}</Button>

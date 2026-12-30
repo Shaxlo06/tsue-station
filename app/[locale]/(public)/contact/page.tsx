@@ -17,7 +17,7 @@ export default async function ContactPage({ params }: PageProps) {
   const has = contact.address || contact.email || contact.phone;
   return (
     <>
-      <PageHeader eyebrow="TSUE STATION" title={t("pages.contactTitle")} text={t("pages.contactText")} />
+      <PageHeader title={t("pages.contactTitle")} text={t("pages.contactText")} />
       <Container className="grid gap-14 py-14 lg:grid-cols-[1fr_380px]">
         <ContactForm />
         <aside className="h-fit rounded-2xl bg-off-white p-6">

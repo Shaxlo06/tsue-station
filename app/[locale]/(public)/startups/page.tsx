@@ -4,7 +4,7 @@ import { Container, EmptyState, PageHeader } from "@/components/ui/misc";
 import { Input, Select } from "@/components/ui/form";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
-import { listProjects, listProjectYears, listPrograms } from "@/lib/services/content";
+import { categoryName, getCategories, listProjects, listProjectYears, listPrograms } from "@/lib/services/content";
 import { getT, tr } from "@/lib/i18n/messages";
 import { localePath } from "@/lib/i18n/config";
 import { pageMeta, resolveLocale, sp, type PageProps } from "@/lib/i18n/server";
@@ -21,9 +21,10 @@ export default async function StartupsPage({ params, searchParams }: PageProps) 
   const locale = await resolveLocale(params);
   const t = getT(locale);
   const q = await searchParams;
-  const filters = { q: sp(q.q), category: sp(q.category), industry: sp(q.industry), stage: sp(q.stage), program: sp(q.program), tech: sp(q.tech), year: sp(q.year), sort: (sp(q.sort) as "newest" | "oldest" | "alpha") ?? "newest" };
+  const filters = { q: sp(q.q), category: sp(q.category), industry: sp(q.industry), stage: sp(q.stage), program: sp(q.program), tech: sp(q.tech), year: sp(q.year), sort: (["newest", "oldest", "alpha"] as const).find((x) => x === sp(q.sort)) ?? ("featured" as const) };
   const page = Math.max(1, Number(sp(q.page)) || 1);
-  const [result, programs, years] = await Promise.all([listProjects({ ...filters, page }), listPrograms(), listProjectYears()]);
+  const [result, programs, years, categories] = await Promise.all([listProjects({ ...filters, page }), listPrograms(), listProjectYears(), getCategories()]);
+  const industries = categories.length ? categories.map((c) => ({ code: c.code, label: categoryName(categories, c.code, locale) ?? c.code })) : INDUSTRIES.map((c) => ({ code: c as string, label: t(`industries.${c}`) }));
   const base = localePath(locale, "/startups");
   const active = Object.entries(filters).filter(([k, v]) => v && k !== "sort").length;
 
@@ -40,7 +41,7 @@ export default async function StartupsPage({ params, searchParams }: PageProps) 
         <label htmlFor="f-industry" className="mb-1 block text-xs font-medium text-muted">{t("pages.industry")}</label>
         <Select id="f-industry" name="industry" defaultValue={filters.industry ?? ""}>
           <option value="">{t("common.all")}</option>
-          {INDUSTRIES.map((c) => <option key={c} value={c}>{t(`industries.${c}`)}</option>)}
+          {industries.map((c) => <option key={c.code} value={c.code}>{c.label}</option>)}
         </Select>
       </div>
       <div>
@@ -73,14 +74,15 @@ export default async function StartupsPage({ params, searchParams }: PageProps) 
 
   return (
     <>
-      <PageHeader eyebrow="TSUE STATION" title={t("pages.startupsTitle")} text={t("pages.startupsText")} />
-      <Container className="py-12 md:py-16">
+      <PageHeader title={t("pages.startupsTitle")} text={t("pages.startupsText")} />
+      <Container className="pt-4 pb-16 md:pb-24">
         <form method="get" action={base} className="mb-10" role="search">
           <div className="flex flex-col gap-3 md:flex-row">
             <label htmlFor="f-q" className="sr-only">{t("common.search")}</label>
             <Input id="f-q" name="q" type="search" defaultValue={filters.q ?? ""} placeholder={t("common.searchPlaceholder")} className="h-12 md:flex-1" />
             <label htmlFor="f-sort" className="sr-only">{t("common.sort")}</label>
             <Select id="f-sort" name="sort" defaultValue={filters.sort} className="h-12 md:w-48">
+              <option value="featured">{t("pages.sortFeatured")}</option>
               <option value="newest">{t("common.newest")}</option>
               <option value="oldest">{t("common.oldest")}</option>
               <option value="alpha">{t("common.alphabetical")}</option>
@@ -100,7 +102,7 @@ export default async function StartupsPage({ params, searchParams }: PageProps) 
         </form>
         <p className="mb-6 text-sm text-muted" aria-live="polite">{t("common.total")}: {result.total}</p>
         {result.items.length ? (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {result.items.map((p) => <ProjectCard key={p.id} project={p} locale={locale} />)}
           </div>
         ) : (

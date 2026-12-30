@@ -43,7 +43,7 @@ export function EvaluationForm({ evaluationId, criteria, initial, locked }: { ev
 
   return (
     <fieldset disabled={locked || pending} className="space-y-6">
-      {locked ? <p className="rounded-lg bg-soft-green p-3 text-sm">{t("dashboard.evaluationLocked")}</p> : null}
+      {locked ? <p className="rounded-lg bg-tint p-3 text-sm">{t("dashboard.evaluationLocked")}</p> : null}
       <label className="flex items-start gap-3 rounded-xl border border-line p-4 text-sm">
         <Checkbox checked={conflict} onChange={(e) => setConflict(e.target.checked)} className="mt-0.5" />
         <span><span className="font-medium">{t("dashboard.conflict")}</span><span className="block text-muted">{t("dashboard.conflictHelp")}</span></span>
@@ -55,11 +55,11 @@ export function EvaluationForm({ evaluationId, criteria, initial, locked }: { ev
           {criteria.map((c) => (
             <div key={c.id} className="grid items-center gap-3 p-4 sm:grid-cols-[1fr_220px_70px]">
               <label htmlFor={`s-${c.id}`} className="text-sm font-medium">{c.name}</label>
-              <input id={`s-${c.id}`} type="range" min={0} max={c.max_points} step={1} value={scores[c.id] ?? 0} onChange={(e) => setScores((s) => ({ ...s, [c.id]: Number(e.target.value) }))} className="accent-[#103d2e]" />
+              <input id={`s-${c.id}`} type="range" min={0} max={c.max_points} step={1} value={scores[c.id] ?? 0} onChange={(e) => setScores((s) => ({ ...s, [c.id]: Number(e.target.value) }))} className="accent-[#003b81]" />
               <span className="text-right font-mono text-sm">{scores[c.id] ?? 0} / {c.max_points}</span>
             </div>
           ))}
-          <div className="flex items-center justify-between bg-off-white p-4"><span className="font-semibold">{t("common.score")}</span><span className="font-[family-name:var(--font-display)] text-2xl font-semibold" aria-live="polite">{total} / 100</span></div>
+          <div className="flex items-center justify-between bg-off-white p-4"><span className="font-semibold">{t("common.score")}</span><span className="font-display text-2xl font-semibold" aria-live="polite">{total} / 100</span></div>
         </div>
       )}
       <div className="grid gap-4 sm:grid-cols-[240px_1fr]">

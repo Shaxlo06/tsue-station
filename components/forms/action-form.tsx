@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { submitWithoutReset } from "@/components/forms/submit";
 import { useI18n } from "@/components/providers/i18n-provider";
 import type { ActionResult } from "@/lib/actions";
 import { cn } from "@/lib/utils";
@@ -21,7 +22,7 @@ export function ActionForm({ action, children, className, resetOnSuccess = true,
     return key ? t(key) : undefined;
   };
   return (
-    <form ref={ref} action={formAction} className={className} noValidate>
+    <form ref={ref} action={formAction} onSubmit={submitWithoutReset(formAction)} className={className} noValidate>
       {/* honeypot */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       {children({ pending, fieldError })}

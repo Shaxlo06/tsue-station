@@ -1,8 +1,9 @@
 import { ResourceFormPage } from "@/lib/admin/form-page";
-import { resolveLocale, type PageProps } from "@/lib/i18n/server";
+import { resolveLocale, sp, type PageProps } from "@/lib/i18n/server";
 
-export default async function NewResource({ params }: PageProps<{ resource: string }>) {
+export default async function NewResource({ params, searchParams }: PageProps<{ resource: string }>) {
   const locale = await resolveLocale(params);
   const { resource } = await params;
-  return <ResourceFormPage locale={locale} resource={resource} id={null} />;
+  const competition = sp((await searchParams).competition);
+  return <ResourceFormPage locale={locale} resource={resource} id={null} initial={competition && /^[0-9a-f-]{36}$/i.test(competition) ? { competition_id: competition } : undefined} />;
 }

@@ -19,7 +19,7 @@ export function getAppMode(): AppMode {
 }
 
 export function siteUrl() {
-  return (process.env.NEXT_PUBLIC_SITE_URL || "https://tsuestation.com").replace(/\/$/, "");
+  return (process.env.NEXT_PUBLIC_SITE_URL || "https://tsue-station.uz").replace(/\/$/, "");
 }
 
 export function maxUploadMb() {

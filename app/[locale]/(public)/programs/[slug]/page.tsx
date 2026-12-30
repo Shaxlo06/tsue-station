@@ -37,10 +37,10 @@ export default async function ProgramPage({ params }: PageProps<{ slug: string }
             <h1 className="display-lg mt-5">{title}</h1>
             {tr(program.summary, locale) ? <p className="mt-5 max-w-2xl text-xl text-white/75">{tr(program.summary, locale)}</p> : null}
             {program.application_state === "open" ? (
-              <Link href={localePath(locale, `/apply?program=${program.id}`)} className={buttonVariants({ variant: "lime", size: "lg", className: "mt-8" })}>{t("pages.programApplyCta")}</Link>
+              <Link href={localePath(locale, `/apply?program=${program.id}`)} className={buttonVariants({ variant: "accent", size: "lg", className: "mt-8" })}>{t("pages.programApplyCta")}</Link>
             ) : null}
           </div>
-          <CoverArt src={program.cover_url} alt={title} label={title} className="aspect-[4/3] rounded-3xl" sizes="420px" priority />
+          <CoverArt src={program.cover_url} alt={title} label={title} className="aspect-[4/3] rounded-[32px]" sizes="420px" priority />
         </Container>
       </header>
       <Container className="grid gap-14 py-16 lg:grid-cols-[1fr_320px]">

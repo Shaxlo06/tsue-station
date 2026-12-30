@@ -22,13 +22,13 @@ export default async function MentorPage({ params }: PageProps<{ slug: string }>
   if (!mentor) notFound();
   return (
     <Container className="grid gap-12 pt-32 pb-20 md:pt-40 lg:grid-cols-[380px_1fr]">
-      <CoverArt src={mentor.photo_url} alt={mentor.full_name} label={mentor.full_name} className="aspect-[4/5] rounded-3xl" sizes="380px" priority />
+      <CoverArt src={mentor.photo_url} alt={mentor.full_name} label={mentor.full_name} className="aspect-[4/5] rounded-[32px]" sizes="380px" priority />
       <div>
         <Link href={localePath(locale, "/mentors")} className="text-sm text-muted hover:text-ink">← {t("pages.mentorsTitle")}</Link>
         <h1 className="display-lg mt-6 flex flex-wrap items-center gap-3">{mentor.full_name}{mentor.is_demo ? <DemoBadge /> : null}</h1>
         <p className="mt-4 text-xl text-muted">{[mentor.position, mentor.organization].filter(Boolean).join(" · ")}</p>
         {mentor.expertise?.length ? (
-          <div className="mt-8"><h2 className="eyebrow mb-3 text-brand">{t("common.expertise")}</h2><div className="flex flex-wrap gap-2">{mentor.expertise.map((e) => <Badge key={e} tone="green">{t.has(`industries.${e}`) ? t(`industries.${e}`) : e}</Badge>)}</div></div>
+          <div className="mt-8"><h2 className="eyebrow mb-3 text-brand">{t("common.expertise")}</h2><div className="flex flex-wrap gap-2">{mentor.expertise.map((e) => <Badge key={e} tone="brand">{t.has(`industries.${e}`) ? t(`industries.${e}`) : e}</Badge>)}</div></div>
         ) : null}
         {tr(mentor.bio, locale) ? <div className="prose-ts mt-8 text-lg">{tr(mentor.bio, locale).split(/\n\n+/).map((p, i) => <p key={i}>{p}</p>)}</div> : null}
         {tr(mentor.experience, locale) ? <div className="mt-8"><h2 className="eyebrow mb-3 text-brand">{t("common.experience")}</h2><p className="text-lg leading-relaxed">{tr(mentor.experience, locale)}</p></div> : null}

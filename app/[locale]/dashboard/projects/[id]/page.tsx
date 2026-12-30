@@ -103,9 +103,9 @@ export default async function ProjectDetail({ params, searchParams }: PageProps<
           </Card>
           {project ? (
             <Card className="p-6">
-              <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-semibold">{t("dashboard.milestones")}</h2><Badge tone="green">{t(`stages.${project.stage}`)}</Badge></div>
+              <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-semibold">{t("dashboard.milestones")}</h2><Badge tone="brand">{t(`stages.${project.stage}`)}</Badge></div>
               {milestones.length ? (
-                <ul className="space-y-2">{milestones.map((m) => <li key={m.id} className="flex items-center justify-between gap-3 rounded-lg border border-line p-3 text-sm"><span><span className="font-medium">{m.title}</span>{m.due_date ? <span className="ml-2 text-xs text-muted">{formatDate(m.due_date, locale)}</span> : null}</span><Badge tone={m.status === "done" ? "green" : m.status === "in_progress" ? "blue" : "neutral"}>{t(`dashboard.ms_${m.status}`)}</Badge></li>)}</ul>
+                <ul className="space-y-2">{milestones.map((m) => <li key={m.id} className="flex items-center justify-between gap-3 rounded-lg border border-line p-3 text-sm"><span><span className="font-medium">{m.title}</span>{m.due_date ? <span className="ml-2 text-xs text-muted">{formatDate(m.due_date, locale)}</span> : null}</span><Badge tone={m.status === "done" ? "brand" : m.status === "in_progress" ? "blue" : "neutral"}>{t(`dashboard.ms_${m.status}`)}</Badge></li>)}</ul>
               ) : <p className="text-sm text-muted">{t("dashboard.noMilestones")}</p>}
               {project.is_published ? <Link href={L(`/startups/${project.slug}`)} className="mt-4 inline-block text-sm text-brand underline">{t("dashboard.publicPage")} ↗</Link> : <p className="mt-4 text-xs text-muted">{t("dashboard.notPublished")}</p>}
             </Card>
@@ -120,7 +120,7 @@ export default async function ProjectDetail({ params, searchParams }: PageProps<
                     {r.message ? <p className="mt-1 text-muted">{r.message}</p> : null}
                     {r.status === "awaiting_consent" ? (
                       <div className="mt-3 flex gap-2"><ActionButton action={consentAction.bind(null, r.id, true)} label={t("dashboard.consentYes")} variant="primary" /><ActionButton action={consentAction.bind(null, r.id, false)} label={t("dashboard.consentNo")} /></div>
-                    ) : <Badge className="mt-2" tone={r.status === "approved" ? "green" : "neutral"}>{t(`dashboard.reqStatus_${r.status}`)}</Badge>}
+                    ) : <Badge className="mt-2" tone={r.status === "approved" ? "brand" : "neutral"}>{t(`dashboard.reqStatus_${r.status}`)}</Badge>}
                   </li>
                 ))}
               </ul>

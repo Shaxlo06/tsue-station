@@ -53,7 +53,7 @@ export function MentorshipPanel({ a }: { a: Assignment }) {
                 <p className="font-medium">{s.topic}</p>
                 <p className="text-xs text-muted">{s.when}</p>
                 <div className="mt-2 flex items-center gap-2">
-                  <Badge tone={s.status === "completed" ? "green" : s.status === "cancelled" ? "neutral" : "blue"}>{t(`dashboard.session_${s.status}`)}</Badge>
+                  <Badge tone={s.status === "completed" ? "brand" : s.status === "cancelled" ? "neutral" : "blue"}>{t(`dashboard.session_${s.status}`)}</Badge>
                   {a.canManage && s.status === "planned" ? (
                     <>
                       <button type="button" className="text-xs text-brand underline" disabled={pending} onClick={() => run(() => updateSessionAction(s.id, { status: "completed" }))}>{t("dashboard.markDone")}</button>
@@ -118,7 +118,7 @@ export function MentorshipPanel({ a }: { a: Assignment }) {
           <h3 className="mb-3 text-sm font-semibold uppercase tracking-wide text-muted">{t("dashboard.messages")}</h3>
           <ul className="max-h-72 flex-1 space-y-2 overflow-y-auto">
             {a.messages.map((m) => (
-              <li key={m.id} className={`rounded-lg p-3 text-sm ${m.mine ? "ml-6 bg-soft-green" : "mr-6 bg-off-white"}`}>
+              <li key={m.id} className={`rounded-lg p-3 text-sm ${m.mine ? "ml-6 bg-tint" : "mr-6 bg-off-white"}`}>
                 <p className="text-xs font-medium text-muted">{m.author} · {m.when}</p>
                 <p className="mt-1 whitespace-pre-line">{m.body}</p>
               </li>

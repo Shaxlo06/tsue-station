@@ -20,7 +20,7 @@ export default async function AdminHome({ params }: PageProps) {
         {kpis.map(([label, value]) => (
           <Card key={label} className="p-4">
             <p className="text-xs text-muted">{label}</p>
-            <p className="mt-1 font-[family-name:var(--font-display)] text-3xl font-semibold">{value}</p>
+            <p className="mt-1 font-display text-3xl font-semibold">{value}</p>
           </Card>
         ))}
       </div>
@@ -30,7 +30,7 @@ export default async function AdminHome({ params }: PageProps) {
           <Card className="p-6"><h2 className="mb-4 font-semibold">{t("admin.charts.byCategory")}</h2><Donut data={a.byCategory.map((c) => ({ name: t(`categories.${c.key}`), value: c.count }))} /></Card>
           <Card className="p-6">
             <h2 className="mb-4 font-semibold">{t("admin.charts.approvalRate")}</h2>
-            <p className="font-[family-name:var(--font-display)] text-6xl font-semibold text-brand">{a.approvalRate == null ? "—" : `${a.approvalRate}%`}</p>
+            <p className="font-display text-6xl font-semibold text-brand">{a.approvalRate == null ? "—" : `${a.approvalRate}%`}</p>
             <p className="mt-2 text-sm text-muted">{t("admin.kpi.approved")}: {a.kpi.approved} · {t("admin.kpi.rejected")}: {a.kpi.rejected}</p>
           </Card>
           <Card className="p-6"><h2 className="mb-4 font-semibold">{t("admin.charts.byIndustry")}</h2>{a.byIndustry.length ? <HBars data={a.byIndustry.map((x) => ({ name: t(`industries.${x.key}`), value: x.count }))} label={t("dashboard.projects")} /> : <p className="text-sm text-muted">—</p>}</Card>

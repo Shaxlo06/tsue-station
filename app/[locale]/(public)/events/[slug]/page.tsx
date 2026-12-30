@@ -38,7 +38,7 @@ export default async function EventPage({ params }: PageProps<{ slug: string }>)
       </Container>
       <Container className="grid gap-12 py-14 lg:grid-cols-[1fr_380px]">
         <div>
-          <CoverArt src={event.cover_url} alt={title} label={title} className="aspect-[16/9] rounded-3xl" sizes="(min-width:1024px) 800px, 100vw" />
+          <CoverArt src={event.cover_url} alt={title} label={title} className="aspect-[16/9] rounded-[32px]" sizes="(min-width:1024px) 800px, 100vw" />
           {event.is_demo ? <p className="mt-8 rounded-lg bg-amber-soft px-4 py-3 text-sm text-[#7a4d00]">{t("common.demoNotice")}</p> : null}
           <div className="prose-ts mt-8 text-lg">{(tr(event.description, locale) || tr(event.summary, locale)).split(/\n\n+/).map((p, i) => <p key={i}>{p}</p>)}</div>
         </div>

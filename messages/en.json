@@ -2,8 +2,8 @@
   "meta": {
     "siteName": "TSUE STATION",
     "orgFull": "Tashkent State University of Economics Incubation Center",
-    "slogan": "From idea to global impact.",
-    "description": "A single ecosystem that turns the innovative ideas of students, faculty, researchers and partner organizations into successful projects."
+    "slogan": "Where Ideas Become Reality.",
+    "description": "TSUE STATION is an innovation, entrepreneurship and startup development ecosystem established at Tashkent State University of Economics."
   },
   "nav": {
     "home": "Home",
@@ -14,7 +14,7 @@
     "about": "About",
     "contact": "Contact",
     "login": "Log in",
-    "apply": "Submit a project",
+    "apply": "Apply",
     "dashboard": "My dashboard",
     "admin": "Admin panel",
     "logout": "Log out",
@@ -36,7 +36,10 @@
     "competitions": "Competitions",
     "privacy": "Privacy policy",
     "terms": "Terms of use",
-    "skip": "Skip to main content"
+    "skip": "Skip to main content",
+    "allPrograms": "All programs",
+    "academy": "Academy",
+    "challenges": "Challenges"
   },
   "common": {
     "details": "Details",
@@ -127,38 +130,50 @@
   },
   "home": {
     "heroLabel": "TSUE INCUBATION CENTER",
-    "heroTitle1": "From idea",
-    "heroTitle2": "to global impact.",
-    "heroText": "A single ecosystem for students, faculty, researchers and partner organizations to develop innovations, startups and research.",
-    "heroCta": "Submit a project",
-    "heroCta2": "Explore programs",
+    "heroTitle1": "Where ideas",
+    "heroTitle2": "become reality.",
+    "heroText": "TSUE STATION is an innovation, entrepreneurship and startup development ecosystem established at Tashkent State University of Economics.",
+    "heroCta": "Apply now",
+    "heroCta2": "Explore startups",
     "heroCaption": "Tashkent State University of Economics building",
-    "statsStartups": "Startup projects",
+    "statsStartups": "Registered startups",
     "statsPrograms": "Incubation programs",
-    "statsMentors": "Mentors and experts",
-    "statsPartners": "Partner organizations",
-    "statsNote": "Figures are calculated automatically from verified, active records on the platform.",
+    "statsMentors": "Mentors",
+    "statsPartners": "Partners",
+    "statsNote": "Figures are calculated automatically from the platform database.",
     "streamsTitle": "A new opportunity for every idea",
     "streamsText": "TSUE STATION runs four equal streams — every participant finds the right path for their project.",
-    "featuredTitle": "Projects built at TSUE STATION",
-    "featuredText": "Discover promising startups and research projects growing in our university innovation ecosystem.",
+    "featuredTitle": "Proudly built at TSUE STATION",
+    "featuredText": "Meet the startups growing in our university ecosystem.",
     "featuredAll": "View all projects",
     "featuredEmpty": "Approved and published projects will appear here.",
-    "programsTitle": "Choose the program that fits your idea",
-    "programsText": "From incubation to investment readiness — a dedicated program for every stage.",
+    "programsTitle": "Programs",
+    "programsText": "From first idea to Demo Day: choose the program that fits your stage.",
     "programsAll": "View all programs",
     "benefitsTitle": "What does TSUE STATION give you?",
     "lifecycleTitle": "From idea to results",
     "lifecycleText": "The general path of a project at the center. Each program defines its own stages.",
-    "partnersTitle": "Our partners",
+    "partnersTitle": "Partners",
     "partnersEmpty": "Partners will be shown here once official agreements are approved.",
-    "eventsTitle": "TSUE STATION events",
+    "eventsTitle": "Upcoming events",
     "eventsEmpty": "Scheduled events will appear here once announced.",
-    "newsTitle": "What’s happening at TSUE STATION?",
+    "newsTitle": "What’s happening at TSUE STATION",
     "newsEmpty": "News will appear here once published.",
-    "ctaTitle": "The next successful project could be yours.",
-    "ctaText": "Start developing your innovative idea today.",
-    "ctaContact": "Contact us"
+    "ctaTitle": "Join TSUE STATION",
+    "ctaText": "Choose the path that describes you and send your application.",
+    "ctaContact": "Contact us",
+    "statsActive": "Active projects",
+    "statsParticipants": "Participants",
+    "statsCompleted": "Completed programs",
+    "programsEmpty": "Programs will be announced here once they are approved.",
+    "opportunitiesTitle": "Opportunities",
+    "opportunitiesText": "Services available today and services still being planned are marked separately.",
+    "challengesTitle": "Challenges and competitions",
+    "challengesText": "Active and upcoming startup competitions.",
+    "challengesEmpty": "No competitions have been announced yet.",
+    "mentorsTitle": "Mentors and experts",
+    "mentorsText": "The professionals who guide our projects.",
+    "mentorsEmpty": "Mentor profiles will appear here once verified."
   },
   "streams": {
     "student": {
@@ -312,9 +327,10 @@
     "pilot": "Pilot",
     "investment_readiness": "Investment readiness",
     "funded": "Funded",
-    "commercialization": "Commercialization",
+    "commercialization": "Commercialized",
     "completed": "Completed",
-    "archived": "Archived"
+    "archived": "Archived",
+    "active": "Active startup"
   },
   "appStatus": {
     "draft": "Draft",
@@ -451,10 +467,24 @@
     "prize": "Prize",
     "registrationDeadline": "Registration deadline",
     "programApplyCta": "Apply to this program",
-    "programAbout": "About the program"
+    "programAbout": "About the program",
+    "sortFeatured": "Recommended",
+    "rules": "Rules",
+    "eligibility": "Who can take part",
+    "results": "Results",
+    "registrationStart": "Registration opens",
+    "competitionAbout": "About the competition",
+    "competitionApply": "Competition application",
+    "yourApplication": "Your application",
+    "loginToApply": "Log in to apply",
+    "alreadyApplied": "You have already applied to this competition.",
+    "academyTitle": "Startup Academy",
+    "academyText": "Training programs, masterclasses and seminars that build entrepreneurial skills.",
+    "academyPrograms": "Training programs",
+    "academyEvents": "Masterclasses and seminars"
   },
   "footer": {
-    "about": "TSUE STATION — From idea to global impact.",
+    "about": "TSUE STATION — Where Ideas Become Reality.",
     "explore": "Ecosystem",
     "community": "Community",
     "center": "Center",
@@ -498,7 +528,10 @@
     "generic": "The action failed. Please try again.",
     "forbidden": "You are not allowed to do this",
     "checkFields": "Please check the highlighted fields",
-    "url": "Enter a valid link"
+    "url": "Enter a valid link",
+    "imageSize": "The image must not exceed 4 MB",
+    "imageHost": "Upload the image as a file: links to images on other sites are not supported",
+    "schemaOutdated": "The database is out of date: apply the migration 20261230000001_station_platform.sql."
   },
   "auth": {
     "loginTitle": "Log in",
@@ -741,7 +774,10 @@
       "settings": "Settings",
       "projects": "Projects",
       "mentors": "Mentors",
-      "messages": "Messages"
+      "messages": "Messages",
+      "categories": "Categories",
+      "media": "Media library",
+      "analytics": "Analytics"
     },
     "kpi": {
       "total": "Total applications",
@@ -842,7 +878,7 @@
     "heroSubtitle": "Text",
     "heroTitle": "Title",
     "hideFeedback": "Hide from applicant",
-    "imageHint": "Enter a URL or upload JPG/PNG/WEBP (up to 5 MB)",
+    "imageHint": "Upload JPG, PNG or WEBP (up to 4 MB) or paste a media library URL",
     "inactive": "Inactive",
     "investorProfiles": "Investor profiles",
     "investorsText": "Investor introduction and meeting requests",
@@ -924,7 +960,46 @@
     "notifStatus_queued": "Queued (external channel)",
     "notifStatus_sent": "Delivered in-app",
     "notifStatus_failed": "Failed",
-    "notifStatus_skipped": "Skipped"
+    "notifStatus_skipped": "Skipped",
+    "competition": "Competition",
+    "competitionManage": "Participants and scoring",
+    "jury": "Jury",
+    "juror": "Juror",
+    "participants": "Participants",
+    "scoringNeeds": "Add a criterion and a juror to start scoring.",
+    "applicationQuestions": "Additional application questions",
+    "applicationQuestionsHint": "One question per line",
+    "resultsPublished": "Show results on the website",
+    "completedAt": "Completed on",
+    "completedHint": "When set, the program is counted as completed",
+    "nameUz": "Name (UZ)",
+    "nameEn": "Name (EN)",
+    "nameRu": "Name (RU)",
+    "opportunitiesHint": "Mark a service “Available” only if it is already being provided.",
+    "mediaText": "Images uploaded through the admin panel",
+    "uploadImage": "Upload an image",
+    "uploadHint": "JPG, PNG or WEBP, up to 4 MB",
+    "upload": "Upload",
+    "copyUrl": "Copy URL",
+    "copied": "Copied",
+    "confirmDeleteMedia": "The image will be permanently deleted and will disappear from pages that use it.",
+    "auditActor": "User",
+    "auditObject": "Object",
+    "startup": {
+      "name": "Startup name",
+      "supportingOrg": "Supporting organization",
+      "short": "Short description",
+      "full": "Full description",
+      "founder": "Founder",
+      "mentor": "Mentor",
+      "launchDate": "Launch date",
+      "achievementsHint": "One per line. Verified achievements only; the first one is shown on the card",
+      "preview": "Card preview",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "archive": "Archive",
+      "featureNeedsPublish": "Publish the startup first"
+    }
   },
   "notifications": {
     "statusChanged": "Application status changed",
@@ -935,5 +1010,80 @@
     "mentorAssigned": "A mentor was assigned to your project",
     "submitted": "Application received",
     "submittedBody": "Application “{project}” was received. Reference: {ref}."
+  },
+  "join": {
+    "student": {
+      "title": "Student",
+      "text": "Bring an idea or your first startup."
+    },
+    "researcher": {
+      "title": "Researcher",
+      "text": "Turn a research result into a product."
+    },
+    "staff": {
+      "title": "University employee",
+      "text": "Develop an academic or digital initiative."
+    },
+    "partner": {
+      "title": "Partner",
+      "text": "Propose a challenge, a pilot or a joint project."
+    }
+  },
+  "opportunities": {
+    "available": "Available",
+    "planned": "Planned",
+    "hidden": "Hidden",
+    "mentorship": {
+      "title": "Mentorship",
+      "text": "Regular sessions with experienced professionals."
+    },
+    "technology": {
+      "title": "Technology resources",
+      "text": "Software and equipment for building a prototype."
+    },
+    "business": {
+      "title": "Business development",
+      "text": "Work on market analysis, the business model and first customers."
+    },
+    "workspace": {
+      "title": "Startup workspace",
+      "text": "A place for teams to work together and meet."
+    },
+    "networking": {
+      "title": "Networking",
+      "text": "Introductions to founders, experts and companies."
+    },
+    "investment": {
+      "title": "Investment readiness",
+      "text": "Preparing the pitch, financial model and documents."
+    }
+  },
+  "links": {
+    "visit": "Visit website",
+    "website": "Website",
+    "demo_url": "Demo",
+    "github_url": "GitHub",
+    "telegram_url": "Telegram",
+    "instagram_url": "Instagram",
+    "app_store_url": "App Store",
+    "google_play_url": "Google Play",
+    "video_url": "Video"
+  },
+  "competition": {
+    "open": "Registration open",
+    "upcoming": "Coming soon",
+    "closed": "Registration closed",
+    "project": "Project name",
+    "team": "Team name",
+    "description": "Project description",
+    "sent": "Your application has been received. Track its status in your dashboard."
+  },
+  "competitionStatus": {
+    "submitted": "Submitted",
+    "under_review": "Under review",
+    "shortlisted": "Shortlisted",
+    "winner": "Winner",
+    "rejected": "Not selected",
+    "withdrawn": "Withdrawn"
   }
 }

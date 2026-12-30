@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useActionState } from "react";
 import { requestPasswordReset, resetPassword, signIn, signUp } from "@/app/actions/auth";
+import { submitWithoutReset } from "@/components/forms/submit";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { Checkbox, Field, Input } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
@@ -18,7 +19,7 @@ function Status({ state }: { state: ActionResult<unknown> | null }) {
   const { t } = useI18n();
   if (!state) return null;
   return (
-    <p role="status" className={state.ok ? "rounded-lg bg-soft-green px-3 py-2 text-sm text-brand" : "rounded-lg bg-[#fdecea] px-3 py-2 text-sm text-danger"}>
+    <p role="status" className={state.ok ? "rounded-lg bg-tint px-3 py-2 text-sm text-brand" : "rounded-lg bg-[#fdecea] px-3 py-2 text-sm text-danger"}>
       {state.ok ? (state.message ? t(state.message) : "") : t(state.error)}
     </p>
   );
@@ -29,7 +30,7 @@ export function LoginForm({ next }: { next?: string }) {
   const [state, action, pending] = useActionState(signIn, null);
   const fe = useFieldError(state);
   return (
-    <form action={action} className="space-y-4" noValidate>
+    <form action={action} onSubmit={submitWithoutReset(action)} className="space-y-4" noValidate>
       <input type="hidden" name="locale" value={locale} />
       <input type="hidden" name="next" value={next ?? ""} />
       <Field label={t("forms.email")} htmlFor="email" error={fe("email")}>
@@ -53,7 +54,7 @@ export function RegisterForm() {
   const fe = useFieldError(state);
   if (state?.ok) return <Status state={state} />;
   return (
-    <form action={action} className="space-y-4" noValidate>
+    <form action={action} onSubmit={submitWithoutReset(action)} className="space-y-4" noValidate>
       <input type="hidden" name="locale" value={locale} />
       <Field label={t("forms.fullName")} htmlFor="full_name" error={fe("full_name")} required>
         <Input id="full_name" name="full_name" autoComplete="name" required />
@@ -84,7 +85,7 @@ export function ForgotForm() {
   const fe = useFieldError(state);
   const demoLink = state?.ok ? state.data?.demoLink : undefined;
   return (
-    <form action={action} className="space-y-4" noValidate>
+    <form action={action} onSubmit={submitWithoutReset(action)} className="space-y-4" noValidate>
       <input type="hidden" name="locale" value={locale} />
       <Field label={t("forms.email")} htmlFor="email" error={fe("email")}>
         <Input id="email" name="email" type="email" autoComplete="email" required />
@@ -102,7 +103,7 @@ export function ResetForm({ token }: { token?: string }) {
   const fe = useFieldError(state);
   if (state?.ok) return (<div className="space-y-4"><Status state={state} /><Link href={localePath(locale, "/login")} className="text-brand underline">{t("auth.loginTitle")}</Link></div>);
   return (
-    <form action={action} className="space-y-4" noValidate>
+    <form action={action} onSubmit={submitWithoutReset(action)} className="space-y-4" noValidate>
       <input type="hidden" name="token" value={token ?? ""} />
       <Field label={t("forms.password")} htmlFor="password" error={fe("password")} hint={t("validation.passwordWeak")}>
         <Input id="password" name="password" type="password" autoComplete="new-password" required />

@@ -17,6 +17,7 @@ export default async function DashboardLayout({ children, params }: { children: 
     { href: "/dashboard", label: t("dashboard.overview"), icon: "overview", exact: true },
     { href: "/dashboard/projects", label: t("dashboard.projects"), icon: "projects" },
     { href: "/dashboard/projects/new", label: t("dashboard.newProject"), icon: "new", exact: true },
+    { href: "/dashboard/competitions", label: t("nav.challenges"), icon: "competitions" },
     { href: "/dashboard/documents", label: t("dashboard.documents"), icon: "documents" },
     { href: "/dashboard/mentorship", label: t("dashboard.mentorship"), icon: "mentorship" },
   ];

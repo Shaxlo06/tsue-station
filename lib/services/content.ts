@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
-import { publicDb } from "@/lib/db";
-import type { Competition, EventItem, Investor, Mentor, NewsItem, Partner, Program, Project } from "@/lib/types";
+import { adminDb, publicDb } from "@/lib/db";
+import type { Category, Competition, CompetitionCriterion, CompetitionJuror, EventItem, Investor, Mentor, NewsItem, Partner, Program, Project } from "@/lib/types";
 
 /**
  * Public read layer. Uses the anon client, so Row Level Security guarantees that only published
@@ -30,25 +30,58 @@ const INVESTOR_PUBLIC = "id,slug,name,investor_type,logo_url,description,industr
 const PROJECT_PUBLIC =
   "id,slug,name,tagline,description,problem,solution,industry_code,applicant_category,stage,program_id,technology_direction,logo_url,cover_url,achievements,public_team,media_urls,website,year,is_published,is_featured,published_at,is_demo,created_at,updated_at";
 
+const PROJECT_EXTENDED = `${PROJECT_PUBLIC},short_description,full_description,supporting_org,founder,faculty,mentor_id,demo_url,github_url,telegram_url,instagram_url,app_store_url,google_play_url,video_url,launch_date,display_order`;
+
+type QueryResult = { data: unknown; count?: number | null; error: { message: string; code?: string } | null };
+/**
+ * Runs a projects query with the extended columns; if the station_platform migration has not been applied
+ * yet (42703 = undefined column) it repeats the query with the original columns, so pages never go blank.
+ */
+async function projectQuery(build: (columns: string, extended: boolean) => PromiseLike<QueryResult>) {
+  const res = await build(PROJECT_EXTENDED, true);
+  const final = res.error?.code === "42703" ? await build(PROJECT_PUBLIC, false) : res;
+  if (final.error) throw new Error(final.error.message);
+  return final;
+}
+
+export const getCategories = cache(async () =>
+  safe(async () => {
+    const { data } = await publicDb().from("industries").select("code,name_uz,name_en,name_ru,sort_order").order("sort_order", { ascending: true });
+    return (data ?? []) as Category[];
+  }, [] as Category[]),
+);
+
+export function categoryName(categories: Category[], code: string | null, locale: "uz" | "en" | "ru") {
+  const c = categories.find((x) => x.code === code);
+  return c ? c[`name_${locale}`] || c.name_uz : null;
+}
+
 export const getStats = cache(async () =>
   safe(
     async () => {
       const db = publicDb();
-      const [projects, programs, mentors, partners] = await Promise.all([
-        db.from("projects").select("id", { count: "exact", head: true }).eq("is_published", true),
-        db.from("programs").select("id,status,publish_at").in("status", VISIBLE),
-        db.from("mentors").select("id,status,publish_at").in("status", VISIBLE),
-        db.from("partners").select("id,status,publish_at").in("status", VISIBLE),
+      // Totals that anon cannot count (all registered projects, accounts) come from the privileged client;
+      // only aggregate numbers leave this function. Demo records are never counted.
+      const admin = adminDb();
+      const head = { count: "exact", head: true } as const;
+      const [registered, active, participants, mentors, partners, completed] = await Promise.all([
+        admin.from("projects").select("id", head).eq("is_demo", false),
+        db.from("projects").select("id", head).eq("is_published", true).eq("is_demo", false).neq("stage", "completed").neq("stage", "archived"),
+        admin.from("profiles").select("id", head).eq("is_active", true),
+        db.from("mentors").select("id,status,publish_at,is_demo").in("status", VISIBLE).eq("is_demo", false),
+        db.from("partners").select("id,status,publish_at,is_demo").in("status", VISIBLE).eq("is_demo", false),
+        admin.from("programs").select("id", head).not("completed_at", "is", null),
       ]);
-      // Experts are counted through their public mentor profile only (expert records are private).
       return {
-        startups: projects.count ?? 0,
-        programs: visible((programs.data ?? []) as unknown as Program[]).length,
+        startups: registered.count ?? 0,
+        active: active.count ?? 0,
+        participants: participants.count ?? 0,
         mentors: visible((mentors.data ?? []) as unknown as Mentor[]).length,
         partners: visible((partners.data ?? []) as unknown as Partner[]).length,
+        completed: completed.count ?? 0,
       };
     },
-    { startups: 0, programs: 0, mentors: 0, partners: 0 },
+    { startups: 0, active: 0, participants: 0, mentors: 0, partners: 0, completed: 0 },
   ),
 );
 
@@ -60,7 +93,7 @@ export type ProjectFilters = {
   program?: string;
   tech?: string;
   year?: string;
-  sort?: "newest" | "oldest" | "alpha";
+  sort?: "featured" | "newest" | "oldest" | "alpha";
   page?: number;
   pageSize?: number;
 };
@@ -70,21 +103,26 @@ export async function listProjects(filters: ProjectFilters = {}) {
     async () => {
       const pageSize = filters.pageSize ?? 12;
       const page = Math.max(1, filters.page ?? 1);
-      let query = publicDb().from("projects").select(PROJECT_PUBLIC, { count: "exact" }).eq("is_published", true);
-      if (filters.category) query = query.eq("applicant_category", filters.category);
-      if (filters.industry) query = query.eq("industry_code", filters.industry);
-      if (filters.stage) query = query.eq("stage", filters.stage);
-      if (filters.program) query = query.eq("program_id", filters.program);
-      if (filters.year && /^\d{4}$/.test(filters.year)) query = query.eq("year", Number(filters.year));
-      if (filters.tech) query = query.ilike("technology_direction", `%${sanitizeLike(filters.tech)}%`);
-      if (filters.q) {
-        const q = sanitizeLike(filters.q);
-        query = query.or(`name.ilike.%${q}%,tagline.ilike.%${q}%,description.ilike.%${q}%`);
-      }
-      if (filters.sort === "alpha") query = query.order("name", { ascending: true });
-      else query = query.order("published_at", { ascending: filters.sort === "oldest" });
-      const { data, count, error } = await query.range((page - 1) * pageSize, page * pageSize - 1);
-      if (error) throw new Error(error.message);
+      const { data, count } = await projectQuery((columns, extended) => {
+        let query = publicDb().from("projects").select(columns, { count: "exact" }).eq("is_published", true);
+        if (filters.category) query = query.eq("applicant_category", filters.category);
+        if (filters.industry) query = query.eq("industry_code", filters.industry);
+        if (filters.stage) query = query.eq("stage", filters.stage);
+        if (filters.program) query = query.eq("program_id", filters.program);
+        if (filters.year && /^\d{4}$/.test(filters.year)) query = query.eq("year", Number(filters.year));
+        if (filters.tech) query = query.ilike("technology_direction", `%${sanitizeLike(filters.tech)}%`);
+        if (filters.q) {
+          const q = sanitizeLike(filters.q);
+          query = query.or(`name.ilike.%${q}%,tagline.ilike.%${q}%,description.ilike.%${q}%`);
+        }
+        const sort = filters.sort ?? "featured";
+        if (sort === "alpha") query = query.order("name", { ascending: true });
+        else {
+          if (sort === "featured" && extended) query = query.order("display_order", { ascending: true });
+          query = query.order("published_at", { ascending: sort === "oldest" });
+        }
+        return query.range((page - 1) * pageSize, page * pageSize - 1) as unknown as PromiseLike<QueryResult>;
+      });
       return { items: (data ?? []) as unknown as Project[], total: count ?? 0, page, pageSize };
     },
     { items: [] as Project[], total: 0, page: 1, pageSize: 12 },
@@ -98,24 +136,28 @@ export function sanitizeLike(value: string) {
 
 export async function listFeaturedProjects(limit = 10) {
   return safe(async () => {
-    const { data } = await publicDb().from("projects").select(PROJECT_PUBLIC).eq("is_published", true).eq("is_featured", true).order("published_at", { ascending: false }).limit(limit);
+    const { data } = await projectQuery((columns, extended) => {
+      let query = publicDb().from("projects").select(columns).eq("is_published", true).eq("is_featured", true);
+      if (extended) query = query.order("display_order", { ascending: true });
+      return query.order("published_at", { ascending: false }).limit(limit) as unknown as PromiseLike<QueryResult>;
+    });
     return (data ?? []) as unknown as Project[];
   }, [] as Project[]);
 }
 
 export async function getProjectBySlug(slug: string) {
   return safe(async () => {
-    const { data } = await publicDb().from("projects").select(PROJECT_PUBLIC).eq("slug", slug).eq("is_published", true).maybeSingle();
+    const { data } = await projectQuery((columns) => publicDb().from("projects").select(columns).eq("slug", slug).eq("is_published", true).maybeSingle() as unknown as PromiseLike<QueryResult>);
     return (data ?? null) as unknown as Project | null;
   }, null);
 }
 
 export async function getRelatedProjects(project: Project, limit = 3) {
   return safe(async () => {
-    const { data } = await publicDb().from("projects").select(PROJECT_PUBLIC).eq("is_published", true).neq("id", project.id).eq("industry_code", project.industry_code ?? "").limit(limit);
+    const { data } = await projectQuery((columns) => publicDb().from("projects").select(columns).eq("is_published", true).neq("id", project.id).eq("industry_code", project.industry_code ?? "").limit(limit) as unknown as PromiseLike<QueryResult>);
     let items = (data ?? []) as unknown as Project[];
     if (items.length < limit) {
-      const { data: more } = await publicDb().from("projects").select(PROJECT_PUBLIC).eq("is_published", true).neq("id", project.id).order("published_at", { ascending: false }).limit(limit + 3);
+      const { data: more } = await projectQuery((columns) => publicDb().from("projects").select(columns).eq("is_published", true).neq("id", project.id).order("published_at", { ascending: false }).limit(limit + 3) as unknown as PromiseLike<QueryResult>);
       for (const p of (more ?? []) as unknown as Project[]) if (items.length < limit && !items.some((i) => i.id === p.id)) items = [...items, p];
     }
     return items;
@@ -196,6 +238,28 @@ export async function listCompetitions() {
     const { data } = await publicDb().from("competitions").select("*").in("status", VISIBLE).order("starts_at", { ascending: false });
     return visible((data ?? []) as Competition[]);
   }, [] as Competition[]);
+}
+
+export async function getCompetitionBySlug(slug: string) {
+  return safe(async () => {
+    const { data } = await publicDb().from("competitions").select("*").eq("slug", slug).maybeSingle();
+    const item = visible(data ? [data as Competition] : [])[0] ?? null;
+    if (!item) return null;
+    const [criteria, jury] = await Promise.all([
+      publicDb().from("competition_criteria").select("*").eq("competition_id", item.id).order("sort_order", { ascending: true }),
+      publicDb().from("competition_jury").select("*").eq("competition_id", item.id).order("sort_order", { ascending: true }),
+    ]);
+    return { item, criteria: (criteria.data ?? []) as CompetitionCriterion[], jury: (jury.data ?? []) as CompetitionJuror[] };
+  }, null);
+}
+
+export async function getMentorName(id: string | null | undefined) {
+  if (!id) return null;
+  return safe(async () => {
+    const { data } = await publicDb().from("mentors").select("slug,full_name,status,publish_at").eq("id", id).maybeSingle();
+    const m = visible(data ? [data as unknown as Mentor] : [])[0];
+    return m ? { slug: m.slug, name: m.full_name } : null;
+  }, null);
 }
 
 export async function listNews(page = 1, pageSize = 9) {

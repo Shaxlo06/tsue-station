@@ -29,7 +29,7 @@ export default async function ResearchPage({ params }: PageProps) {
           <ol className="space-y-4">
             {[1, 2, 3, 4, 5].map((n) => (
               <li key={n} className="flex gap-5 rounded-2xl bg-amber-soft p-6">
-                <span className="font-[family-name:var(--font-display)] text-3xl font-semibold text-[#a86b00]">0{n}</span>
+                <span className="font-display text-3xl font-semibold text-[#a86b00]">0{n}</span>
                 <span className="text-lg">{t(`pages.researchStep${n}`)}</span>
               </li>
             ))}

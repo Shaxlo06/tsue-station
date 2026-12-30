@@ -1,8 +1,9 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useActionState, useEffect } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import { toast } from "sonner";
+import { submitWithoutReset } from "@/components/forms/submit";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
@@ -15,9 +16,11 @@ export function AdminForm<T>({ action, children, className, reset = false, onDon
   const { t } = useI18n();
   const router = useRouter();
   const [state, formAction, pending] = useActionState(action, null);
+  const ref = useRef<HTMLFormElement>(null);
   useEffect(() => {
     if (!state) return;
     if (state.ok) {
+      if (reset) ref.current?.reset();
       toast.success(state.message ? t(state.message) : t("admin.saved"));
       onDone?.(state.data as T | undefined);
       router.refresh();
@@ -26,7 +29,7 @@ export function AdminForm<T>({ action, children, className, reset = false, onDon
   }, [state]);
   const fe = (n: string) => (state && !state.ok && state.fieldErrors?.[n] ? t(state.fieldErrors[n]) : undefined);
   return (
-    <form action={formAction} className={className} onSubmit={reset ? (e) => setTimeout(() => (e.target as HTMLFormElement).reset(), 0) : undefined}>
+    <form ref={ref} action={formAction} onSubmit={submitWithoutReset(formAction)} className={className}>
       {children({ pending, fe })}
     </form>
   );
@@ -36,7 +39,7 @@ export function StatusForm({ action, options }: { action: FormAction; options: s
   const { t } = useI18n();
   if (!options.length) return <p className="text-sm text-muted">{t("admin.noTransitions")}</p>;
   return (
-    <AdminForm action={action} className="space-y-3">
+    <AdminForm action={action} className="space-y-3" reset>
       {({ pending }) => (
         <>
           <Field label={t("admin.newStatus")} htmlFor="st-status"><Select id="st-status" name="status" required>{options.map((s) => <option key={s} value={s}>{t(`appStatus.${s}`)}</option>)}</Select></Field>

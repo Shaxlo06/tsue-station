@@ -27,7 +27,7 @@ export default async function InvestorsPage({ params }: PageProps) {
                   <h2 className="flex items-center gap-2 text-xl font-semibold">{inv.name}{inv.is_demo ? <DemoBadge /> : null}</h2>
                   {tr(inv.description, locale) ? <p className="mt-1 text-sm text-muted">{tr(inv.description, locale)}</p> : null}
                   {inv.industries?.length ? <p className="mt-3 flex flex-wrap gap-1"><span className="mr-1 text-xs text-muted">{t("pages.investorsInterests")}:</span>{inv.industries.map((i) => <Badge key={i}>{t.has(`industries.${i}`) ? t(`industries.${i}`) : i}</Badge>)}</p> : null}
-                  {inv.stages?.length ? <p className="mt-2 flex flex-wrap gap-1"><span className="mr-1 text-xs text-muted">{t("pages.investorsStages")}:</span>{inv.stages.map((s) => <Badge key={s} tone="green">{t.has(`stages.${s}`) ? t(`stages.${s}`) : s}</Badge>)}</p> : null}
+                  {inv.stages?.length ? <p className="mt-2 flex flex-wrap gap-1"><span className="mr-1 text-xs text-muted">{t("pages.investorsStages")}:</span>{inv.stages.map((s) => <Badge key={s} tone="brand">{t.has(`stages.${s}`) ? t(`stages.${s}`) : s}</Badge>)}</p> : null}
                   {inv.website ? <a href={inv.website} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block text-sm text-brand underline">{t("common.website")} ↗</a> : null}
                 </div>
               </article>

@@ -2,54 +2,40 @@ import Link from "next/link";
 import { ArrowUpRight, CalendarDays, Clock, MapPin, Users } from "lucide-react";
 import { getT, tr } from "@/lib/i18n/messages";
 import { localePath, type Locale } from "@/lib/i18n/config";
-import { formatDate, cn } from "@/lib/utils";
+import { formatDate, cn, safeExternalUrl } from "@/lib/utils";
 import type { EventItem, Mentor, NewsItem, Program, Project, Competition } from "@/lib/types";
 import { CoverArt } from "./cover-art";
+import { StartupCardView } from "./startup-card";
+import { categoryName, getCategories } from "@/lib/services/content";
+import { registrationState } from "@/lib/services/competitions";
 import { Badge, DemoBadge } from "@/components/ui/misc";
 import { buttonVariants } from "@/components/ui/button";
-import { STREAM_STYLES } from "@/lib/constants";
 
-export function ProjectCard({ project, locale, className }: { project: Project; locale: Locale; className?: string }) {
+/** Public startup card with data resolved for the current language. */
+export async function ProjectCard({ project, locale, className }: { project: Project; locale: Locale; className?: string }) {
   const t = getT(locale);
-  const href = localePath(locale, `/startups/${project.slug}`);
-  const cat = project.applicant_category;
+  const category = categoryName(await getCategories(), project.industry_code, locale) ?? (project.industry_code && t.has(`industries.${project.industry_code}`) ? t(`industries.${project.industry_code}`) : null);
   return (
-    <article className={cn("group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition-shadow hover:shadow-xl hover:shadow-ink/5", className)}>
-      <CoverArt src={project.cover_url ?? project.logo_url} alt={project.name} label={project.name} className="aspect-[4/3]" />
-      <div className="flex flex-1 flex-col p-5">
-        <div className="mb-3 flex flex-wrap items-center gap-1.5">
-          {project.industry_code ? <Badge>{t(`industries.${project.industry_code}`)}</Badge> : null}
-          <Badge tone="green">{t(`stages.${project.stage}`)}</Badge>
-          {project.is_demo ? <DemoBadge /> : null}
-        </div>
-        <h3 className="text-xl font-semibold tracking-tight">
-          <Link href={href} className="after:absolute after:inset-0">
-            {project.name}
-          </Link>
-        </h3>
-        {project.tagline ? <p className="mt-2 line-clamp-3 text-sm leading-relaxed text-muted">{project.tagline}</p> : null}
-        {project.achievements?.length ? <p className="mt-3 text-xs font-medium text-brand">★ {project.achievements[0]}</p> : null}
-        <div className="mt-auto flex items-center justify-between pt-5 text-xs text-muted">
-          {cat ? (
-            <span className="inline-flex items-center gap-1.5">
-              <span className={cn("h-2 w-2 rounded-full", STREAM_STYLES[cat].dot)} aria-hidden />
-              {t(`categories.${cat}`)}
-            </span>
-          ) : (
-            <span />
-          )}
-          <span className="inline-flex items-center gap-1 font-medium text-ink group-hover:text-brand">
-            {t("common.details")} <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
-          </span>
-        </div>
-      </div>
-    </article>
+    <StartupCardView
+      className={className}
+      data={{
+        name: project.name,
+        href: localePath(locale, `/startups/${project.slug}`),
+        logo: project.logo_url,
+        meta: project.supporting_org || category,
+        text: tr(project.short_description, locale) || project.tagline,
+        footer: project.achievements?.[0] || t(`stages.${project.stage}`),
+        website: safeExternalUrl(project.website),
+        websiteLabel: t("links.visit"),
+        badge: project.is_demo ? "DEMO" : null,
+      }}
+    />
   );
 }
 
 export function ProgramStateBadge({ state, locale }: { state: Program["application_state"]; locale: Locale }) {
   const t = getT(locale);
-  return <Badge tone={state === "open" ? "lime" : state === "upcoming" ? "amber" : "neutral"}>{t(`common.${state}_status`)}</Badge>;
+  return <Badge tone={state === "open" ? "accent" : state === "upcoming" ? "amber" : "neutral"}>{t(`common.${state}_status`)}</Badge>;
 }
 
 export function ProgramCard({ program, locale, large }: { program: Program; locale: Locale; large?: boolean }) {
@@ -57,14 +43,14 @@ export function ProgramCard({ program, locale, large }: { program: Program; loca
   const title = tr(program.title, locale);
   const href = localePath(locale, `/programs/${program.slug}`);
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl bg-off-white">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-[32px] border border-line bg-white transition-colors hover:border-brand/40">
       <CoverArt src={program.cover_url} alt={title} label={title} className={large ? "aspect-[16/10]" : "aspect-[4/3]"} />
       <div className="flex flex-1 flex-col p-6">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <ProgramStateBadge state={program.application_state} locale={locale} />
           {program.is_demo ? <DemoBadge /> : null}
         </div>
-        <h3 className={cn("font-semibold tracking-tight", large ? "text-2xl md:text-3xl" : "text-xl")}>{title}</h3>
+        <h3 className={cn("font-bold", large ? "text-2xl md:text-3xl" : "text-xl")}>{title}</h3>
         {tr(program.summary, locale) ? <p className="mt-2 text-sm leading-relaxed text-muted">{tr(program.summary, locale)}</p> : null}
         <dl className="mt-4 grid gap-1.5 text-sm">
           {program.deadline ? (
@@ -114,7 +100,7 @@ export function EventCard({ event, locale }: { event: EventItem; locale: Locale 
   return (
     <article className="group relative flex gap-5 border-t border-line py-6">
       <div className="w-20 shrink-0 text-center">
-        <div className="font-[family-name:var(--font-display)] text-4xl font-semibold leading-none tracking-tight">{formatDate(event.starts_at, locale, { day: "2-digit" })}</div>
+        <div className="font-display text-4xl font-semibold leading-none tracking-tight">{formatDate(event.starts_at, locale, { day: "2-digit" })}</div>
         <div className="mt-1 text-xs uppercase tracking-wider text-muted">{formatDate(event.starts_at, locale, { month: "short", year: "numeric" })}</div>
       </div>
       <div className="min-w-0 flex-1">
@@ -122,7 +108,7 @@ export function EventCard({ event, locale }: { event: EventItem; locale: Locale 
           <Badge tone="lavender">{t(`eventTypes.${event.event_type}`)}</Badge>
           {event.is_demo ? <DemoBadge /> : null}
         </div>
-        <h3 className="text-lg font-semibold tracking-tight">
+        <h3 className="text-lg font-bold">
           <Link href={localePath(locale, `/events/${event.slug}`)} className="after:absolute after:inset-0 group-hover:text-brand">
             {title}
           </Link>
@@ -170,7 +156,7 @@ export function MentorCard({ mentor, locale }: { mentor: Mentor; locale: Locale 
     <article className="group relative">
       <CoverArt src={mentor.photo_url} alt={mentor.full_name} label={mentor.full_name} className="aspect-[4/5] rounded-2xl" sizes="(min-width: 1024px) 25vw, 50vw" />
       <div className="mt-4">
-        <h3 className="flex items-center gap-2 text-lg font-semibold tracking-tight">
+        <h3 className="flex items-center gap-2 text-lg font-bold">
           <Link href={localePath(locale, `/mentors/${mentor.slug}`)} className="after:absolute after:inset-0 group-hover:text-brand">
             {mentor.full_name}
           </Link>
@@ -192,29 +178,25 @@ export function MentorCard({ mentor, locale }: { mentor: Mentor; locale: Locale 
 export function CompetitionCard({ item, locale }: { item: Competition; locale: Locale }) {
   const t = getT(locale);
   const title = tr(item.title, locale);
+  const state = registrationState(item);
   return (
-    <article className="grid gap-6 rounded-2xl border border-line p-6 md:grid-cols-[240px_1fr]">
-      <CoverArt src={item.cover_url} alt={title} label={title} className="aspect-[4/3] rounded-xl" sizes="240px" />
-      <div>
-        <div className="mb-2 flex items-center gap-2">
+    <article className="group relative grid gap-6 rounded-[32px] border border-line bg-white p-5 transition-colors hover:border-brand/40 md:grid-cols-[260px_1fr]">
+      <CoverArt src={item.cover_url} alt={title} label={title} className="aspect-[4/3] rounded-3xl" sizes="260px" />
+      <div className="flex flex-col py-1">
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <Badge tone={state === "open" ? "brand" : "neutral"}>{t(`competition.${state}`)}</Badge>
           {item.is_demo ? <DemoBadge /> : null}
-          {item.registration_deadline ? (
-            <Badge tone="amber">
-              {t("pages.registrationDeadline")}: {formatDate(item.registration_deadline, locale)}
-            </Badge>
-          ) : null}
         </div>
-        <h3 className="text-2xl font-semibold tracking-tight">{title}</h3>
+        <h3 className="text-2xl font-bold">
+          <Link href={localePath(locale, `/competitions/${item.slug}`)} className="after:absolute after:inset-0 after:rounded-[32px]">
+            {title}
+          </Link>
+        </h3>
         {tr(item.summary, locale) ? <p className="mt-2 text-muted">{tr(item.summary, locale)}</p> : null}
-        {tr(item.description, locale) ? <p className="mt-3 text-sm leading-relaxed">{tr(item.description, locale)}</p> : null}
-        {tr(item.prize, locale) ? (
-          <p className="mt-3 text-sm">
-            <span className="font-medium">{t("pages.prize")}:</span> {tr(item.prize, locale)}
-          </p>
-        ) : null}
-        <Link href={localePath(locale, "/apply")} className={cn(buttonVariants({ size: "sm" }), "mt-5")}>
-          {t("common.apply")}
-        </Link>
+        <p className="mt-auto flex items-center justify-between gap-4 pt-5 text-sm text-muted">
+          <span>{item.registration_deadline ? `${t("pages.registrationDeadline")}: ${formatDate(item.registration_deadline, locale)}` : ""}</span>
+          <span className="more-link text-brand">{t("common.details")}</span>
+        </p>
       </div>
     </article>
   );

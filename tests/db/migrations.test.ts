@@ -145,4 +145,55 @@ describe("SQL migrations", () => {
     await db.query(`update public.evaluations set status = 'submitted', total_score = 70, submitted_at = now() where id = $1`, [ev.rows[0].id]);
     await expect(db.query(`update public.evaluations set total_score = 99 where id = $1`, [ev.rows[0].id])).rejects.toThrow();
   });
+
+  it("station_platform: starting content is unpublished and invisible to anon", async () => {
+    const slugs = ["tsue-virtual-mentor", "oqi", "foodscan-ai", "smart-pen", "mehnatstat-ai", "tsue-smart-map"];
+    const all = await db.query<{ is_published: boolean }>(`select is_published from public.projects where slug = any($1)`, [slugs]);
+    expect(all.rows).toHaveLength(6);
+    expect(all.rows.every((r) => !r.is_published)).toBe(true);
+    expect((await as("anon", null, () => db.query(`select id from public.projects where slug = any($1)`, [slugs]))).rows).toEqual([]);
+    expect((await as("anon", null, () => db.query(`select id from public.competitions`))).rows).toEqual([]);
+  });
+
+  it("station_platform: publication guard, link check and anon visibility", async () => {
+    await db.query(`update public.projects set is_archived = true, is_featured = true where slug = 'oqi'`);
+    let r = await db.query<{ is_featured: boolean; is_archived: boolean; published_at: string | null }>(`select is_featured, is_archived, published_at from public.projects where slug = 'oqi'`);
+    expect(r.rows[0]).toMatchObject({ is_featured: false, is_archived: true, published_at: null });
+    await db.query(`update public.projects set is_published = true where slug = 'oqi'`);
+    r = await db.query(`select is_featured, is_archived, published_at from public.projects where slug = 'oqi'`);
+    expect(r.rows[0].is_archived).toBe(false);
+    expect(r.rows[0].published_at).not.toBeNull();
+    expect((await as("anon", null, () => db.query(`select slug from public.projects where slug = 'oqi'`))).rows).toHaveLength(1);
+    await expect(db.query(`update public.projects set github_url = 'javascript:alert(1)' where slug = 'oqi'`)).rejects.toThrow();
+    await as("anon", null, async () => { await db.query(`update public.projects set name = 'x' where slug = 'oqi'`).catch(() => undefined); });
+    expect((await db.query<{ name: string }>(`select name from public.projects where slug = 'oqi'`)).rows[0].name).toBe("O‘QI");
+  });
+
+  it("station_platform: competition entries and scores are private and validated", async () => {
+    const c = (await db.query<{ id: string }>(`insert into public.competitions (slug, status) values ('t-comp', 'published') returning id`)).rows[0].id;
+    const other = (await db.query<{ id: string }>(`insert into public.competitions (slug, status) values ('t-comp-2', 'published') returning id`)).rows[0].id;
+    const crit = (await db.query<{ id: string }>(`insert into public.competition_criteria (competition_id, max_points) values ($1, 10) returning id`, [c])).rows[0].id;
+    const jury = (await db.query<{ id: string }>(`insert into public.competition_jury (competition_id, full_name) values ($1, 'J') returning id`, [c])).rows[0].id;
+    const foreignJury = (await db.query<{ id: string }>(`insert into public.competition_jury (competition_id, full_name) values ($1, 'K') returning id`, [other])).rows[0].id;
+    const add = `insert into public.competition_applications (reference_no, competition_id, profile_id, full_name, email, project_name, description) values ($1, $2, $3, 'A', 'a@test.uz', 'P', 'D') returning id`;
+    const app = (await db.query<{ id: string }>(add, ["TC-1", c, U.applicant])).rows[0].id;
+    await expect(db.query(add, ["TC-2", c, U.applicant])).rejects.toThrow();
+    const score = `insert into public.competition_scores (application_id, criterion_id, jury_id, points) values ($1, $2, $3, $4)`;
+    await expect(db.query(score, [app, crit, jury, 11])).rejects.toThrow();
+    await expect(db.query(score, [app, crit, foreignJury, 5])).rejects.toThrow();
+    await db.query(score, [app, crit, jury, 8]);
+    const seen = (uid: string, table: string) => as("authenticated", uid, async () => (await db.query(`select id from public.${table}`)).rows.length);
+    expect(await seen(U.applicant, "competition_applications")).toBe(1);
+    expect(await seen(U.other, "competition_applications")).toBe(0);
+    expect(await seen(U.applicant, "competition_scores")).toBe(0);
+    expect(await seen(U.admin, "competition_scores")).toBe(1);
+    expect((await as("anon", null, () => db.query(`select id from public.competition_applications`))).rows).toEqual([]);
+    await expect(as("authenticated", U.other, () => db.query(add, ["TC-3", c, U.other]))).rejects.toThrow();
+  });
+
+  it("station_platform: the migration can be applied twice without changing data", async () => {
+    const before = await db.query(`select slug, name, is_published from public.projects order by slug`);
+    await db.exec(fs.readFileSync(path.join(process.cwd(), "supabase", "migrations", "20261230000001_station_platform.sql"), "utf8"));
+    expect((await db.query(`select slug, name, is_published from public.projects order by slug`)).rows).toEqual(before.rows);
+  });
 });

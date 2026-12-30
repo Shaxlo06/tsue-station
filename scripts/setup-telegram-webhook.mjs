@@ -1,5 +1,7 @@
 const [requestedWebhookUrl] = process.argv.slice(2);
-const productionHost = process.env.VERCEL_PROJECT_PRODUCTION_URL;
+// Fixed on purpose: VERCEL_PROJECT_PRODUCTION_URL switches to the custom domain as soon as it is added to the
+// project, before its DNS resolves, and Telegram rejects a webhook host it cannot resolve.
+const productionHost = process.env.TELEGRAM_WEBHOOK_HOST || "tsue-station.vercel.app";
 const webhookUrl =
   requestedWebhookUrl ??
   (process.env.VERCEL_ENV === "production" && productionHost

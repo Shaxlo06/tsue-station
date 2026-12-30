@@ -42,5 +42,5 @@ export function Field({ label, htmlFor, error, hint, required, children, classNa
 }
 
 export function Checkbox({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input type="checkbox" className={cn("h-4 w-4 rounded border-line accent-[#103d2e]", className)} {...props} />;
+  return <input type="checkbox" className={cn("h-4 w-4 rounded border-line accent-[#003b81]", className)} {...props} />;
 }

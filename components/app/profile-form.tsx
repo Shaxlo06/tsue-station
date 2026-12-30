@@ -3,6 +3,7 @@
 import { useActionState, useEffect, useTransition, useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { submitWithoutReset } from "@/components/forms/submit";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { Field, Input, Select } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
@@ -25,7 +26,7 @@ export function ProfileForm({ profile, email }: { profile: P; email: string }) {
   }, [state, t, router]);
   const fe = (n: string) => (state && !state.ok && state.fieldErrors?.[n] ? t(state.fieldErrors[n]) : undefined);
   return (
-    <form action={action} className="grid gap-4 sm:grid-cols-2">
+    <form action={action} onSubmit={submitWithoutReset(action)} className="grid gap-4 sm:grid-cols-2">
       <Field label={t("forms.fullName")} htmlFor="p-name" required error={fe("full_name")}><Input id="p-name" name="full_name" defaultValue={profile.full_name} required /></Field>
       <Field label={t("forms.email")} htmlFor="p-email" hint={t("dashboard.emailFixed")}><Input id="p-email" value={email} disabled readOnly /></Field>
       <Field label={t("forms.phone")} htmlFor="p-phone" error={fe("phone")}><Input id="p-phone" name="phone" type="tel" defaultValue={profile.phone} /></Field>

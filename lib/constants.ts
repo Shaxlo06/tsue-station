@@ -11,7 +11,7 @@ export type Industry = (typeof INDUSTRIES)[number];
 export const APPLICATION_STATUSES = ["draft", "submitted", "under_review", "revision_requested", "expert_evaluation", "approved", "rejected", "withdrawn"] as const;
 export type ApplicationStatus = (typeof APPLICATION_STATUSES)[number];
 
-export const PROJECT_STAGES = ["idea", "concept", "prototype", "mvp", "incubation", "acceleration", "pilot", "investment_readiness", "funded", "commercialization", "completed", "archived"] as const;
+export const PROJECT_STAGES = ["idea", "concept", "prototype", "mvp", "incubation", "acceleration", "pilot", "active", "investment_readiness", "funded", "commercialization", "completed", "archived"] as const;
 export type ProjectStage = (typeof PROJECT_STAGES)[number];
 
 export const ROLES = ["super_admin", "admin", "incubation_manager", "expert", "mentor", "investor", "partner_representative", "applicant"] as const;
@@ -47,9 +47,20 @@ export const ALLOWED_UPLOAD_TYPES: Record<string, string[]> = {
 };
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 
+export const COMPETITION_STATUSES = ["submitted", "under_review", "shortlisted", "winner", "rejected", "withdrawn"] as const;
+export type CompetitionStatus = (typeof COMPETITION_STATUSES)[number];
+
+/** Homepage "opportunities": each is shown as available, planned, or hidden (Admin → Site content). */
+export const OPPORTUNITIES = ["mentorship", "technology", "business", "workspace", "networking", "investment"] as const;
+export type Opportunity = (typeof OPPORTUNITIES)[number];
+export type OpportunityState = "available" | "planned" | "hidden";
+
+/** Optional public links of a startup, in display order. */
+export const STARTUP_LINKS = ["website", "demo_url", "github_url", "telegram_url", "instagram_url", "app_store_url", "google_play_url", "video_url"] as const;
+
 /** Stream colors (soft backgrounds) — section 9 */
 export const STREAM_STYLES: Record<ApplicantCategory, { bg: string; dot: string }> = {
-  student: { bg: "bg-soft-green", dot: "bg-brand" },
+  student: { bg: "bg-tint", dot: "bg-brand" },
   staff: { bg: "bg-lavender", dot: "bg-[#6b4fa3]" },
   researcher: { bg: "bg-amber-soft", dot: "bg-[#a86b00]" },
   partner: { bg: "bg-sky-soft", dot: "bg-[#2a6bb0]" },

@@ -40,7 +40,7 @@ describe("i18n", () => {
   });
 
   it("contains the official slogans", () => {
-    expect(uz.meta.slogan).toBe("G‘oyadan global biznesgacha.");
-    expect(en.meta.slogan).toBe("From idea to global impact.");
+    expect(uz.meta.slogan).toBe("G‘oyadan startap sari.");
+    expect(en.meta.slogan).toBe("Where Ideas Become Reality.");
   });
 });

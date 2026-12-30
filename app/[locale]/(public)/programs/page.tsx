@@ -18,7 +18,7 @@ export default async function ProgramsPage({ params }: PageProps) {
   const rest = programs.filter((p) => p.application_state !== "open");
   return (
     <>
-      <PageHeader eyebrow="TSUE STATION" title={t("pages.programsTitle")} text={t("pages.programsText")} />
+      <PageHeader title={t("pages.programsTitle")} text={t("pages.programsText")} />
       <Container className="py-14 md:py-20">
         {programs.length ? (
           <div className="space-y-16">

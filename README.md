@@ -5,7 +5,7 @@ Incubation Center of Tashkent State University of Economics (TSUE / TDIU).
 
 > **G‘oyadan global biznesgacha.** — *From idea to global impact.*
 
-Production domain: https://tsuestation.com (not deployed yet — see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
+Production domain: https://tsue-station.uz (fallback https://tsue-station.vercel.app — see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)).
 
 ## Stack
 
@@ -72,6 +72,8 @@ docs/                     architecture, database, deployment, Telegram integrati
 
 ## Documentation
 
+- [Administrator setup and guide](docs/ADMIN_GUIDE.md)
+- [Changelog](CHANGELOG.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Database & security model](docs/DATABASE.md)
 - [Deployment (Supabase + Vercel)](docs/DEPLOYMENT.md)

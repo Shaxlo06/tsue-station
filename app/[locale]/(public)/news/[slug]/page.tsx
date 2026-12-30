@@ -30,7 +30,7 @@ export default async function NewsArticle({ params }: PageProps<{ slug: string }
         <h1 className="display-lg mt-4">{title}</h1>
         {tr(item.excerpt, locale) ? <p className="mt-6 text-xl text-muted">{tr(item.excerpt, locale)}</p> : null}
       </Container>
-      <Container className="max-w-5xl py-10"><CoverArt src={item.cover_url} alt={title} label={title} className="aspect-[16/9] rounded-3xl" sizes="1000px" priority /></Container>
+      <Container className="max-w-5xl py-10"><CoverArt src={item.cover_url} alt={title} label={title} className="aspect-[16/9] rounded-[32px]" sizes="1000px" priority /></Container>
       <Container className="max-w-3xl pb-20">
         {item.is_demo ? <p className="mb-8 rounded-lg bg-amber-soft px-4 py-3 text-sm text-[#7a4d00]">{t("common.demoNotice")}</p> : null}
         <div className="prose-ts text-lg">{tr(item.body, locale).split(/\n\n+/).map((p, i) => <p key={i}>{p}</p>)}</div>

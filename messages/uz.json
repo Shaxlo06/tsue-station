@@ -2,8 +2,8 @@
   "meta": {
     "siteName": "TSUE STATION",
     "orgFull": "Toshkent davlat iqtisodiyot universiteti Inkubatsion markazi",
-    "slogan": "G‘oyadan global biznesgacha.",
-    "description": "Talabalar, professor-o‘qituvchilar, izlanuvchilar va hamkor tashkilotlarning innovatsion g‘oyalarini muvaffaqiyatli loyihalarga aylantiruvchi yagona ekotizim."
+    "slogan": "G‘oyadan startap sari.",
+    "description": "TSUE STATION — Toshkent davlat iqtisodiyot universiteti qoshida tashkil etilgan innovatsiya, tadbirkorlik va startaplarni rivojlantirish ekotizimi."
   },
   "nav": {
     "home": "Bosh sahifa",
@@ -14,7 +14,7 @@
     "about": "Biz haqimizda",
     "contact": "Bog‘lanish",
     "login": "Kirish",
-    "apply": "Loyiha topshirish",
+    "apply": "Ariza topshirish",
     "dashboard": "Shaxsiy kabinet",
     "admin": "Boshqaruv paneli",
     "logout": "Chiqish",
@@ -36,7 +36,10 @@
     "competitions": "Tanlovlar",
     "privacy": "Maxfiylik siyosati",
     "terms": "Foydalanish shartlari",
-    "skip": "Asosiy kontentga o‘tish"
+    "skip": "Asosiy kontentga o‘tish",
+    "allPrograms": "Barcha dasturlar",
+    "academy": "Akademiya",
+    "challenges": "Tanlovlar"
   },
   "common": {
     "details": "Batafsil",
@@ -128,37 +131,49 @@
   "home": {
     "heroLabel": "TDIU INKUBATSION MARKAZI",
     "heroTitle1": "G‘oyadan",
-    "heroTitle2": "global biznesgacha.",
-    "heroText": "Talabalar, professor-o‘qituvchilar, izlanuvchilar va hamkor tashkilotlar uchun innovatsiyalar, startaplar va ilmiy ishlanmalarni rivojlantirishga xizmat qiluvchi yagona ekotizim.",
-    "heroCta": "Loyiha topshirish",
-    "heroCta2": "Dasturlar bilan tanishish",
+    "heroTitle2": "startap sari.",
+    "heroText": "TSUE STATION — Toshkent davlat iqtisodiyot universiteti qoshida tashkil etilgan innovatsiya, tadbirkorlik va startaplarni rivojlantirish ekotizimi.",
+    "heroCta": "Ariza topshirish",
+    "heroCta2": "Startaplarni ko‘rish",
     "heroCaption": "Toshkent davlat iqtisodiyot universiteti binosi",
-    "statsStartups": "Startap loyihalari",
+    "statsStartups": "Ro‘yxatdan o‘tgan startaplar",
     "statsPrograms": "Inkubatsiya dasturlari",
-    "statsMentors": "Mentorlar va ekspertlar",
-    "statsPartners": "Hamkor tashkilotlar",
-    "statsNote": "Ko‘rsatkichlar platformadagi tasdiqlangan va faol yozuvlar asosida avtomatik hisoblanadi.",
+    "statsMentors": "Mentorlar",
+    "statsPartners": "Hamkorlar",
+    "statsNote": "Ko‘rsatkichlar platforma ma’lumotlar bazasidan avtomatik hisoblanadi.",
     "streamsTitle": "Har bir g‘oya uchun yangi imkoniyat",
     "streamsText": "TSUE STATION to‘rt teng yo‘nalishda ishlaydi — har bir ishtirokchi o‘z loyihasi uchun mos yo‘lni topadi.",
-    "featuredTitle": "TSUE STATION’da yaratilgan loyihalar",
-    "featuredText": "Universitetimiz innovatsion ekotizimida shakllanayotgan istiqbolli startaplar va ilmiy ishlanmalar bilan tanishing.",
+    "featuredTitle": "TSUE STATION’da yaratilgan",
+    "featuredText": "Universitet ekotizimida rivojlanayotgan startaplar bilan tanishing.",
     "featuredAll": "Barcha loyihalarni ko‘rish",
     "featuredEmpty": "Tasdiqlangan va nashr etilgan loyihalar shu yerda paydo bo‘ladi.",
-    "programsTitle": "G‘oyangizga mos dasturni tanlang",
-    "programsText": "Inkubatsiyadan investitsiyaga tayyorgarlikkacha — har bir bosqich uchun alohida dastur.",
+    "programsTitle": "Dasturlar",
+    "programsText": "G‘oyadan Demo Day’gacha — loyihangiz bosqichiga mos dasturni tanlang.",
     "programsAll": "Barcha dasturlarni ko‘rish",
     "benefitsTitle": "TSUE STATION sizga nima beradi?",
     "lifecycleTitle": "G‘oyadan natijagacha",
     "lifecycleText": "Loyihaning markazdagi umumiy yo‘li. Har bir dastur bosqichlari alohida belgilanadi.",
-    "partnersTitle": "Bizning hamkorlarimiz",
+    "partnersTitle": "Hamkorlar",
     "partnersEmpty": "Rasmiy hamkorlik shartnomalari tasdiqlangach, hamkorlar shu yerda ko‘rsatiladi.",
-    "eventsTitle": "TSUE STATION tadbirlari",
+    "eventsTitle": "Yaqin tadbirlar",
     "eventsEmpty": "Rejalashtirilgan tadbirlar e’lon qilingach, shu yerda ko‘rinadi.",
-    "newsTitle": "TSUE STATION’da nimalar bo‘lmoqda?",
+    "newsTitle": "TSUE STATION yangiliklari",
     "newsEmpty": "Yangiliklar e’lon qilingach, shu yerda ko‘rinadi.",
-    "ctaTitle": "Keyingi muvaffaqiyatli loyiha sizniki bo‘lishi mumkin.",
-    "ctaText": "Innovatsion g‘oyangizni rivojlantirishni bugundan boshlang.",
-    "ctaContact": "Biz bilan bog‘lanish"
+    "ctaTitle": "TSUE STATION’ga qo‘shiling",
+    "ctaText": "O‘zingizga mos yo‘nalishni tanlang va arizangizni yuboring.",
+    "ctaContact": "Biz bilan bog‘lanish",
+    "statsActive": "Faol loyihalar",
+    "statsParticipants": "Ishtirokchilar",
+    "statsCompleted": "Yakunlangan dasturlar",
+    "programsEmpty": "Dasturlar tasdiqlangach shu yerda e’lon qilinadi.",
+    "opportunitiesTitle": "Imkoniyatlar",
+    "opportunitiesText": "Hozir mavjud va rejalashtirilgan xizmatlar alohida belgilangan.",
+    "challengesTitle": "Tanlovlar",
+    "challengesText": "Faol va yaqinlashayotgan startap tanlovlari.",
+    "challengesEmpty": "Hozircha e’lon qilingan tanlov yo‘q.",
+    "mentorsTitle": "Mentorlar va ekspertlar",
+    "mentorsText": "Loyihalarga yo‘l ko‘rsatadigan mutaxassislar.",
+    "mentorsEmpty": "Mentorlar profillari tasdiqlangach shu yerda chiqadi."
   },
   "streams": {
     "student": {
@@ -312,9 +327,10 @@
     "pilot": "Pilot",
     "investment_readiness": "Investitsiyaga tayyor",
     "funded": "Moliyalashtirilgan",
-    "commercialization": "Tijoratlashtirish",
+    "commercialization": "Tijoratlashtirilgan",
     "completed": "Yakunlangan",
-    "archived": "Arxivlangan"
+    "archived": "Arxivlangan",
+    "active": "Faol startap"
   },
   "appStatus": {
     "draft": "Qoralama",
@@ -451,10 +467,24 @@
     "prize": "Mukofot",
     "registrationDeadline": "Ro‘yxatdan o‘tish muddati",
     "programApplyCta": "Ushbu dasturga ariza topshirish",
-    "programAbout": "Dastur haqida"
+    "programAbout": "Dastur haqida",
+    "sortFeatured": "Tavsiya etilgan",
+    "rules": "Qoidalar",
+    "eligibility": "Kimlar qatnasha oladi",
+    "results": "Natijalar",
+    "registrationStart": "Ro‘yxatdan o‘tish boshlanishi",
+    "competitionAbout": "Tanlov haqida",
+    "competitionApply": "Tanlovga ariza",
+    "yourApplication": "Sizning arizangiz",
+    "loginToApply": "Ariza uchun kiring",
+    "alreadyApplied": "Siz bu tanlovga allaqachon ariza topshirgansiz.",
+    "academyTitle": "Startap akademiyasi",
+    "academyText": "Tadbirkorlik ko‘nikmalari uchun o‘quv dasturlari, masterklasslar va seminarlar.",
+    "academyPrograms": "O‘quv dasturlari",
+    "academyEvents": "Masterklasslar va seminarlar"
   },
   "footer": {
-    "about": "TSUE STATION — G‘oyadan global biznesgacha.",
+    "about": "TSUE STATION — G‘oyadan startap sari.",
     "explore": "Ekotizim",
     "community": "Hamjamiyat",
     "center": "Markaz",
@@ -498,7 +528,10 @@
     "generic": "Amalni bajarib bo‘lmadi. Qayta urinib ko‘ring.",
     "forbidden": "Bu amal uchun ruxsat yo‘q",
     "checkFields": "Belgilangan maydonlarni tekshiring",
-    "url": "To‘g‘ri havola kiriting"
+    "url": "To‘g‘ri havola kiriting",
+    "imageSize": "Rasm hajmi 4 MB dan oshmasligi kerak",
+    "imageHost": "Rasmni fayl sifatida yuklang: tashqi saytdagi rasm havolalari ishlamaydi",
+    "schemaOutdated": "Ma’lumotlar bazasi yangilanmagan: 20261230000001_station_platform.sql migratsiyasini qo‘llang."
   },
   "auth": {
     "loginTitle": "Kirish",
@@ -741,7 +774,10 @@
       "settings": "Sozlamalar",
       "projects": "Loyihalar",
       "mentors": "Mentorlar",
-      "messages": "Murojaatlar"
+      "messages": "Murojaatlar",
+      "categories": "Kategoriyalar",
+      "media": "Media kutubxona",
+      "analytics": "Analitika"
     },
     "kpi": {
       "total": "Jami arizalar",
@@ -842,7 +878,7 @@
     "heroSubtitle": "Matn",
     "heroTitle": "Sarlavha",
     "hideFeedback": "Arizachidan yashirish",
-    "imageHint": "URL kiriting yoki JPG/PNG/WEBP (5 MB gacha) yuklang",
+    "imageHint": "JPG, PNG yoki WEBP yuklang (4 MB gacha) yoki media kutubxonadagi havolani kiriting",
     "inactive": "Bloklangan",
     "investorProfiles": "Investor profillari",
     "investorsText": "Investorlarning tanishuv va uchrashuv so‘rovlari",
@@ -924,7 +960,46 @@
     "notifStatus_queued": "Navbatda (tashqi kanal)",
     "notifStatus_sent": "Ilovada yetkazildi",
     "notifStatus_failed": "Xato",
-    "notifStatus_skipped": "O‘tkazib yuborildi"
+    "notifStatus_skipped": "O‘tkazib yuborildi",
+    "competition": "Tanlov",
+    "competitionManage": "Ishtirokchilar va baholash",
+    "jury": "Hakamlar hay’ati",
+    "juror": "Hakam",
+    "participants": "Ishtirokchilar",
+    "scoringNeeds": "Baholash uchun avval mezon va hakam qo‘shing.",
+    "applicationQuestions": "Qo‘shimcha ariza savollari",
+    "applicationQuestionsHint": "Har bir savol yangi qatordan",
+    "resultsPublished": "Natijalarni saytda ko‘rsatish",
+    "completedAt": "Yakunlangan sana",
+    "completedHint": "To‘ldirilsa, dastur “yakunlangan” deb hisoblanadi",
+    "nameUz": "Nomi (UZ)",
+    "nameEn": "Nomi (EN)",
+    "nameRu": "Nomi (RU)",
+    "opportunitiesHint": "Faqat haqiqatda ko‘rsatilayotgan xizmatni “Mavjud” deb belgilang.",
+    "mediaText": "Admin panel orqali yuklangan rasmlar",
+    "uploadImage": "Rasm yuklash",
+    "uploadHint": "JPG, PNG yoki WEBP, 4 MB gacha",
+    "upload": "Yuklash",
+    "copyUrl": "Havolani nusxalash",
+    "copied": "Nusxalandi",
+    "confirmDeleteMedia": "Rasm butunlay o‘chiriladi. U ishlatilgan sahifalarda ko‘rinmay qoladi.",
+    "auditActor": "Foydalanuvchi",
+    "auditObject": "Obyekt",
+    "startup": {
+      "name": "Startap nomi",
+      "supportingOrg": "Qo‘llab-quvvatlovchi tashkilot",
+      "short": "Qisqa tavsif",
+      "full": "To‘liq tavsif",
+      "founder": "Asoschi",
+      "mentor": "Mentor",
+      "launchDate": "Ishga tushgan sana",
+      "achievementsHint": "Har biri yangi qatordan. Faqat tasdiqlangan yutuqlar; birinchisi kartada chiqadi",
+      "preview": "Karta ko‘rinishi",
+      "moveUp": "Yuqoriga surish",
+      "moveDown": "Pastga surish",
+      "archive": "Arxivlash",
+      "featureNeedsPublish": "Avval startapni nashr qiling"
+    }
   },
   "notifications": {
     "statusChanged": "Ariza holati o‘zgardi",
@@ -935,5 +1010,80 @@
     "mentorAssigned": "Loyihangizga mentor biriktirildi",
     "submitted": "Ariza qabul qilindi",
     "submittedBody": "“{project}” arizasi qabul qilindi. Raqam: {ref}."
+  },
+  "join": {
+    "student": {
+      "title": "Talaba",
+      "text": "G‘oyangiz yoki birinchi startapingiz bilan keling."
+    },
+    "researcher": {
+      "title": "Izlanuvchi",
+      "text": "Tadqiqot natijasini mahsulotga aylantiring."
+    },
+    "staff": {
+      "title": "Universitet xodimi",
+      "text": "Akademik yoki raqamli tashabbusingizni rivojlantiring."
+    },
+    "partner": {
+      "title": "Hamkor",
+      "text": "Muammo, pilot yoki qo‘shma loyiha taklif qiling."
+    }
+  },
+  "opportunities": {
+    "available": "Mavjud",
+    "planned": "Rejalashtirilgan",
+    "hidden": "Yashirin",
+    "mentorship": {
+      "title": "Mentorlik",
+      "text": "Tajribali mutaxassislar bilan muntazam uchrashuvlar."
+    },
+    "technology": {
+      "title": "Texnologik resurslar",
+      "text": "Prototip yaratish uchun dasturiy va texnik vositalar."
+    },
+    "business": {
+      "title": "Biznesni rivojlantirish",
+      "text": "Bozor tahlili, biznes model va birinchi mijozlar ustida ishlash."
+    },
+    "workspace": {
+      "title": "Startap ish maydoni",
+      "text": "Jamoalar birga ishlashi va uchrashuv o‘tkazishi uchun joy."
+    },
+    "networking": {
+      "title": "Aloqalar tarmog‘i",
+      "text": "Asoschilar, ekspertlar va kompaniyalar bilan tanishuv."
+    },
+    "investment": {
+      "title": "Investitsiyaga tayyorgarlik",
+      "text": "Pitch, moliyaviy model va hujjatlarni tayyorlash."
+    }
+  },
+  "links": {
+    "visit": "Saytga o‘tish",
+    "website": "Veb-sayt",
+    "demo_url": "Demo",
+    "github_url": "GitHub",
+    "telegram_url": "Telegram",
+    "instagram_url": "Instagram",
+    "app_store_url": "App Store",
+    "google_play_url": "Google Play",
+    "video_url": "Video"
+  },
+  "competition": {
+    "open": "Ro‘yxatdan o‘tish ochiq",
+    "upcoming": "Tez orada",
+    "closed": "Ro‘yxatdan o‘tish yopilgan",
+    "project": "Loyiha nomi",
+    "team": "Jamoa nomi",
+    "description": "Loyiha tavsifi",
+    "sent": "Arizangiz qabul qilindi. Holatini shaxsiy kabinetda kuzating."
+  },
+  "competitionStatus": {
+    "submitted": "Topshirildi",
+    "under_review": "Ko‘rib chiqilmoqda",
+    "shortlisted": "Saralandi",
+    "winner": "G‘olib",
+    "rejected": "Rad etildi",
+    "withdrawn": "Qaytarib olindi"
   }
 }

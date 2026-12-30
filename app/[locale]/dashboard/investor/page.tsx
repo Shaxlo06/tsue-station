@@ -27,7 +27,7 @@ export default async function InvestorSpace({ params }: PageProps) {
             <Card key={p.id} className="p-5">
               <div className="flex items-start justify-between gap-3">
                 <div><Link href={localePath(locale, `/startups/${p.slug}`)} className="font-semibold hover:underline">{p.name}</Link>{p.tagline ? <p className="mt-1 text-sm text-muted">{p.tagline}</p> : null}</div>
-                <Badge tone="green">{t(`stages.${p.stage}`)}</Badge>
+                <Badge tone="brand">{t(`stages.${p.stage}`)}</Badge>
               </div>
               <div className="mt-4">{r ? <Badge tone="blue">{t(`dashboard.reqStatus_${r.status}`)} · {formatDate(r.created_at, locale)}</Badge> : <InvestorRequest projectId={p.id} />}</div>
             </Card>

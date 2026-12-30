@@ -12,10 +12,10 @@ export function NotFoundView() {
     <main id="main" className="grid min-h-screen place-items-center bg-brand-deep px-6 text-white on-dark">
       <div className="max-w-xl text-center">
         <Link href={localePath(locale, "/")} className="inline-block"><Wordmark tone="light" /></Link>
-        <p className="mt-12 font-[family-name:var(--font-display)] text-[8rem] font-bold leading-none tracking-tighter text-lime">404</p>
+        <p className="mt-12 font-display text-[8rem] font-bold leading-none tracking-tighter text-accent">404</p>
         <h1 className="mt-4 text-3xl font-semibold">{t("common.notFoundTitle")}</h1>
         <p className="mt-3 text-white/70">{t("common.notFoundText")}</p>
-        <Link href={localePath(locale, "/")} className={buttonVariants({ variant: "lime", size: "lg", className: "mt-8" })}>{t("common.goHome")}</Link>
+        <Link href={localePath(locale, "/")} className={buttonVariants({ variant: "accent", size: "lg", className: "mt-8" })}>{t("common.goHome")}</Link>
       </div>
     </main>
   );

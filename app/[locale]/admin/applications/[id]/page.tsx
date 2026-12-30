@@ -32,7 +32,7 @@ export default async function AdminApplication({ params }: PageProps<{ id: strin
       <PageTitle
         title={app.project_name || "—"}
         text={`${app.reference_no} · ${t(`admin.source_${app.submission_source}`)} · ${formatDateTime(app.submitted_at, locale)}`}
-        actions={<><Badge tone={STATUS_TONE[app.status]} className="px-3 py-1 text-sm">{t(`appStatus.${app.status}`)}</Badge>{app.final_score != null ? <Badge tone="lime" className="px-3 py-1 text-sm">{t("admin.averageScore")}: {app.final_score}</Badge> : null}{app.is_demo ? <Badge tone="amber">{t("common.demo")}</Badge> : null}</>}
+        actions={<><Badge tone={STATUS_TONE[app.status]} className="px-3 py-1 text-sm">{t(`appStatus.${app.status}`)}</Badge>{app.final_score != null ? <Badge tone="accent" className="px-3 py-1 text-sm">{t("admin.averageScore")}: {app.final_score}</Badge> : null}{app.is_demo ? <Badge tone="amber">{t("common.demo")}</Badge> : null}</>}
       />
       <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
         <div className="space-y-6">
@@ -84,7 +84,7 @@ export default async function AdminApplication({ params }: PageProps<{ id: strin
                     <p className="font-medium">{e.expertName}</p>
                     <div className="flex items-center gap-2">
                       {e.conflict_of_interest ? <Badge tone="red">{t("dashboard.conflict")}</Badge> : null}
-                      <Badge tone={e.status === "submitted" ? "green" : "amber"}>{t(`dashboard.eval_${e.status}`)}</Badge>
+                      <Badge tone={e.status === "submitted" ? "brand" : "amber"}>{t(`dashboard.eval_${e.status}`)}</Badge>
                       {e.total_score != null ? <span className="font-mono">{e.total_score}</span> : null}
                     </div>
                   </div>
@@ -117,7 +117,7 @@ export default async function AdminApplication({ params }: PageProps<{ id: strin
           ) : null}
           {project ? (
             <Card className="space-y-5 p-6">
-              <div className="flex items-center justify-between"><h2 className="text-lg font-semibold">{t("admin.project")}</h2><Badge tone="green">{t(`stages.${project.stage}`)}</Badge></div>
+              <div className="flex items-center justify-between"><h2 className="text-lg font-semibold">{t("admin.project")}</h2><Badge tone="brand">{t(`stages.${project.stage}`)}</Badge></div>
               {can(session.roles, "projects.manage") ? <StageForm action={changeStageAction.bind(null, project.id)} options={[...PROJECT_STAGES]} current={project.stage} /> : null}
               <div>
                 <h3 className="mb-2 text-sm font-semibold">{t("dashboard.milestones")}</h3>
@@ -125,7 +125,7 @@ export default async function AdminApplication({ params }: PageProps<{ id: strin
                   {d.milestones.map((m) => (
                     <li key={m.id} className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line p-3 text-sm">
                       <span>{m.title}{m.due_date ? <span className="ml-1 text-xs text-muted">· {formatDate(m.due_date, locale)}</span> : null}</span>
-                      <span className="flex gap-1">{(["planned", "in_progress", "done"] as const).map((s) => s === m.status ? <Badge key={s} tone={s === "done" ? "green" : "blue"}>{t(`dashboard.ms_${s}`)}</Badge> : <ActionButton key={s} action={milestoneStatusAction.bind(null, m.id, s)} label={t(`dashboard.ms_${s}`)} variant="ghost" />)}</span>
+                      <span className="flex gap-1">{(["planned", "in_progress", "done"] as const).map((s) => s === m.status ? <Badge key={s} tone={s === "done" ? "brand" : "blue"}>{t(`dashboard.ms_${s}`)}</Badge> : <ActionButton key={s} action={milestoneStatusAction.bind(null, m.id, s)} label={t(`dashboard.ms_${s}`)} variant="ghost" />)}</span>
                     </li>
                   ))}
                 </ul>

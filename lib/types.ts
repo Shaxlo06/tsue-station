@@ -105,6 +105,23 @@ export interface Project extends Timestamps {
   public_team: TeamMember[];
   media_urls: string[];
   website: string | null;
+  // Added by 20261230000001_station_platform.sql; absent until that migration is applied.
+  short_description?: I18nText;
+  full_description?: I18nText;
+  supporting_org?: string | null;
+  founder?: string | null;
+  faculty?: string | null;
+  mentor_id?: string | null;
+  demo_url?: string | null;
+  github_url?: string | null;
+  telegram_url?: string | null;
+  instagram_url?: string | null;
+  app_store_url?: string | null;
+  google_play_url?: string | null;
+  video_url?: string | null;
+  launch_date?: string | null;
+  display_order?: number;
+  is_archived?: boolean;
   year: number | null;
   is_published: boolean;
   is_featured: boolean;
@@ -224,6 +241,13 @@ export interface Competition extends Timestamps {
   summary: I18nText;
   description: I18nText;
   prize: I18nText;
+  rules?: I18nText;
+  eligibility?: I18nText;
+  categories?: string[];
+  registration_starts_at?: string | null;
+  application_questions?: I18nText;
+  results?: I18nText;
+  results_published?: boolean;
   cover_url: string | null;
   registration_deadline: string | null;
   starts_at: string | null;
@@ -332,4 +356,52 @@ export interface SessionUser {
   email: string;
   profile: Profile;
   roles: Role[];
+}
+
+export interface CompetitionCriterion {
+  id: string;
+  competition_id: string;
+  name: I18nText;
+  max_points: number;
+  sort_order: number;
+}
+
+export interface CompetitionJuror {
+  id: string;
+  competition_id: string;
+  full_name: string;
+  position: string | null;
+  sort_order: number;
+}
+
+export interface CompetitionApplication extends Timestamps {
+  id: string;
+  reference_no: string;
+  competition_id: string;
+  profile_id: string;
+  full_name: string;
+  email: string;
+  phone: string | null;
+  team_name: string | null;
+  project_name: string;
+  category: string | null;
+  description: string;
+  answers: { q: string; a: string }[];
+  status: import("@/lib/constants").CompetitionStatus;
+}
+
+export interface CompetitionScore {
+  id: string;
+  application_id: string;
+  criterion_id: string;
+  jury_id: string;
+  points: number;
+}
+
+export interface Category {
+  code: string;
+  name_uz: string;
+  name_en: string;
+  name_ru: string;
+  sort_order: number;
 }

@@ -31,7 +31,7 @@ export default async function AdminEvaluations({ params }: PageProps) {
     <>
       <PageTitle title={t("admin.menu.evaluations")} />
       <Card className="mb-6 p-6">
-        <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-semibold">{t("admin.criteria")}</h2><Badge tone={total === 100 ? "green" : "amber"}>{t("admin.criteriaTotal")}: {total}</Badge></div>
+        <div className="mb-4 flex items-center justify-between"><h2 className="text-lg font-semibold">{t("admin.criteria")}</h2><Badge tone={total === 100 ? "brand" : "amber"}>{t("admin.criteriaTotal")}: {total}</Badge></div>
         <p className="mb-4 text-xs text-muted">{t("admin.criteriaNote")}</p>
         <div className="space-y-3">
           {criteria.map((c) => <CriterionForm key={c.id} c={{ id: c.id, code: c.code, name: c.name as Record<string, string>, max_points: c.max_points, sort_order: c.sort_order, is_active: c.is_active }} />)}
@@ -46,7 +46,7 @@ export default async function AdminEvaluations({ params }: PageProps) {
               <tr key={e.id}>
                 <td className="px-4 py-3"><Link className="text-brand hover:underline" href={localePath(locale, `/admin/applications/${e.application_id}`)}>{appBy[e.application_id]?.project_name ?? appBy[e.application_id]?.reference_no}</Link></td>
                 <td className="px-4 py-3">{expBy[e.expert_id]}</td>
-                <td className="px-4 py-3"><Badge tone={e.status === "submitted" ? "green" : "amber"}>{t(`dashboard.eval_${e.status}`)}</Badge>{e.conflict_of_interest ? <Badge tone="red" className="ml-1">{t("dashboard.conflict")}</Badge> : null}</td>
+                <td className="px-4 py-3"><Badge tone={e.status === "submitted" ? "brand" : "amber"}>{t(`dashboard.eval_${e.status}`)}</Badge>{e.conflict_of_interest ? <Badge tone="red" className="ml-1">{t("dashboard.conflict")}</Badge> : null}</td>
                 <td className="px-4 py-3 font-mono">{e.total_score ?? "—"}</td>
                 <td className="px-4 py-3 text-muted">{formatDate(e.submitted_at ?? e.created_at, locale)}</td>
               </tr>

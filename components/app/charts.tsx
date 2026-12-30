@@ -2,8 +2,8 @@
 
 import { Bar, BarChart, CartesianGrid, Cell, Line, LineChart, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
-const BRAND = "#103d2e";
-const PALETTE = ["#103d2e", "#7fae3a", "#6b56a3", "#c48a1d", "#2f74b5", "#a34f6b", "#3d8a7a", "#66736b"];
+const BRAND = "#003b81";
+const PALETTE = ["#003b81", "#2a69b3", "#83c9f4", "#c48a1d", "#6b56a3", "#3d8a7a", "#a34f6b", "#777777"];
 const axis = { fontSize: 12, fill: "#66736b" };
 
 export function MonthlyLine({ data, label }: { data: { month: string; count: number }[]; label: string }) {

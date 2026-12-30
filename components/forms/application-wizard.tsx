@@ -131,8 +131,8 @@ export function ApplicationWizard({
 
   if (submitted !== null) {
     return (
-      <div className="rounded-3xl bg-soft-green p-10 text-center">
-        <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand text-lime"><Check className="h-7 w-7" aria-hidden /></div>
+      <div className="rounded-3xl bg-tint p-10 text-center">
+        <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand text-accent"><Check className="h-7 w-7" aria-hidden /></div>
         <h2 className="mt-6 text-3xl font-semibold tracking-tight">{t("apply.submitted")}</h2>
         <p className="mt-3 text-muted">{t("apply.reference")}: <strong className="font-mono text-ink">{submitted}</strong></p>
         <Link href={localePath(locale, applicationId ? `/dashboard/projects/${applicationId}` : "/dashboard/projects")} className={buttonVariants({ className: "mt-8" })}>{t("dashboard.projects")}</Link>
@@ -176,7 +176,7 @@ export function ApplicationWizard({
               <div className="grid gap-3 sm:grid-cols-2">
                 {APPLICANT_CATEGORIES.map((c) => (
                   <label key={c} className={cn("flex cursor-pointer items-center gap-3 rounded-xl border-2 p-4 transition-colors", category === c ? "border-brand " + STREAM_STYLES[c].bg : "border-line hover:border-ink/30")}>
-                    <input type="radio" value={c} {...register("applicant_category")} className="accent-[#103d2e]" />
+                    <input type="radio" value={c} {...register("applicant_category")} className="accent-[#003b81]" />
                     <span className="font-medium">{t(`categories.${c}`)}</span>
                   </label>
                 ))}
@@ -193,7 +193,7 @@ export function ApplicationWizard({
               {category !== "partner" ? text("position", t("forms.position"), { required: category === "staff" }) : null}
             </div>
             {category === "student" ? (
-              <div className="grid gap-4 rounded-2xl bg-soft-green p-5 sm:grid-cols-3">
+              <div className="grid gap-4 rounded-2xl bg-tint p-5 sm:grid-cols-3">
                 <Field label={t("apply.degreeLevel")} htmlFor="f-degree" required error={err("details.degreeLevel")}>
                   <Select id="f-degree" {...register("details.degreeLevel")}><option value="">—</option>{DEGREE_LEVELS.map((d) => <option key={d} value={d}>{t(`degreeLevels.${d}`)}</option>)}</Select>
                 </Field>

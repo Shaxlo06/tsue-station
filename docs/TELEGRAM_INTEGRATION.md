@@ -54,7 +54,7 @@ All live under `/api/integrations/telegram/` and require `TELEGRAM_INTEGRATION_E
      (conversation state in a new table), calling `createApplicationFromIntegration()` directly; or
    - **Separate bot service**: the service keeps conversation state and calls the endpoints above with the API key.
 4. Register the webhook:
-   `https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://tsuestation.com/api/integrations/telegram/webhook&secret_token=<TELEGRAM_WEBHOOK_SECRET>`
+   `https://api.telegram.org/bot<TOKEN>/setWebhook?url=https://tsue-station.vercel.app/api/integrations/telegram/webhook&secret_token=<TELEGRAM_WEBHOOK_SECRET>`
 5. Implement sending in `lib/services/dispatch.ts` (`sendMessage` to `provider_chat_id`, Uzbek/English/Russian
    text from `messages/*.json`), keep retries/backoff, never log message bodies with personal data.
 6. Implement document upload: download the Telegram file server-side, validate type/size exactly like

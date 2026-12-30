@@ -1,0 +1,31 @@
+# TSUE STATION
+
+Next.js 16 (App Router) + Supabase platform for the startup ecosystem of Tashkent State University of Economics.
+Production: https://tsue-station.uz (fallback host https://tsue-station.vercel.app). See also @AGENTS.md.
+
+## Workflow for every completed task
+
+1. Implement, then review your own diff.
+2. `npm run check` (lint, typecheck, tests, production build). Never push a failing build.
+3. Commit with a descriptive message, push, and let Vercel deploy `main`.
+4. Open the live site and verify the change. Report: what changed, migrations, commit, push, deployment, tests, blockers.
+
+- `main` is the production branch. No force-push. Preserve unrelated work in the tree.
+- Apply database migrations **before** deploying code that needs them. Migrations are additive; never reset the
+  production database, drop tables or delete data without the owner's explicit approval.
+- Never claim a migration, push, deployment or domain change succeeded without checking it.
+- Secrets live only in Vercel / `.env.local`. Never commit or print them, never expose the service role key to the client,
+  never disable RLS to get past a permission error.
+
+## Rules that are easy to break
+
+- Interface text goes into `messages/{uz,en,ru}.json` with identical keys (`npm run i18n:check`). Uzbek is the default
+  locale and has no URL prefix.
+- Never invent statistics, achievements, partners, contacts or dates. Unapproved content stays a draft.
+- Startup cards: `components/cards/startup-card.tsx` is shared by the site and the admin preview. The external link must
+  stay a sibling of the stretched card link, never a child of it.
+- Forms use `submitWithoutReset` (`components/forms/submit.ts`); a plain `action={...}` makes React wipe the user's input.
+- Admin CRUD is declarative: add fields in `lib/admin/resources.ts`. Every write checks permissions on the server
+  (`lib/auth/permissions.ts`) in addition to RLS.
+- Fonts: Cabin / Barlow Condensed, with Fira Sans / Sofia Sans Condensed for Cyrillic.
+- The Telegram webhook host is pinned in `scripts/setup-telegram-webhook.mjs`; it runs in `postbuild` on Vercel Production.

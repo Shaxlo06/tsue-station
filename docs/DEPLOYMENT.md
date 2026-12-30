@@ -1,7 +1,17 @@
 # Deployment
 
-Status: **not deployed.** No Supabase project or Vercel project has been created or configured by this
-repository's tooling. Follow the steps below.
+Status: **live** on https://tsue-station.vercel.app (Vercel project `tsue-station`, production branch `main`).
+The sections below describe the configuration; the steps are only needed again for a new environment.
+
+## Release procedure
+
+1. `npm run check`.
+2. If `supabase/migrations` changed, apply the new files first (`supabase db push`, or paste the file into the SQL
+   Editor). Migrations are additive, so the previous version of the site keeps working.
+3. Push to `main`; Vercel builds and deploys. Verify the live site.
+
+**Rollback:** Vercel → Deployments → previous deployment → *Instant Rollback* (or `vercel rollback`), then
+`git revert` the commit and push. Leave the database as it is: earlier code ignores the added columns and tables.
 
 ## 1. Supabase
 
@@ -9,8 +19,8 @@ repository's tooling. Follow the steps below.
 2. Apply the schema: `supabase link --project-ref <ref>` then `supabase db push`.
 3. Load reference data: run `supabase/seed.sql` in the SQL editor (roles, categories, researcher subtypes,
    industries, the 100-point criteria, the 10 proposed programs as **drafts**, empty site settings).
-4. Auth → URL configuration: Site URL `https://tsuestation.com`; redirect URLs
-   `https://tsuestation.com/api/auth/callback`, `https://*.vercel.app/api/auth/callback` (previews) and
+4. Auth → URL configuration: Site URL `https://tsue-station.uz`; redirect URLs
+   `https://tsue-station.uz/api/auth/callback`, `https://*.vercel.app/api/auth/callback` (previews) and
    `http://localhost:3000/api/auth/callback`.
 5. Auth → Email: enable email confirmations; configure a custom SMTP sender for production volume.
 6. Storage: buckets are created by `20261217000004_storage.sql` (`application-documents` private,
@@ -27,7 +37,7 @@ repository's tooling. Follow the steps below.
 | `NEXT_PUBLIC_SUPABASE_URL` | Supabase project URL | public |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | anon / publishable key | public; RLS protects data |
 | `SUPABASE_SERVICE_ROLE_KEY` | service role / secret key | **Sensitive**, server only |
-| `NEXT_PUBLIC_SITE_URL` | `https://tsuestation.com` | canonical URLs, sitemap, auth redirects |
+| `NEXT_PUBLIC_SITE_URL` | `https://tsue-station.uz` | canonical URLs, sitemap, auth redirects |
 | `MAX_UPLOAD_MB` | `20` | ceiling; admins can lower it in Settings |
 | `CRON_SECRET` | random ≥ 16 chars | protects `/api/notifications/dispatch` |
 | `TELEGRAM_INTEGRATION_ENABLED` | `false` | Phase 2 |
@@ -35,7 +45,8 @@ repository's tooling. Follow the steps below.
 
    Do **not** set `ALLOW_DEMO_MODE` or `DEMO_SESSION_SECRET` in Vercel. Without Supabase variables a
    production deployment runs in *unconfigured* mode (empty public pages, sign-in disabled).
-3. Domain: add `tsuestation.com` and `www.tsuestation.com` (redirect www → apex).
+3. Domain: add `tsue-station.uz` and `www.tsue-station.uz` (redirect www → apex). Copy the DNS
+   records that Vercel shows for the project into the registrar's panel; do not reuse values from old documentation.
 4. Optional cron (needed only once Telegram delivery exists) — add `vercel.json`:
    ```json
    { "crons": [{ "path": "/api/notifications/dispatch", "schedule": "*/10 * * * *" }] }
@@ -50,7 +61,7 @@ repository's tooling. Follow the steps below.
 - Admin → Inkubatsiya dasturlari: review the proposed programs and publish the approved ones.
 - Admin → Sayt kontenti: optionally override the hero text.
 - Add real partners, mentors and investors only with their consent.
-- Verify `https://tsuestation.com/sitemap.xml` and `robots.txt`; submit the sitemap to search engines.
+- Verify `https://tsue-station.uz/sitemap.xml` and `robots.txt`; submit the sitemap to search engines.
 
 ## Local verification before deploying
 

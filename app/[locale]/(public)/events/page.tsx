@@ -16,7 +16,7 @@ export default async function EventsPage({ params }: PageProps) {
   const [upcoming, past] = await Promise.all([listEvents("upcoming"), listEvents("past", 12)]);
   return (
     <>
-      <PageHeader eyebrow="TSUE STATION" title={t("pages.eventsTitle")} text={t("pages.eventsText")} />
+      <PageHeader title={t("pages.eventsTitle")} text={t("pages.eventsText")} />
       <Container className="grid gap-16 py-14 md:py-20 lg:grid-cols-2">
         <section>
           <h2 className="display-md mb-6">{t("pages.eventsUpcoming")}</h2>
