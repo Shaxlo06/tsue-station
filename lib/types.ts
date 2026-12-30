@@ -216,6 +216,23 @@ export interface Partner extends Timestamps {
   is_demo: boolean;
 }
 
+export interface EcosystemOrganization extends Timestamps {
+  id: string;
+  slug: string;
+  name: I18nText;
+  short_name: string | null;
+  logo_url: string | null;
+  website: string | null;
+  description: I18nText;
+  category: string;
+  sort_order: number;
+  is_visible: boolean;
+  is_confirmed_partner: boolean;
+  status: ContentStatus;
+  publish_at: string | null;
+  is_demo: boolean;
+}
+
 export interface EventItem extends Timestamps {
   id: string;
   slug: string;

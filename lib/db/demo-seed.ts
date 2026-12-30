@@ -2,6 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { Row, Tables } from "./memory";
 import { hashPassword } from "@/lib/security/password";
 import { APPLICANT_CATEGORIES, INDUSTRIES, RESEARCHER_SUBTYPES, ROLES } from "@/lib/constants";
+import { ECOSYSTEM_SEED } from "@/lib/ecosystem";
 import uz from "@/messages/uz.json";
 import en from "@/messages/en.json";
 import ru from "@/messages/ru.json";
@@ -288,6 +289,7 @@ export function buildDemoSeed(): Tables {
     }),
   );
 
+  ECOSYSTEM_SEED.forEach((o, i) => add("ecosystem_organizations", { ...o, logo_url: null, sort_order: (i + 1) * 10, is_visible: true, is_confirmed_partner: false, status: "published", publish_at: null, is_demo: false }));
   add("site_settings", { key: "contact", value: { address: "", email: "", phone: "", mapUrl: "" } });
   add("site_settings", { key: "social", value: { telegram: "", instagram: "", linkedin: "", facebook: "", youtube: "" } });
   add("site_settings", { key: "seo", value: { title: "TSUE STATION", description: "" } });

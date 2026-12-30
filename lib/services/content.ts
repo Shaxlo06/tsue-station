@@ -1,7 +1,8 @@
 import "server-only";
 import { cache } from "react";
-import { adminDb, publicDb } from "@/lib/db";
-import type { Category, Competition, CompetitionCriterion, CompetitionJuror, EventItem, Investor, Mentor, NewsItem, Partner, Program, Project } from "@/lib/types";
+import { publicDb } from "@/lib/db";
+import { ecosystemFallback } from "@/lib/ecosystem";
+import type { Category, Competition, CompetitionCriterion, CompetitionJuror, EcosystemOrganization, EventItem, Investor, Mentor, NewsItem, Partner, Program, Project } from "@/lib/types";
 
 /**
  * Public read layer. Uses the anon client, so Row Level Security guarantees that only published
@@ -55,35 +56,6 @@ export function categoryName(categories: Category[], code: string | null, locale
   const c = categories.find((x) => x.code === code);
   return c ? c[`name_${locale}`] || c.name_uz : null;
 }
-
-export const getStats = cache(async () =>
-  safe(
-    async () => {
-      const db = publicDb();
-      // Totals that anon cannot count (all registered projects, accounts) come from the privileged client;
-      // only aggregate numbers leave this function. Demo records are never counted.
-      const admin = adminDb();
-      const head = { count: "exact", head: true } as const;
-      const [registered, active, participants, mentors, partners, completed] = await Promise.all([
-        admin.from("projects").select("id", head).eq("is_demo", false),
-        db.from("projects").select("id", head).eq("is_published", true).eq("is_demo", false).neq("stage", "completed").neq("stage", "archived"),
-        admin.from("profiles").select("id", head).eq("is_active", true),
-        db.from("mentors").select("id,status,publish_at,is_demo").in("status", VISIBLE).eq("is_demo", false),
-        db.from("partners").select("id,status,publish_at,is_demo").in("status", VISIBLE).eq("is_demo", false),
-        admin.from("programs").select("id", head).not("completed_at", "is", null),
-      ]);
-      return {
-        startups: registered.count ?? 0,
-        active: active.count ?? 0,
-        participants: participants.count ?? 0,
-        mentors: visible((mentors.data ?? []) as unknown as Mentor[]).length,
-        partners: visible((partners.data ?? []) as unknown as Partner[]).length,
-        completed: completed.count ?? 0,
-      };
-    },
-    { startups: 0, active: 0, participants: 0, mentors: 0, partners: 0, completed: 0 },
-  ),
-);
 
 export type ProjectFilters = {
   q?: string;
@@ -215,6 +187,16 @@ export async function listPartners() {
   }, [] as Partner[]);
 }
 
+/** Until the ecosystem_organizations migration is applied, the verified starting list from the code is shown. */
+export async function listEcosystem() {
+  return safe(async () => {
+    const { data, error } = await publicDb().from("ecosystem_organizations").select("*").in("status", VISIBLE).eq("is_visible", true).order("sort_order", { ascending: true });
+    if (error && ["42P01", "PGRST205"].includes(error.code)) return ecosystemFallback();
+    if (error) throw new Error(error.message);
+    return visible((data ?? []) as EcosystemOrganization[]);
+  }, [] as EcosystemOrganization[]);
+}
+
 export async function listEvents(kind: "upcoming" | "past" | "all" = "all", limit?: number) {
   return safe(async () => {
     const { data } = await publicDb().from("events").select("*").in("status", VISIBLE).order("starts_at", { ascending: kind !== "past" });
@@ -281,7 +263,7 @@ export async function getNewsBySlug(slug: string) {
 }
 
 export type ContactSettings = { address?: string; email?: string; phone?: string; mapUrl?: string };
-export type SocialSettings = Partial<Record<"telegram" | "instagram" | "linkedin" | "facebook" | "youtube", string>>;
+export type SocialSettings = Partial<Record<"telegram" | "instagram" | "linkedin" | "facebook" | "youtube" | "x", string>>;
 export type SeoSettings = { title?: string; description?: string };
 
 export const getSiteSettings = cache(async () =>
@@ -295,7 +277,9 @@ export const getSiteSettings = cache(async () =>
   ),
 );
 
-export type HeroContent = { label?: Record<string, string>; title1?: Record<string, string>; title2?: Record<string, string>; text?: Record<string, string>; imageUrl?: string };
+export type HeroContent = { label?: Record<string, string>; title1?: Record<string, string>; title2?: Record<string, string>; text?: Record<string, string>; imageUrl?: string; images?: string[] };
+export type IntroContent = { title?: Record<string, string>; text?: Record<string, string>; images?: string[] };
+export type FooterContent = { text?: Record<string, string>; links?: { label: Record<string, string>; url: string }[] };
 
 export const getContentSection = cache(async <T = Record<string, unknown>>(key: string): Promise<T | null> =>
   safe(async () => {

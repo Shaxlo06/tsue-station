@@ -1,4 +1,5 @@
 import { CONTENT_STATUSES, EVENT_TYPES, INDUSTRIES, PARTNER_CATEGORIES, PROGRAM_APPLICATION_STATES, PROJECT_STAGES } from "@/lib/constants";
+import { ECOSYSTEM_CATEGORIES } from "@/lib/ecosystem";
 import type { Permission } from "@/lib/auth/permissions";
 
 /**
@@ -239,6 +240,29 @@ export const RESOURCES: Record<string, ResourceDef> = {
       { name: "website", label: "common.website", type: "url" },
       { name: "description", label: "Description", type: "i18n-textarea" },
       { name: "sort_order", label: "Sort order", type: "number" },
+      status,
+      publishAt,
+    ],
+  },
+  ecosystem: {
+    key: "ecosystem",
+    table: "ecosystem_organizations",
+    title: "admin.menu.ecosystem",
+    permission: "content.manage",
+    titleField: "name",
+    orderBy: { col: "sort_order", ascending: true },
+    list: ["name", "category", "sort_order", "is_visible", "is_confirmed_partner", "status"],
+    fields: [
+      { name: "name", label: "Name", type: "i18n", required: true },
+      { name: "slug", label: "Slug", type: "slug", slugFrom: "name", required: true },
+      { name: "short_name", label: "admin.ecosystem.shortName", type: "text", help: "admin.ecosystem.shortNameHint" },
+      { name: "logo_url", label: "Logo", type: "image", help: "admin.ecosystem.logoHint" },
+      { name: "website", label: "common.website", type: "url" },
+      { name: "description", label: "Description", type: "i18n-textarea" },
+      { name: "category", label: "common.category", type: "select", options: ECOSYSTEM_CATEGORIES, optionsPrefix: "ecosystem.categories", required: true },
+      { name: "sort_order", label: "Sort order", type: "number" },
+      { name: "is_visible", label: "admin.ecosystem.visible", type: "boolean" },
+      { name: "is_confirmed_partner", label: "admin.ecosystem.confirmed", type: "boolean", help: "admin.ecosystem.confirmedHint" },
       status,
       publishAt,
     ],

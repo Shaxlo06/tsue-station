@@ -126,21 +126,20 @@
     "unpublish": "Unpublish",
     "points": "pts",
     "score": "Score",
-    "none": "—"
+    "none": "—",
+    "newTab": "opens in a new tab",
+    "scrollPrev": "Scroll back",
+    "scrollNext": "Scroll forward",
+    "moreFilters": "More filters"
   },
   "home": {
     "heroLabel": "TSUE INCUBATION CENTER",
-    "heroTitle1": "Where ideas",
-    "heroTitle2": "become reality.",
+    "heroTitle1": "From idea",
+    "heroTitle2": "to startup.",
     "heroText": "TSUE STATION is an innovation, entrepreneurship and startup development ecosystem established at Tashkent State University of Economics.",
     "heroCta": "Apply now",
     "heroCta2": "Explore startups",
     "heroCaption": "Tashkent State University of Economics building",
-    "statsStartups": "Registered startups",
-    "statsPrograms": "Incubation programs",
-    "statsMentors": "Mentors",
-    "statsPartners": "Partners",
-    "statsNote": "Figures are calculated automatically from the platform database.",
     "streamsTitle": "A new opportunity for every idea",
     "streamsText": "TSUE STATION runs four equal streams — every participant finds the right path for their project.",
     "featuredTitle": "Proudly built at TSUE STATION",
@@ -162,9 +161,6 @@
     "ctaTitle": "Join TSUE STATION",
     "ctaText": "Choose the path that describes you and send your application.",
     "ctaContact": "Contact us",
-    "statsActive": "Active projects",
-    "statsParticipants": "Participants",
-    "statsCompleted": "Completed programs",
     "programsEmpty": "Programs will be announced here once they are approved.",
     "opportunitiesTitle": "Opportunities",
     "opportunitiesText": "Services available today and services still being planned are marked separately.",
@@ -173,7 +169,18 @@
     "challengesEmpty": "No competitions have been announced yet.",
     "mentorsTitle": "Mentors and experts",
     "mentorsText": "The professionals who guide our projects.",
-    "mentorsEmpty": "Mentor profiles will appear here once verified."
+    "mentorsEmpty": "Mentor profiles will appear here once verified.",
+    "introTitle": "Where a university idea starts its way to market.",
+    "introText": "TSUE STATION connects projects by students, researchers and staff with mentoring, expert review, pilots and investors. From application to Demo Day, on one platform.",
+    "introLink": "About the center",
+    "firstTitle": "Yours could be the first startup on this wall.",
+    "firstText": "Projects are published here once they have been reviewed and approved.",
+    "networkTitle": "No startup grows alone",
+    "networkText": "See who stands around your project: pick a direction.",
+    "networkCenter": "Your startup",
+    "orgsTitle": "Uzbekistan startup ecosystem",
+    "orgsText": "Organizations that support innovation, entrepreneurship and startups across the country.",
+    "orgsNote": "This list is for information and does not imply a partnership with TSUE STATION."
   },
   "streams": {
     "student": {
@@ -494,7 +501,15 @@
     "newsletterConsent": "By subscribing you agree to the privacy policy.",
     "subscribe": "Subscribe",
     "subscribed": "Thank you! You are subscribed.",
-    "social": "Social media"
+    "social": "Social media",
+    "follow": "Follow us",
+    "sites": "Sites",
+    "university": "University website",
+    "consent": "I agree to receive news from TSUE STATION.",
+    "top": "Back to top",
+    "motionOff": "Stop motion",
+    "motionOn": "Turn motion on",
+    "consentText": "Learn more: "
   },
   "forms": {
     "fullName": "Full name",
@@ -777,7 +792,8 @@
       "messages": "Messages",
       "categories": "Categories",
       "media": "Media library",
-      "analytics": "Analytics"
+      "analytics": "Analytics",
+      "ecosystem": "Ecosystem organizations"
     },
     "kpi": {
       "total": "Total applications",
@@ -999,7 +1015,23 @@
       "moveDown": "Move down",
       "archive": "Archive",
       "featureNeedsPublish": "Publish the startup first"
-    }
+    },
+    "ecosystem": {
+      "shortName": "Short name",
+      "shortNameHint": "Shown in large type in place of a logo, for example: IT Park",
+      "logoHint": "Upload a logo only if you are allowed to use it.",
+      "visible": "Show on the website",
+      "confirmed": "Confirmed partner",
+      "confirmedHint": "Tick only if there is a signed agreement."
+    },
+    "introTitle": "Homepage: introduction",
+    "footerTitle": "Footer text and links",
+    "sectionImages": "Images (one address per line)",
+    "sectionImagesHint": "Copy addresses from the Media library. Several images take turns. Leave empty to use the default image.",
+    "newImage": "Upload a new image",
+    "sectionText": "Text",
+    "linkLabel": "Link label",
+    "linkUrl": "Address (/news or https://…)"
   },
   "notifications": {
     "statusChanged": "Application status changed",
@@ -1085,5 +1117,53 @@
     "winner": "Winner",
     "rejected": "Not selected",
     "withdrawn": "Withdrawn"
+  },
+  "network": {
+    "students": {
+      "title": "Students",
+      "text": "Where the idea and the first team begin."
+    },
+    "research": {
+      "title": "Research",
+      "text": "Scientific results become products and services."
+    },
+    "mentors": {
+      "title": "Mentors",
+      "text": "Professionals who guide the team regularly."
+    },
+    "programs": {
+      "title": "Programs",
+      "text": "Incubation and acceleration move the project forward step by step."
+    },
+    "competitions": {
+      "title": "Competitions",
+      "text": "A chance to test the project and get noticed."
+    },
+    "partners": {
+      "title": "Business",
+      "text": "Companies bring pilots and real problems to solve."
+    },
+    "investors": {
+      "title": "Investors",
+      "text": "Ready projects are connected with funding."
+    }
+  },
+  "marquee": {
+    "w1": "Idea",
+    "w2": "Prototype",
+    "w3": "MVP",
+    "w4": "Pilot",
+    "w5": "Demo Day",
+    "w6": "Investment"
+  },
+  "ecosystem": {
+    "categories": {
+      "government": "Government body",
+      "support": "Support organization",
+      "venture_fund": "Venture fund",
+      "accelerator": "Accelerator or startup center",
+      "other": "Other"
+    },
+    "partner": "Official partner"
   }
 }

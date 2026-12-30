@@ -81,7 +81,7 @@ describe("full-setup.sql", { timeout: 60_000 }, () => {
     const { db, run } = await database({ defaultPrivileges });
     await run(sql);
     const first = await objects(db);
-    expect(first.filter((o) => (o as { kind: string }).kind === "table")).toHaveLength(58);
+    expect(first.filter((o) => (o as { kind: string }).kind === "table")).toHaveLength(59);
     await run(sql);
     await run(sql);
     expect(await objects(db)).toEqual(first);

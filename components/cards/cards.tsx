@@ -22,9 +22,10 @@ export async function ProjectCard({ project, locale, className }: { project: Pro
         name: project.name,
         href: localePath(locale, `/startups/${project.slug}`),
         logo: project.logo_url,
-        meta: project.supporting_org || category,
+        meta: [category, project.supporting_org].filter(Boolean).join(" · ") || null,
         text: tr(project.short_description, locale) || project.tagline,
-        footer: project.achievements?.[0] || t(`stages.${project.stage}`),
+        footer: project.achievements?.[0] || null,
+        stage: t(`stages.${project.stage}`),
         website: safeExternalUrl(project.website),
         websiteLabel: t("links.visit"),
         badge: project.is_demo ? "DEMO" : null,
@@ -128,24 +129,22 @@ export function EventCard({ event, locale }: { event: EventItem; locale: Locale 
   );
 }
 
+/** News tile of stationf.co: picture with the date and the headline on a dark bar. */
 export function NewsCard({ item, locale }: { item: NewsItem; locale: Locale }) {
   const t = getT(locale);
   const title = tr(item.title, locale);
   return (
-    <article className="group relative flex h-full flex-col">
-      <CoverArt src={item.cover_url} alt={title} label={title} className="aspect-[16/10] rounded-2xl" />
-      <div className="mt-4 flex items-center gap-2 text-xs text-muted">
-        <time dateTime={item.published_at ?? undefined}>{formatDate(item.published_at, locale)}</time>
-        {item.category ? <span>· {item.category}</span> : null}
-        {item.is_demo ? <DemoBadge label={t("common.demo")} /> : null}
+    <article className="group relative aspect-square overflow-hidden rounded-[28px] border border-line bg-white">
+      <CoverArt src={item.cover_url} alt="" label={title} className="absolute inset-0 transition-transform duration-700 ease-[var(--ease)] group-hover:scale-105" />
+      <div className="absolute inset-x-0 bottom-0 bg-brand-deep/85 p-4 text-white transition-colors duration-300 group-hover:bg-brand">
+        <div className="flex items-center gap-2 text-sm">
+          <time dateTime={item.published_at ?? undefined}>{formatDate(item.published_at, locale)}</time>
+          {item.is_demo ? <DemoBadge label={t("common.demo")} /> : null}
+        </div>
+        <h3 className="mt-1 line-clamp-3 text-lg font-bold leading-snug">
+          <Link href={localePath(locale, `/news/${item.slug}`)} className="after:absolute after:inset-0">{title}</Link>
+        </h3>
       </div>
-      <h3 className="mt-2 text-lg font-semibold leading-snug tracking-tight">
-        <Link href={localePath(locale, `/news/${item.slug}`)} className="after:absolute after:inset-0 group-hover:text-brand">
-          {title}
-        </Link>
-      </h3>
-      {tr(item.excerpt, locale) ? <p className="mt-2 line-clamp-2 text-sm text-muted">{tr(item.excerpt, locale)}</p> : null}
-      <span className="mt-3 text-sm font-medium text-brand">{t("common.details")} →</span>
     </article>
   );
 }
@@ -154,7 +153,7 @@ export function MentorCard({ mentor, locale }: { mentor: Mentor; locale: Locale 
   const t = getT(locale);
   return (
     <article className="group relative">
-      <CoverArt src={mentor.photo_url} alt={mentor.full_name} label={mentor.full_name} className="aspect-[4/5] rounded-2xl" sizes="(min-width: 1024px) 25vw, 50vw" />
+      <CoverArt src={mentor.photo_url} alt={mentor.full_name} label={mentor.full_name} className="aspect-[4/5] rounded-[28px]" sizes="(min-width: 1024px) 25vw, 50vw" />
       <div className="mt-4">
         <h3 className="flex items-center gap-2 text-lg font-bold">
           <Link href={localePath(locale, `/mentors/${mentor.slug}`)} className="after:absolute after:inset-0 group-hover:text-brand">

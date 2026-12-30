@@ -29,7 +29,7 @@ export default async function ProgramPage({ params }: PageProps<{ slug: string }
   const description = tr(program.description, locale);
   return (
     <article>
-      <header className="bg-brand-deep pt-32 pb-16 text-white on-dark md:pt-40">
+      <header className="bg-brand-deep pt-12 pb-16 text-white on-dark md:pt-16">
         <Container className="grid gap-10 lg:grid-cols-[1fr_420px] lg:items-end">
           <div>
             <Link href={localePath(locale, "/programs")} className="text-sm text-white/60 hover:text-white">← {t("pages.programsTitle")}</Link>

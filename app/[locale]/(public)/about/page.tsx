@@ -2,7 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { Container, PageHeader } from "@/components/ui/misc";
 import { buttonVariants } from "@/components/ui/button";
-import { getStats } from "@/lib/services/content";
 import { getT } from "@/lib/i18n/messages";
 import { localePath } from "@/lib/i18n/config";
 import { pageMeta, resolveLocale, type PageProps } from "@/lib/i18n/server";
@@ -16,7 +15,6 @@ export async function generateMetadata({ params }: PageProps) {
 export default async function AboutPage({ params }: PageProps) {
   const locale = await resolveLocale(params);
   const t = getT(locale);
-  const stats = await getStats();
   const L = (p: string) => localePath(locale, p);
   return (
     <>
@@ -42,11 +40,6 @@ export default async function AboutPage({ params }: PageProps) {
               </div>
             ))}
           </div>
-          <dl className="mt-12 grid grid-cols-2 gap-6 md:grid-cols-4">
-            {([[stats.startups, "statsStartups"], [stats.active, "statsPrograms"], [stats.mentors, "statsMentors"], [stats.partners, "statsPartners"]] as const).map(([v, k]) => (
-              <div key={k}><dd className="font-display text-5xl font-semibold text-brand">{v}</dd><dt className="mt-1 text-sm text-muted">{t(`home.${k}`)}</dt></div>
-            ))}
-          </dl>
         </Container>
       </section>
       <Container id="infrastructure" className="scroll-mt-28 py-16">

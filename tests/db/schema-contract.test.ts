@@ -10,8 +10,10 @@ import { buildFullSetup } from "../../scripts/build-full-setup.mjs";
 const columns = new Map<string, Set<string>>();
 const checks = new Map<string, string>();
 
+let db: PGlite;
+
 beforeAll(async () => {
-  const db = new PGlite({ extensions: { pgcrypto } });
+  db = new PGlite({ extensions: { pgcrypto } });
   await db.exec(`create role anon; create role authenticated; create role service_role; create schema auth; create schema storage;
     create table auth.users (id uuid primary key, email text, raw_user_meta_data jsonb, email_confirmed_at timestamptz, created_at timestamptz);
     create function auth.uid() returns uuid language sql as 'select null::uuid';
@@ -68,5 +70,30 @@ describe("schema contract", () => {
     }
     expect(seen).toBeGreaterThan(150);
     expect([...problems]).toEqual([]);
+  });
+});
+
+describe("ecosystem organizations", () => {
+  it("the migration inserts exactly the list used as fallback, none of them as a partner", async () => {
+    const { ECOSYSTEM_SEED } = await import("@/lib/ecosystem");
+    const { rows } = await db.query<Record<string, unknown>>(`select slug, short_name, name, description, website, category from public.ecosystem_organizations order by sort_order`);
+    expect(rows).toEqual(ECOSYSTEM_SEED);
+    expect((await db.query(`select 1 from public.ecosystem_organizations where is_confirmed_partner`)).rows).toEqual([]);
+  });
+
+  it("an organization deleted by the administrator does not return when the setup runs again", async () => {
+    await db.exec(`delete from public.ecosystem_organizations where slug = 'uzvc'`);
+    await db.exec(buildFullSetup());
+    expect((await db.query(`select 1 from public.ecosystem_organizations where slug = 'uzvc'`)).rows).toEqual([]);
+  });
+
+  it("visitors never see hidden or draft organizations and cannot write", async () => {
+    await db.exec(`update public.ecosystem_organizations set is_visible = false where slug = 'u-enter'; update public.ecosystem_organizations set status = 'draft' where slug = 'startup-garage'; set role anon;`);
+    const seen = (await db.query<{ slug: string }>(`select slug from public.ecosystem_organizations`)).rows.map((r) => r.slug);
+    await expect(db.query(`update public.ecosystem_organizations set is_confirmed_partner = true`)).rejects.toThrow(/permission denied/);
+    await db.exec("reset role");
+    expect(seen).toContain("uzcombinator");
+    expect(seen).not.toContain("u-enter");
+    expect(seen).not.toContain("startup-garage");
   });
 });

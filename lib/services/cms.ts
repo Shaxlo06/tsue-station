@@ -91,7 +91,7 @@ export function isHttpUrl(value: string) {
 }
 
 /** next/image only serves our own origin and Supabase Storage; other hosts would break the page. */
-function isServableImage(value: string) {
+export function isServableImage(value: string) {
   if (value.startsWith("/") && !value.startsWith("//")) return true;
   const storage = process.env.NEXT_PUBLIC_SUPABASE_URL;
   return Boolean(storage) && isHttpUrl(value) && new URL(value).origin === new URL(storage!).origin;
@@ -104,6 +104,16 @@ export function sniffImage(b: Buffer): { type: string; ext: string } | null {
   if (b.length > 12 && b.toString("latin1", 0, 4) === "RIFF" && b.toString("latin1", 8, 12) === "WEBP") return { type: "image/webp", ext: "webp" };
   return null;
 }
+
+export async function storeImage(f: File): Promise<{ url: string } | { error: string }> {
+  if (!IMAGE_TYPES.includes(f.type)) return { error: "validation.fileType" };
+  if (f.size > MAX_IMAGE) return { error: "validation.imageSize" };
+  const bytes = Buffer.from(await f.arrayBuffer());
+  const kind = sniffImage(bytes);
+  if (!kind) return { error: "validation.fileType" };
+  return { url: await uploadPublicImage(`cms/${randomUUID()}.${kind.ext}`, bytes, kind.type) };
+}
+
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UUID_RE = /^[0-9a-f-]{36}$/i;
 
@@ -198,13 +208,8 @@ async function fieldValue(field: FieldDef, form: FormData, row: Row, errors: Rec
     case "image": {
       const file = form.get(`${field.name}__file`);
       if (file && typeof file === "object" && "size" in file && file.size > 0) {
-        const f = file as File;
-        if (!IMAGE_TYPES.includes(f.type)) return fail("validation.fileType");
-        if (f.size > MAX_IMAGE) return fail("validation.imageSize");
-        const bytes = Buffer.from(await f.arrayBuffer());
-        const kind = sniffImage(bytes);
-        if (!kind) return fail("validation.fileType");
-        return uploadPublicImage(`cms/${randomUUID()}.${kind.ext}`, bytes, kind.type);
+        const stored = await storeImage(file as File);
+        return "error" in stored ? fail(stored.error) : stored.url;
       }
       const v = raw(field.name);
       if (!v) return null;

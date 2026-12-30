@@ -21,7 +21,7 @@ export default async function MentorPage({ params }: PageProps<{ slug: string }>
   const mentor = await getMentorBySlug(slug);
   if (!mentor) notFound();
   return (
-    <Container className="grid gap-12 pt-32 pb-20 md:pt-40 lg:grid-cols-[380px_1fr]">
+    <Container className="grid gap-12 pt-10 pb-20 md:pt-14 lg:grid-cols-[380px_1fr]">
       <CoverArt src={mentor.photo_url} alt={mentor.full_name} label={mentor.full_name} className="aspect-[4/5] rounded-[32px]" sizes="380px" priority />
       <div>
         <Link href={localePath(locale, "/mentors")} className="text-sm text-muted hover:text-ink">← {t("pages.mentorsTitle")}</Link>

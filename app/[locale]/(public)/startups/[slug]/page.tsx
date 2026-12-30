@@ -46,7 +46,7 @@ export default async function StartupPage({ params }: PageProps<{ slug: string }
   ];
   return (
     <article>
-      <header className="border-b border-line pt-28 pb-12 md:pt-36">
+      <header className="border-b border-line pt-10 pb-12 md:pt-14">
         <Container className="grid gap-10 lg:grid-cols-[1fr_260px] lg:items-center">
           <div>
             <Link href={localePath(locale, "/startups")} className="text-sm text-muted hover:text-ink">← {t("pages.startupsTitle")}</Link>

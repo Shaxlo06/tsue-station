@@ -78,21 +78,22 @@ export function SiteHeader({ user }: { user: { name: string; isStaff: boolean } 
   ];
 
   const isActive = (item: NavItem) => [item, ...(item.children ?? [])].some((x) => pathname === x.href || pathname.startsWith(`${x.href}/`));
-  const navClass = (item: NavItem) => cn("flex items-center gap-1 py-2 text-sm font-bold uppercase decoration-2 underline-offset-8 hover:underline", isActive(item) && "text-brand underline");
+  const navClass = "flex items-center gap-1 whitespace-nowrap py-1.5 text-sm font-bold uppercase draw";
+  const close = () => setMobileOpen(false);
 
   return (
     <>
       <a href="#main" className="sr-only z-[60] rounded bg-accent px-3 py-2 text-brand-deep focus:not-sr-only focus:fixed focus:left-3 focus:top-3">
         {t("nav.skip")}
       </a>
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-white text-ink">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:h-20 md:px-6">
+      <header className="fixed inset-x-0 top-0 z-50 bg-brand text-white on-dark">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 md:px-6 lg:h-20">
           <Link href={L("/")} className="shrink-0" aria-label="TSUE STATION">
-            <Wordmark />
+            <Wordmark tone="light" />
           </Link>
 
-          <nav ref={navRef} aria-label="Main" className="hidden lg:block">
-            <ul className="flex items-center gap-6 xl:gap-9">
+          <nav ref={navRef} aria-label="Main" className="hidden xl:block">
+            <ul className="flex items-center gap-5 2xl:gap-8">
               {nav.map((item) => (
                 <li key={item.label} className="relative" onMouseEnter={() => item.children && setOpenMenu(item.label)} onMouseLeave={() => item.children && setOpenMenu(null)}>
                   {item.children ? (
@@ -102,16 +103,17 @@ export function SiteHeader({ user }: { user: { name: string; isStaff: boolean } 
                         aria-expanded={openMenu === item.label}
                         aria-haspopup="true"
                         onClick={() => setOpenMenu(openMenu === item.label ? null : item.label)}
-                        className={navClass(item)}
+                        data-active={isActive(item)}
+                        className={navClass}
                       >
                         {item.label}
                         <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", openMenu === item.label && "rotate-180")} aria-hidden />
                       </button>
-                      <div className={cn("absolute left-0 top-full pt-2", openMenu === item.label ? "block" : "hidden")}>
-                        <ul className="min-w-60 rounded-2xl border border-line bg-white p-2 text-ink">
+                      <div inert={openMenu !== item.label} className={cn("absolute -left-4 top-full pt-3 transition-[opacity,transform] duration-300 ease-[var(--ease)]", openMenu === item.label ? "opacity-100" : "pointer-events-none -translate-y-2 opacity-0")}>
+                        <ul className="min-w-64 rounded-2xl border border-line bg-white p-2 text-ink">
                           {item.children.map((c) => (
                             <li key={c.href + c.label}>
-                              <Link href={c.href} onClick={() => setOpenMenu(null)} className="block rounded-xl px-3 py-2 text-base hover:bg-off-white">
+                              <Link href={c.href} onClick={() => setOpenMenu(null)} className="block rounded-xl px-3 py-2 text-base font-semibold transition-[background-color,padding,color] duration-200 hover:bg-tint hover:pl-5 hover:text-brand focus-visible:outline-brand">
                                 {c.label}
                               </Link>
                             </li>
@@ -123,7 +125,8 @@ export function SiteHeader({ user }: { user: { name: string; isStaff: boolean } 
                     <Link
                       href={item.href}
                       aria-current={pathname === item.href ? "page" : undefined}
-                      className={navClass(item)}
+                      data-active={isActive(item)}
+                      className={navClass}
                     >
                       {item.label}
                     </Link>
@@ -134,74 +137,86 @@ export function SiteHeader({ user }: { user: { name: string; isStaff: boolean } 
           </nav>
 
           <div className="flex items-center gap-2">
-            <LanguageSwitcher className="hidden md:flex" />
+            <LanguageSwitcher light className="hidden md:flex" />
             {user ? (
               <>
                 {user.isStaff ? (
-                  <Link href={L("/admin")} className={"hidden text-sm font-bold uppercase underline-offset-8 hover:underline xl:block"}>
+                  <Link href={L("/admin")} className="draw hidden whitespace-nowrap py-1.5 text-sm font-bold uppercase 2xl:block">
                     {t("nav.admin")}
                   </Link>
                 ) : null}
-                <Link href={L("/dashboard")} className={cn(buttonVariants({ variant: "outline", size: "sm" }), "hidden sm:inline-flex")}>
+                <Link href={L("/dashboard")} className={cn(buttonVariants({ variant: "outline-light", size: "sm" }), "hidden sm:inline-flex")}>
                   {t("nav.dashboard")}
                 </Link>
               </>
             ) : (
-              <Link href={L("/login")} className={"hidden px-2 text-sm font-bold uppercase underline-offset-8 hover:underline sm:block"}>
+              <Link href={L("/login")} className="draw mx-2 hidden py-1.5 text-sm font-bold uppercase sm:block">
                 {t("nav.login")}
               </Link>
             )}
-            <Link href={L("/apply")} className={cn(buttonVariants({ variant: "primary", size: "sm" }), "hidden sm:inline-flex")}>
+            <Link data-magnetic="" href={L("/apply")} className={cn(buttonVariants({ variant: "white", size: "sm" }), "hidden uppercase sm:inline-flex")}>
               {t("nav.apply")}
             </Link>
-            <button type="button" className="rounded-full p-2 hover:bg-off-white lg:hidden" aria-label={t("nav.menu")} aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>
+            <button type="button" className="rounded-full p-2 hover:bg-white/10 xl:hidden" aria-label={t("nav.menu")} aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>
               <Menu className="h-6 w-6" aria-hidden />
             </button>
           </div>
         </div>
       </header>
 
-      {mobileOpen ? (
-        <div role="dialog" aria-modal="true" aria-label={t("nav.menu")} className="fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-brand-deep text-white on-dark lg:hidden">
-          <div className="flex h-16 items-center justify-between px-4">
-            <Wordmark tone="light" />
-            <button type="button" className="rounded-full p-2 hover:bg-white/10" aria-label={t("nav.close")} onClick={() => setMobileOpen(false)} autoFocus>
-              <X className="h-6 w-6" aria-hidden />
-            </button>
-          </div>
-          <nav aria-label="Mobile" className="flex-1 px-5 pb-10">
-            <ul className="divide-y divide-white/10">
-              {nav.map((item) => (
-                <li key={item.label} className="py-3">
-                  <Link href={item.href} onClick={() => setMobileOpen(false)} className="block py-1 font-display text-3xl font-black uppercase">
-                    {item.label}
-                  </Link>
-                  {item.children ? (
-                    <ul className="mt-2 grid grid-cols-1 gap-1 pl-1 sm:grid-cols-2">
-                      {item.children.map((c) => (
-                        <li key={c.href + c.label}>
-                          <Link href={c.href} onClick={() => setMobileOpen(false)} className="block py-1 text-white/70 hover:text-accent">
-                            {c.label}
-                          </Link>
-                        </li>
-                      ))}
-                    </ul>
-                  ) : null}
-                </li>
-              ))}
-            </ul>
-            <div className="mt-8 flex flex-col gap-3">
-              <Link href={L("/apply")} onClick={() => setMobileOpen(false)} className={buttonVariants({ variant: "accent", size: "lg" })}>
-                {t("nav.apply")}
-              </Link>
-              <Link href={user ? L("/dashboard") : L("/login")} onClick={() => setMobileOpen(false)} className={buttonVariants({ variant: "outline-light", size: "lg" })}>
-                {user ? t("nav.dashboard") : t("nav.login")}
-              </Link>
-              <LanguageSwitcher light className="mt-4" />
-            </div>
-          </nav>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={t("nav.menu")}
+        inert={!mobileOpen}
+        className={cn(
+          "on-dark fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-brand text-white transition-[clip-path,visibility] duration-500 ease-[var(--ease)] xl:hidden",
+          mobileOpen ? "visible [clip-path:inset(0_0_0_0)]" : "invisible [clip-path:inset(0_0_100%_0)]",
+        )}
+      >
+        <div className="flex h-16 shrink-0 items-center justify-between px-4">
+          <Link href={L("/")} onClick={close} aria-label="TSUE STATION"><Wordmark tone="light" /></Link>
+          <button type="button" className="rounded-full p-2 hover:bg-white/10" aria-label={t("nav.close")} onClick={close}>
+            <X className="h-6 w-6" aria-hidden />
+          </button>
         </div>
-      ) : null}
+        <nav aria-label="Mobile" className="flex flex-1 flex-col px-5 pb-8">
+          <ul>
+            {nav.map((item, i) => (
+              <li
+                key={item.label}
+                style={{ transitionDelay: mobileOpen ? `${120 + i * 55}ms` : "0ms" }}
+                className={cn("border-b border-white/15 py-3.5 transition-[opacity,transform] duration-500 ease-[var(--ease)]", mobileOpen ? "opacity-100" : "translate-y-6 opacity-0")}
+              >
+                <Link href={item.href} onClick={close} className="block font-display text-[2.6rem] font-black uppercase leading-none">
+                  {item.label}
+                </Link>
+                {item.children ? (
+                  <ul className="mt-2 flex flex-wrap gap-x-5">
+                    {item.children.filter((c) => c.href !== item.href).map((c) => (
+                      <li key={c.href}>
+                        <Link href={c.href} onClick={close} className="block py-1.5 text-base text-white/85 hover:text-accent">
+                          {c.label}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-auto flex flex-col gap-3 pt-8">
+            <Link href={L("/apply")} onClick={close} className={buttonVariants({ variant: "white", size: "lg" })}>
+              {t("nav.apply")}
+            </Link>
+            <Link href={user ? L("/dashboard") : L("/login")} onClick={close} className={buttonVariants({ variant: "outline-light", size: "lg" })}>
+              {user ? t("nav.dashboard") : t("nav.login")}
+            </Link>
+            {user?.isStaff ? <Link href={L("/admin")} onClick={close} className="py-2 text-center text-sm font-bold uppercase">{t("nav.admin")}</Link> : null}
+            <LanguageSwitcher light className="mt-2 justify-center text-sm" />
+          </div>
+        </nav>
+      </div>
     </>
   );
 }

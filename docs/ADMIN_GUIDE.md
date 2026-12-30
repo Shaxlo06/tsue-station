@@ -37,6 +37,17 @@ Enter only verified achievements: the first one is printed on the card. Empty li
 
 `TSUE STARTUP CHALLENGE 2027` exists as an unpublished draft without dates or prizes; add approved details first.
 
+## Homepage, ecosystem organizations and footer
+
+- **Admin → Ecosystem organizations**: the moving rows above the footer. Name, short name, logo, website, category, order,
+  visibility and publication. "Confirmed partner" adds the partner label; tick it only for a signed agreement. The section
+  needs the `20261231000002_ecosystem_organizations` migration; until it is applied the site shows the built-in list and
+  saving reports that the database is out of date.
+- **Admin → Site content**: headline, text and photographs of the hero (several photographs take turns), the introduction,
+  extra footer links and the opportunities list. Each has its own draft / published state.
+- **Admin → Settings**: contact details and social links. Empty ones are not shown.
+- Programs, competitions, events, mentors and news appear on the homepage as soon as something is published.
+
 ## Other content
 
 - Site content: hero text and image; mark an opportunity "Available" only if it is really provided.

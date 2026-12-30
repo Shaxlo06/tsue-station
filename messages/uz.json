@@ -126,7 +126,11 @@
     "unpublish": "Nashrdan olish",
     "points": "ball",
     "score": "Ball",
-    "none": "—"
+    "none": "—",
+    "newTab": "yangi oynada ochiladi",
+    "scrollPrev": "Oldingilari",
+    "scrollNext": "Keyingilari",
+    "moreFilters": "Boshqa filtrlar"
   },
   "home": {
     "heroLabel": "TDIU INKUBATSION MARKAZI",
@@ -136,11 +140,6 @@
     "heroCta": "Ariza topshirish",
     "heroCta2": "Startaplarni ko‘rish",
     "heroCaption": "Toshkent davlat iqtisodiyot universiteti binosi",
-    "statsStartups": "Ro‘yxatdan o‘tgan startaplar",
-    "statsPrograms": "Inkubatsiya dasturlari",
-    "statsMentors": "Mentorlar",
-    "statsPartners": "Hamkorlar",
-    "statsNote": "Ko‘rsatkichlar platforma ma’lumotlar bazasidan avtomatik hisoblanadi.",
     "streamsTitle": "Har bir g‘oya uchun yangi imkoniyat",
     "streamsText": "TSUE STATION to‘rt teng yo‘nalishda ishlaydi — har bir ishtirokchi o‘z loyihasi uchun mos yo‘lni topadi.",
     "featuredTitle": "TSUE STATION’da yaratilgan",
@@ -162,9 +161,6 @@
     "ctaTitle": "TSUE STATION’ga qo‘shiling",
     "ctaText": "O‘zingizga mos yo‘nalishni tanlang va arizangizni yuboring.",
     "ctaContact": "Biz bilan bog‘lanish",
-    "statsActive": "Faol loyihalar",
-    "statsParticipants": "Ishtirokchilar",
-    "statsCompleted": "Yakunlangan dasturlar",
     "programsEmpty": "Dasturlar tasdiqlangach shu yerda e’lon qilinadi.",
     "opportunitiesTitle": "Imkoniyatlar",
     "opportunitiesText": "Hozir mavjud va rejalashtirilgan xizmatlar alohida belgilangan.",
@@ -173,7 +169,18 @@
     "challengesEmpty": "Hozircha e’lon qilingan tanlov yo‘q.",
     "mentorsTitle": "Mentorlar va ekspertlar",
     "mentorsText": "Loyihalarga yo‘l ko‘rsatadigan mutaxassislar.",
-    "mentorsEmpty": "Mentorlar profillari tasdiqlangach shu yerda chiqadi."
+    "mentorsEmpty": "Mentorlar profillari tasdiqlangach shu yerda chiqadi.",
+    "introTitle": "Universitetdagi g‘oya bozorga shu yerdan chiqadi.",
+    "introText": "TSUE STATION talabalar, izlanuvchilar va xodimlarning loyihalarini mentorlik, ekspertiza, pilot sinov va investorlar bilan bog‘laydi. Ariza topshirishdan Demo Day’gacha — bitta platformada.",
+    "introLink": "Markaz haqida",
+    "firstTitle": "Bu yerda birinchi bo‘lib sizning startapingiz turishi mumkin.",
+    "firstText": "Loyihalar ko‘rib chiqilib, tasdiqlangach shu yerda e’lon qilinadi.",
+    "networkTitle": "Startap yolg‘iz o‘smaydi",
+    "networkText": "Loyihangiz atrofida kimlar borligini ko‘ring: yo‘nalishni tanlang.",
+    "networkCenter": "Sizning startapingiz",
+    "orgsTitle": "O‘zbekiston startap ekotizimi",
+    "orgsText": "Mamlakatda innovatsiya, tadbirkorlik va startaplarni qo‘llab-quvvatlaydigan tashkilotlar.",
+    "orgsNote": "Ro‘yxat ma’lumot uchun berilgan va TSUE STATION bilan hamkorlikni anglatmaydi."
   },
   "streams": {
     "student": {
@@ -494,7 +501,15 @@
     "newsletterConsent": "Obuna bo‘lish orqali maxfiylik siyosatiga rozilik bildirasiz.",
     "subscribe": "Obuna bo‘lish",
     "subscribed": "Rahmat! Obuna qabul qilindi.",
-    "social": "Ijtimoiy tarmoqlar"
+    "social": "Ijtimoiy tarmoqlar",
+    "follow": "Bizni kuzating",
+    "sites": "Saytlar",
+    "university": "Universitet sayti",
+    "consent": "Xabarlar olishga roziman.",
+    "top": "Yuqoriga",
+    "motionOff": "Harakatni to‘xtatish",
+    "motionOn": "Harakatni yoqish",
+    "consentText": "Batafsil: "
   },
   "forms": {
     "fullName": "To‘liq ism",
@@ -777,7 +792,8 @@
       "messages": "Murojaatlar",
       "categories": "Kategoriyalar",
       "media": "Media kutubxona",
-      "analytics": "Analitika"
+      "analytics": "Analitika",
+      "ecosystem": "Ekotizim tashkilotlari"
     },
     "kpi": {
       "total": "Jami arizalar",
@@ -999,7 +1015,23 @@
       "moveDown": "Pastga surish",
       "archive": "Arxivlash",
       "featureNeedsPublish": "Avval startapni nashr qiling"
-    }
+    },
+    "ecosystem": {
+      "shortName": "Qisqa nom",
+      "shortNameHint": "Logotip o‘rnida katta harflar bilan chiqadi, masalan: IT Park",
+      "logoHint": "Logotipni faqat undan foydalanishga ruxsat bo‘lsa yuklang.",
+      "visible": "Saytda ko‘rsatish",
+      "confirmed": "Tasdiqlangan hamkor",
+      "confirmedHint": "Faqat imzolangan kelishuv bo‘lsa belgilang."
+    },
+    "introTitle": "Bosh sahifa: tanishtiruv",
+    "footerTitle": "Footer matni va havolalari",
+    "sectionImages": "Rasmlar (har qatorda bitta manzil)",
+    "sectionImagesHint": "Manzilni Media kutubxonadan nusxalang. Bir nechta rasm bo‘lsa, ular navbat bilan almashadi. Bo‘sh qoldirilsa, standart rasm ishlatiladi.",
+    "newImage": "Yangi rasm yuklash",
+    "sectionText": "Matn",
+    "linkLabel": "Havola nomi",
+    "linkUrl": "Manzil (/news yoki https://…)"
   },
   "notifications": {
     "statusChanged": "Ariza holati o‘zgardi",
@@ -1085,5 +1117,53 @@
     "winner": "G‘olib",
     "rejected": "Rad etildi",
     "withdrawn": "Qaytarib olindi"
+  },
+  "network": {
+    "students": {
+      "title": "Talabalar",
+      "text": "G‘oya va birinchi jamoa shu yerdan boshlanadi."
+    },
+    "research": {
+      "title": "Tadqiqotlar",
+      "text": "Ilmiy natijalar mahsulot va xizmatga aylanadi."
+    },
+    "mentors": {
+      "title": "Mentorlar",
+      "text": "Mutaxassislar jamoaga muntazam yo‘l ko‘rsatadi."
+    },
+    "programs": {
+      "title": "Dasturlar",
+      "text": "Inkubatsiya va akseleratsiya loyihani bosqichma-bosqich rivojlantiradi."
+    },
+    "competitions": {
+      "title": "Tanlovlar",
+      "text": "Loyihani sinab ko‘rish va e’tibor qozonish imkoniyati."
+    },
+    "partners": {
+      "title": "Biznes",
+      "text": "Kompaniyalar pilot sinov va real vazifalar beradi."
+    },
+    "investors": {
+      "title": "Investorlar",
+      "text": "Tayyor loyihalar moliyalashtirish bilan bog‘lanadi."
+    }
+  },
+  "marquee": {
+    "w1": "G‘oya",
+    "w2": "Prototip",
+    "w3": "MVP",
+    "w4": "Pilot",
+    "w5": "Demo Day",
+    "w6": "Investitsiya"
+  },
+  "ecosystem": {
+    "categories": {
+      "government": "Davlat organi",
+      "support": "Qo‘llab-quvvatlash tashkiloti",
+      "venture_fund": "Venchur fond",
+      "accelerator": "Akselerator va startap markazi",
+      "other": "Boshqa"
+    },
+    "partner": "Rasmiy hamkor"
   }
 }

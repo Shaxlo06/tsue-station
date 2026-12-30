@@ -5,8 +5,8 @@ import { useI18n } from "@/components/providers/i18n-provider";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { AdminForm } from "./admin-forms";
-import { broadcastAction, saveCriterionAction, saveHeroAction, saveOpportunitiesAction, saveSettingsAction } from "@/app/actions/admin";
-import { OPPORTUNITIES, ROLES } from "@/lib/constants";
+import { broadcastAction, saveCriterionAction, saveFooterAction, saveHeroAction, saveIntroAction, saveOpportunitiesAction, saveSettingsAction } from "@/app/actions/admin";
+import { FOOTER_LINK_SLOTS, OPPORTUNITIES, ROLES } from "@/lib/constants";
 import { locales } from "@/lib/i18n/config";
 
 export function CriterionForm({ c }: { c?: { id: string; code: string; name: Record<string, string>; max_points: number; sort_order: number; is_active: boolean } }) {
@@ -81,11 +81,15 @@ export function OpportunitiesForm({ values }: { values: Record<string, string> }
   );
 }
 
-export function HeroForm({ content, status }: { content: { label?: Record<string, string>; title1?: Record<string, string>; title2?: Record<string, string>; text?: Record<string, string>; imageUrl?: string }; status: string }) {
+type I18n = Record<string, string>;
+type SectionField = { name: string; label: string; rows?: number };
+
+/** Texts in three languages, photographs and the publication status of a homepage section. */
+function SectionForm({ id, action, fields, values, images, status }: { id: string; action: typeof saveHeroAction; fields: SectionField[]; values: Record<string, I18n | undefined>; images: string[]; status: string }) {
   const { t } = useI18n();
   const [tab, setTab] = useState<(typeof locales)[number]>("uz");
   return (
-    <AdminForm action={saveHeroAction} className="space-y-4">
+    <AdminForm action={action} className="space-y-4">
       {({ pending }) => (
         <>
           <p className="text-xs text-muted">{t("admin.heroHint")}</p>
@@ -94,14 +98,51 @@ export function HeroForm({ content, status }: { content: { label?: Record<string
           </div>
           {locales.map((l) => (
             <div key={l} hidden={tab !== l} className="space-y-3">
-              <Field label={`${t("admin.heroLabel")} (${l})`} htmlFor={`h-l-${l}`}><Input id={`h-l-${l}`} name={`label.${l}`} defaultValue={content.label?.[l] ?? ""} /></Field>
-              <Field label={`${t("admin.heroTitle")} 1 (${l})`} htmlFor={`h-t1-${l}`}><Input id={`h-t1-${l}`} name={`title1.${l}`} defaultValue={content.title1?.[l] ?? ""} /></Field>
-              <Field label={`${t("admin.heroTitle")} 2 (${l})`} htmlFor={`h-t2-${l}`}><Input id={`h-t2-${l}`} name={`title2.${l}`} defaultValue={content.title2?.[l] ?? ""} /></Field>
-              <Field label={`${t("admin.heroSubtitle")} (${l})`} htmlFor={`h-s-${l}`}><Textarea id={`h-s-${l}`} name={`text.${l}`} rows={3} defaultValue={content.text?.[l] ?? ""} /></Field>
+              {fields.map((f) => (
+                <Field key={f.name} label={`${f.label} (${l})`} htmlFor={`${id}-${f.name}-${l}`}>
+                  {f.rows ? <Textarea id={`${id}-${f.name}-${l}`} name={`${f.name}.${l}`} rows={f.rows} maxLength={1000} defaultValue={values[f.name]?.[l] ?? ""} /> : <Input id={`${id}-${f.name}-${l}`} name={`${f.name}.${l}`} maxLength={200} defaultValue={values[f.name]?.[l] ?? ""} />}
+                </Field>
+              ))}
             </div>
           ))}
-          <Field label={t("admin.heroImage")} htmlFor="h-img" hint="/images/tsue-building.webp"><Input id="h-img" name="imageUrl" defaultValue={content.imageUrl ?? ""} /></Field>
-          <Field label={t("common.status")} htmlFor="h-status"><Select id="h-status" name="status" defaultValue={status}><option value="draft">{t("contentStatus.draft")}</option><option value="published">{t("contentStatus.published")}</option></Select></Field>
+          <Field label={t("admin.sectionImages")} htmlFor={`${id}-images`} hint={t("admin.sectionImagesHint")}><Textarea key={images.join()} id={`${id}-images`} name="images" rows={3} defaultValue={images.join("\n")} /></Field>
+          <Field label={t("admin.newImage")} htmlFor={`${id}-file`} hint={t("admin.uploadHint")}><Input key={images.length} id={`${id}-file`} name="file" type="file" accept="image/png,image/jpeg,image/webp" /></Field>
+          <Field label={t("common.status")} htmlFor={`${id}-status`}><Select id={`${id}-status`} name="status" defaultValue={status}><option value="draft">{t("contentStatus.draft")}</option><option value="published">{t("contentStatus.published")}</option></Select></Field>
+          <Button type="submit" disabled={pending}>{t("common.save")}</Button>
+        </>
+      )}
+    </AdminForm>
+  );
+}
+
+export function HeroForm({ content, status }: { content: { title1?: I18n; title2?: I18n; text?: I18n; imageUrl?: string; images?: string[] }; status: string }) {
+  const { t } = useI18n();
+  const { title1, title2, text } = content;
+  return <SectionForm id="hero" action={saveHeroAction} status={status} values={{ title1, title2, text }} images={content.images ?? (content.imageUrl ? [content.imageUrl] : [])} fields={[{ name: "title1", label: `${t("admin.heroTitle")} 1` }, { name: "title2", label: `${t("admin.heroTitle")} 2` }, { name: "text", label: t("admin.heroSubtitle"), rows: 3 }]} />;
+}
+
+export function IntroForm({ content, status }: { content: { title?: I18n; text?: I18n; images?: string[] }; status: string }) {
+  const { t } = useI18n();
+  const { title, text } = content;
+  return <SectionForm id="intro" action={saveIntroAction} status={status} values={{ title, text }} images={content.images ?? []} fields={[{ name: "title", label: t("admin.heroTitle") }, { name: "text", label: t("admin.sectionText"), rows: 4 }]} />;
+}
+
+export function FooterForm({ content }: { content: { text?: I18n; links?: { label: I18n; url: string }[] } }) {
+  const { t } = useI18n();
+  return (
+    <AdminForm action={saveFooterAction} className="space-y-4">
+      {({ pending }) => (
+        <>
+          <div className="grid gap-3 md:grid-cols-3">
+            {locales.map((l) => <Field key={l} label={`${t("admin.sectionText")} (${l})`} htmlFor={`ft-text-${l}`}><Textarea id={`ft-text-${l}`} name={`text.${l}`} rows={2} maxLength={1000} defaultValue={content.text?.[l] ?? ""} /></Field>)}
+          </div>
+          {Array.from({ length: FOOTER_LINK_SLOTS }, (_, i) => (
+            <fieldset key={i} className="grid gap-2 border-t border-line pt-3 md:grid-cols-[1fr_1fr_1fr_1.5fr]">
+              <legend className="sr-only">{`${t("admin.linkLabel")} ${i + 1}`}</legend>
+              {locales.map((l) => <Field key={l} label={`${t("admin.linkLabel")} (${l})`} htmlFor={`ft-${i}-${l}`}><Input id={`ft-${i}-${l}`} name={`link${i}.${l}`} maxLength={80} defaultValue={content.links?.[i]?.label[l] ?? ""} /></Field>)}
+              <Field label={t("admin.linkUrl")} htmlFor={`ft-${i}-url`}><Input id={`ft-${i}-url`} name={`link${i}.url`} maxLength={500} defaultValue={content.links?.[i]?.url ?? ""} /></Field>
+            </fieldset>
+          ))}
           <Button type="submit" disabled={pending}>{t("common.save")}</Button>
         </>
       )}

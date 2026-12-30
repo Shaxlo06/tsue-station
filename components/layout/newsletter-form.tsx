@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { localePath } from "@/lib/i18n/config";
 import { ActionForm } from "@/components/forms/action-form";
 import { subscribeNewsletter } from "@/app/actions/public";
 import { useI18n } from "@/components/providers/i18n-provider";
@@ -12,7 +14,7 @@ export function NewsletterForm() {
       {({ pending, fieldError }) => (
         <>
           <input type="hidden" name="locale" value={locale} />
-          <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="flex flex-col gap-3">
             <label htmlFor="newsletter-email" className="sr-only">
               {t("footer.newsletterPlaceholder")}
             </label>
@@ -24,13 +26,22 @@ export function NewsletterForm() {
               autoComplete="email"
               placeholder={t("footer.newsletterPlaceholder")}
               aria-invalid={Boolean(fieldError("email"))}
-              className="h-11 flex-1 rounded-full border border-white/25 bg-white/5 px-5 text-sm text-white placeholder:text-white/50 focus:border-accent focus:outline-none"
+              className="h-10 rounded-full border border-white/70 bg-transparent px-4 text-sm text-white placeholder:text-white/75 focus:border-accent focus:outline-none"
             />
-            <Button type="submit" variant="accent" className="h-11" disabled={pending}>
+            <label className="flex items-start gap-2 text-sm">
+              <input type="checkbox" required className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--accent)]" />
+              <span>
+                {t("footer.consent")}
+                <span className="mt-0.5 block text-white/75">
+                  {t("footer.consentText")}
+                  <Link href={localePath(locale, "/privacy")} className="underline underline-offset-2 hover:text-white">{t("nav.privacy")}</Link>
+                </span>
+              </span>
+            </label>
+            <Button type="submit" variant="white" className="h-10 w-full" disabled={pending}>
               {t("footer.subscribe")}
             </Button>
           </div>
-          <p className="mt-2 text-xs text-white/50">{t("footer.newsletterConsent")}</p>
         </>
       )}
     </ActionForm>

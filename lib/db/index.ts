@@ -21,6 +21,7 @@ export const UNIQUE_KEYS: Record<string, string[][]> = {
   competition_scores: [["application_id", "criterion_id", "jury_id"]],
   industries: [["code"]],
   partners: [["slug"]],
+  ecosystem_organizations: [["slug"]],
   mentors: [["slug"], ["profile_id"]],
   investors: [["slug"]],
   user_roles: [["profile_id", "role_code"]],

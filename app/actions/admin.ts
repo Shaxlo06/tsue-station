@@ -9,12 +9,12 @@ import { saveCriterion } from "@/lib/services/evaluations";
 import { setUserActive, setUserRole } from "@/lib/services/users";
 import { broadcast } from "@/lib/services/notifications";
 import { forwardInvestmentRequest } from "@/lib/services/investors";
-import { deleteResource, moveStartup, saveResource, setStartupFlags, saveSection, saveSettings } from "@/lib/services/cms";
+import { deleteResource, isHttpUrl, isServableImage, storeImage, moveStartup, saveResource, setStartupFlags, saveSection, saveSettings } from "@/lib/services/cms";
 import { dispatchOutbox } from "@/lib/services/dispatch";
 import { getResource } from "@/lib/admin/resources";
 import { ServiceError } from "@/lib/services/errors";
 import { deleteMedia, uploadMedia } from "@/lib/services/media";
-import { APPLICATION_STATUSES, OPPORTUNITIES, PROJECT_STAGES, ROLES, type ApplicationStatus, type ProjectStage, type Role } from "@/lib/constants";
+import { APPLICATION_STATUSES, FOOTER_LINK_SLOTS, OPPORTUNITIES, PROJECT_STAGES, ROLES, type ApplicationStatus, type ProjectStage, type Role } from "@/lib/constants";
 import { slugify } from "@/lib/utils";
 
 const revalidateAll = () => revalidatePath("/", "layout");
@@ -213,11 +213,51 @@ export async function saveSettingsAction(key: "contact" | "social" | "seo" | "up
 export async function saveHeroAction(_: unknown, form: FormData): Promise<ActionResult> {
   return runAction(async () => {
     const actor = await requirePermission("content.manage");
-    const field = (k: string) => ({ uz: String(form.get(`${k}.uz`) ?? "").trim().slice(0, 500), en: String(form.get(`${k}.en`) ?? "").trim().slice(0, 500), ru: String(form.get(`${k}.ru`) ?? "").trim().slice(0, 500) });
-    const status = form.get("status") === "published" ? "published" : "draft";
-    const imageUrl = String(form.get("imageUrl") ?? "").trim();
-    if (imageUrl && !/^(https:\/\/|\/)[^\s]*$/.test(imageUrl)) throw new ServiceError("validation.url");
-    await saveSection(actor, "hero", { label: field("label"), title1: field("title1"), title2: field("title2"), text: field("text"), imageUrl: imageUrl || undefined }, status);
+    const field = i18nField(form);
+    await saveSection(actor, "hero", { title1: field("title1"), title2: field("title2"), text: field("text"), images: await sectionImages(form) }, sectionStatus(form));
+    revalidateAll();
+  }, "admin.saved");
+}
+
+const i18nField = (form: FormData) => (k: string) => Object.fromEntries((["uz", "en", "ru"] as const).map((l) => [l, String(form.get(`${k}.${l}`) ?? "").trim().slice(0, 1000)]));
+const sectionStatus = (form: FormData) => (form.get("status") === "published" ? "published" : "draft");
+
+/** Image addresses, one per line, plus an optional newly uploaded file. */
+async function sectionImages(form: FormData) {
+  const images = String(form.get("images") ?? "").split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 6);
+  if (images.some((x) => !isServableImage(x))) throw new ServiceError("validation.imageHost");
+  const file = form.get("file");
+  if (file instanceof File && file.size) {
+    const stored = await storeImage(file);
+    if ("error" in stored) throw new ServiceError(stored.error);
+    images.push(stored.url);
+  }
+  return images;
+}
+
+export async function saveIntroAction(_: unknown, form: FormData): Promise<ActionResult> {
+  return runAction(async () => {
+    const actor = await requirePermission("content.manage");
+    const field = i18nField(form);
+    await saveSection(actor, "intro", { title: field("title"), text: field("text"), images: await sectionImages(form) }, sectionStatus(form));
+    revalidateAll();
+  }, "admin.saved");
+}
+
+export async function saveFooterAction(_: unknown, form: FormData): Promise<ActionResult> {
+  return runAction(async () => {
+    const actor = await requirePermission("content.manage");
+    const field = i18nField(form);
+    const links = [];
+    for (let i = 0; i < FOOTER_LINK_SLOTS; i++) {
+      const url = String(form.get(`link${i}.url`) ?? "").trim();
+      const label = field(`link${i}`);
+      if (!url && !label.uz) continue;
+      if (!label.uz) throw new ServiceError("validation.required");
+      if (!/^\/(?!\/)[^\s]*$/.test(url) && !isHttpUrl(url)) throw new ServiceError("validation.url");
+      links.push({ label, url });
+    }
+    await saveSection(actor, "footer", { text: field("text"), links }, "published");
     revalidateAll();
   }, "admin.saved");
 }

@@ -22,6 +22,7 @@ export default async function AdminLayout({ children, params }: { children: Reac
     { href: "/admin/r/programs", label: t("nav.programs"), icon: "programs", group: g2 },
     { href: "/admin/r/mentors", label: m("mentors"), icon: "mentors", group: g2 },
     { href: "/admin/r/partners", label: t("nav.partners"), icon: "partners", group: g2 },
+    { href: "/admin/r/ecosystem", label: m("ecosystem"), icon: "ecosystem", group: g2 },
     { href: "/admin/investors", label: m("investors"), icon: "investors", group: g2 },
     { href: "/admin/applications", label: m("applications"), icon: "applications", group: g1 },
     { href: "/admin/evaluations", label: m("evaluations"), icon: "evaluations", group: g1 },

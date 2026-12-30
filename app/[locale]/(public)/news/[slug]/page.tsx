@@ -24,7 +24,7 @@ export default async function NewsArticle({ params }: PageProps<{ slug: string }
   const title = tr(item.title, locale);
   return (
     <article>
-      <Container className="max-w-4xl pt-32 md:pt-40">
+      <Container className="max-w-4xl pt-10 md:pt-14">
         <Link href={localePath(locale, "/news")} className="text-sm text-muted hover:text-ink">← {t("pages.newsTitle")}</Link>
         <p className="mt-6 flex items-center gap-2 text-sm text-muted"><time dateTime={item.published_at ?? undefined}>{formatDate(item.published_at, locale)}</time>{item.category ? `· ${item.category}` : ""}{item.is_demo ? <DemoBadge /> : null}</p>
         <h1 className="display-lg mt-4">{title}</h1>

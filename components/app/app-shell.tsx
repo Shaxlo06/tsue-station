@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
   BarChart3, Bell, BookOpen, Briefcase, Building2, CalendarDays, ClipboardCheck, Coins, FileText, FlaskConical, FolderKanban, GraduationCap, Handshake, Inbox,
-  LayoutDashboard, LogOut, Mail, Menu, Newspaper, Plug, PlusCircle, Images, Rocket, ScrollText, Settings, Tags, Shield, Sparkles, Trophy, User, UserCog, Users, X, Layers, Megaphone, type LucideIcon,
+  LayoutDashboard, LogOut, Mail, Orbit, Menu, Newspaper, Plug, PlusCircle, Images, Rocket, ScrollText, Settings, Tags, Shield, Sparkles, Trophy, User, UserCog, Users, X, Layers, Megaphone, type LucideIcon,
 } from "lucide-react";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { Wordmark } from "@/components/layout/wordmark";
@@ -17,7 +17,7 @@ import { cn, initials } from "@/lib/utils";
 const ICONS: Record<string, LucideIcon> = {
   overview: LayoutDashboard, projects: FolderKanban, new: PlusCircle, documents: FileText, mentorship: GraduationCap, evaluations: ClipboardCheck, notifications: Bell,
   profile: User, investor: Coins, partner: Handshake, admin: Shield, applications: Inbox, students: GraduationCap, staff: Briefcase, researchers: FlaskConical,
-  partnerProjects: Handshake, programs: Layers, investors: Coins, partners: Building2, pilots: Rocket, investments: Coins, commercialization: Sparkles, competitions: Trophy,
+  partnerProjects: Handshake, programs: Layers, investors: Coins, partners: Building2, ecosystem: Orbit, pilots: Rocket, investments: Coins, commercialization: Sparkles, competitions: Trophy,
   events: CalendarDays, news: Newspaper, users: UserCog, reports: BarChart3, content: BookOpen, integrations: Plug, settings: Settings, mentors: Users, messages: Mail, broadcast: Megaphone, categories: Tags, media: Images, audit: ScrollText,
 };
 

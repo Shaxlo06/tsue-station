@@ -47,7 +47,7 @@ export default async function CompetitionPage({ params }: PageProps<{ slug: stri
   ].filter(([, v]) => v);
   return (
     <article>
-      <header className="pt-28 pb-10 md:pt-36">
+      <header className="pt-10 pb-10 md:pt-14">
         <Container>
           <Link href={localePath(locale, "/competitions")} className="text-muted hover:text-ink">← {t("nav.challenges")}</Link>
           <div className="mt-5 flex items-center gap-2"><Badge tone={state === "open" ? "brand" : "neutral"}>{t(`competition.${state}`)}</Badge>{item.is_demo ? <DemoBadge /> : null}</div>

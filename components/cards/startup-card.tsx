@@ -12,6 +12,8 @@ export interface StartupCardData {
   footer?: string | null;
   website?: string | null;
   websiteLabel: string;
+  /** Development stage, shown as a chip in the bottom row */
+  stage?: string | null;
   badge?: string | null;
 }
 
@@ -23,10 +25,10 @@ export interface StartupCardData {
  * above it, never nested inside, so it can only open the startup's own website.
  */
 export function StartupCardView({ data, className }: { data: StartupCardData; className?: string }) {
-  const { name, href, logo, meta, text, footer, website, websiteLabel, badge } = data;
+  const { name, href, logo, meta, text, footer, website, websiteLabel, stage, badge } = data;
   return (
-    <article className={cn("group relative grid h-full min-h-[236px] grid-cols-[96px_minmax(0,1fr)] gap-4 rounded-[32px] border border-line bg-white p-5 transition-colors duration-200 hover:border-brand/40 sm:grid-cols-[108px_minmax(0,1fr)] sm:gap-5", className)}>
-      <div className="flex items-center justify-center">
+    <article data-tilt="" className={cn("group relative grid h-full min-h-[236px] grid-cols-[96px_minmax(0,1fr)] gap-4 rounded-[32px] border border-line bg-white p-5 hover:border-brand hover:shadow-[0_18px_40px_-24px_rgb(0_59_129/0.45)] sm:grid-cols-[108px_minmax(0,1fr)] sm:gap-5", className)}>
+      <div className="flex items-center justify-center transition-transform duration-500 ease-[var(--ease)] group-hover:scale-105">
         {logo ? (
           logo.startsWith("blob:") ? (
             // eslint-disable-next-line @next/next/no-img-element -- local object URL in the admin preview
@@ -51,11 +53,12 @@ export function StartupCardView({ data, className }: { data: StartupCardData; cl
               name
             )}
           </h3>
-          {badge ? <span className="mt-0.5 shrink-0 rounded-full bg-off-white px-2.5 py-0.5 text-xs">{badge}</span> : null}
+          {badge ? <span className="mt-0.5 shrink-0 rounded-full bg-amber-soft px-2.5 py-0.5 text-xs text-[#7a4d00]">{badge}</span> : null}
         </div>
         {meta ? <p className="mt-0.5 line-clamp-1 text-sm text-muted">{meta}</p> : null}
         {text ? <p className="mt-3 line-clamp-3 text-base leading-snug">{text}</p> : null}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-3 text-sm text-muted">
+          {stage ? <span className="rounded-full bg-off-white px-2.5 py-0.5 text-xs font-medium text-ink">{stage}</span> : null}
           {footer ? (
             <span className="inline-flex min-w-0 items-center gap-1.5">
               <Sparkles className="h-4 w-4 shrink-0" strokeWidth={1.5} aria-hidden />

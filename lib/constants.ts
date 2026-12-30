@@ -51,6 +51,9 @@ export const COMPETITION_STATUSES = ["submitted", "under_review", "shortlisted",
 export type CompetitionStatus = (typeof COMPETITION_STATUSES)[number];
 
 /** Homepage "opportunities": each is shown as available, planned, or hidden (Admin → Site content). */
+/** Editable extra links in the site footer (admin → site content). */
+export const FOOTER_LINK_SLOTS = 6;
+
 export const OPPORTUNITIES = ["mentorship", "technology", "business", "workspace", "networking", "investment"] as const;
 export type Opportunity = (typeof OPPORTUNITIES)[number];
 export type OpportunityState = "available" | "planned" | "hidden";

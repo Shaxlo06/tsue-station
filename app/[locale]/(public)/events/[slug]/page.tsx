@@ -27,7 +27,7 @@ export default async function EventPage({ params }: PageProps<{ slug: string }>)
   const canRegister = event.registration_open && isFuture(event.starts_at);
   return (
     <article>
-      <Container className="pt-32 md:pt-40">
+      <Container className="pt-10 md:pt-14">
         <Link href={localePath(locale, "/events")} className="text-sm text-muted hover:text-ink">← {t("pages.eventsTitle")}</Link>
         <div className="mt-6 flex items-center gap-2"><Badge tone="lavender">{t(`eventTypes.${event.event_type}`)}</Badge>{event.is_demo ? <DemoBadge /> : null}</div>
         <h1 className="display-lg mt-5 max-w-4xl">{title}</h1>

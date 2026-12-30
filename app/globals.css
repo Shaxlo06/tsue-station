@@ -82,15 +82,15 @@ body {
 }
 .display-xl {
   line-height: 1;
-  font-size: clamp(3rem, 7.2vw, 6rem);
+  font-size: clamp(3.25rem, 9vw, 8.25rem);
 }
 .display-lg {
   line-height: 1;
-  font-size: clamp(2.25rem, 4.6vw, 3.75rem);
+  font-size: clamp(2.5rem, 6vw, 5.25rem);
 }
 .display-md {
   line-height: 1.05;
-  font-size: clamp(1.75rem, 3vw, 2.5rem);
+  font-size: clamp(1.85rem, 3.4vw, 3rem);
 }
 .eyebrow {
   font-size: 0.875rem;
@@ -136,6 +136,126 @@ body {
   background-size: 18px 18px;
 }
 
+/* ------------------------------------------------------------------ motion
+ * One system: CSS does the moving, components/motion/motion-controller.tsx only marks elements.
+ *   data-reveal            content rises once when it scrolls into view (data-reveal="mask" uncovers an image)
+ *   data-loop              endless animation, paused while it is off screen
+ *   data-magnetic / -tilt / -parallax   follow the pointer (mouse only)
+ * html[data-motion="off"] is the visitor's own switch in the footer.
+ */
+:root {
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+}
+@keyframes marquee {
+  to { transform: translateX(-100%); }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(32px); }
+}
+@keyframes unmask {
+  from { clip-path: inset(0 0 100% 0 round 28px); }
+  to { clip-path: inset(0 0 0 0 round 28px); }
+}
+@keyframes line-up {
+  from { transform: translateY(105%); }
+}
+@keyframes drift {
+  from { transform: scale(1); }
+  to { transform: scale(1.06) translate3d(-0.8%, 0, 0); }
+}
+@keyframes float {
+  50% { transform: translateY(-14px) rotate(var(--turn, 0deg)); }
+}
+@keyframes nudge {
+  50% { transform: translateY(8px); }
+}
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes dash {
+  to { stroke-dashoffset: -24; }
+}
+@keyframes loading {
+  from { transform: scaleX(0.02); }
+  to { transform: scaleX(0.92); }
+}
+
+.marquee {
+  display: flex;
+  overflow: hidden;
+}
+.marquee > * {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: space-around;
+  min-width: 100%;
+  animation: marquee var(--marquee-time, 60s) linear infinite;
+}
+.marquee[data-reverse] > * {
+  animation-direction: reverse;
+}
+.marquee[data-hold]:hover > *,
+.marquee[data-hold]:focus-within > * {
+  animation-play-state: paused;
+}
+.marquee-fade {
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+
+[data-rv="wait"] { opacity: 0; }
+[data-rv="in"] { animation: rise 0.9s var(--ease) var(--d, 0ms) backwards; }
+[data-reveal="mask"][data-rv="in"] { animation: unmask 1.2s var(--ease) var(--d, 0ms) backwards; }
+
+.line { display: block; overflow: hidden; padding-top: 0.12em; margin-top: -0.12em; }
+.line > span { display: block; animation: line-up 1s var(--ease) var(--d, 0ms) backwards; }
+.rise { animation: rise 0.9s var(--ease) var(--d, 0ms) backwards; }
+.drift { animation: drift 20s ease-in-out infinite alternate; }
+.float { animation: float var(--float-time, 7s) ease-in-out infinite; }
+.nudge { animation: nudge 1.8s ease-in-out infinite; }
+.spin { animation: spin var(--spin-time, 60s) linear infinite; transform-box: fill-box; transform-origin: center; }
+.dash { stroke-dasharray: 4 8; animation: dash 1.6s linear infinite; }
+.card-in > * { animation: rise 0.6s var(--ease) calc(var(--i, 0) * 45ms) backwards; }
+
+[data-offscreen],
+[data-offscreen] * { animation-play-state: paused !important; }
+
+[data-magnetic] { transition: translate 0.35s var(--ease), color 0.2s, background-color 0.2s, border-color 0.2s; }
+[data-tilt] { transition: transform 0.35s var(--ease), border-color 0.2s, box-shadow 0.35s; transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); }
+[data-parallax] [data-depth] { transform: translate3d(calc(var(--px, 0) * var(--depth, 10) * 1px), calc(var(--py, 0) * var(--depth, 10) * 1px), 0); transition: transform 0.6s var(--ease); }
+
+/* Underline that draws itself */
+.draw {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  transition: background-size 0.35s var(--ease);
+}
+.draw:hover,
+.draw:focus-visible,
+.draw[data-active="true"],
+.group:hover .draw-group { background-size: 100% 2px; }
+.draw-group {
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat;
+  transition: background-size 0.5s var(--ease);
+}
+
+/* Movement tied to the scroll position, where the browser supports it */
+@supports (animation-timeline: view()) {
+  @keyframes pan-y { from { transform: translateY(-6%) scale(1.14); } to { transform: translateY(6%) scale(1.14); } }
+  .pan-y { animation: pan-y linear both; animation-timeline: view(); }
+}
+
+.nav-progress {
+  position: fixed; inset: 0 0 auto; z-index: 80; height: 3px;
+  background: var(--accent); transform-origin: left; transform: scaleX(0); opacity: 0;
+}
+html[data-navigating] .nav-progress { opacity: 1; animation: loading 6s cubic-bezier(0.1, 0.8, 0.2, 1) both; }
+
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after { animation: none !important; transition-duration: 0.01ms !important; }
+html[data-motion="off"] .marquee { overflow-x: auto; }
+html[data-motion="off"] [data-rv="wait"] { opacity: 1; }
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -146,5 +266,14 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+  .marquee {
+    overflow-x: auto;
+  }
+  .marquee > [aria-hidden="true"] {
+    display: none;
+  }
+  [data-rv="wait"] {
+    opacity: 1;
   }
 }

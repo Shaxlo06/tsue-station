@@ -43,11 +43,11 @@ export function Container({ className, ...props }: React.HTMLAttributes<HTMLDivE
 
 export function SectionHeading({ eyebrow, title, text, action, className, dark }: { eyebrow?: string; title: string; text?: string; action?: React.ReactNode; className?: string; dark?: boolean }) {
   return (
-    <div className={cn("mb-8 flex items-start justify-between gap-6", className)}>
+    <div className={cn("mb-10 flex flex-wrap items-end justify-between gap-x-6 gap-y-4 md:mb-14", className)}>
       <div className="max-w-3xl">
         {eyebrow ? <p className={cn("eyebrow mb-4", dark ? "text-accent" : "text-brand")}>{eyebrow}</p> : null}
-        <h2 className={cn("display-md", dark ? "text-white" : "text-ink")}>{title}</h2>
-        {text ? <p className={cn("mt-3 max-w-3xl text-lg", dark ? "text-white/70" : "text-muted")}>{text}</p> : null}
+        <h2 data-reveal="" className={cn("display-lg", dark ? "text-white" : "text-ink")}>{title}</h2>
+        {text ? <p data-reveal="" className={cn("mt-4 max-w-2xl text-lg", dark ? "text-white/70" : "text-muted")}>{text}</p> : null}
       </div>
       {action ? <div className="shrink-0">{action}</div> : null}
     </div>
@@ -56,10 +56,10 @@ export function SectionHeading({ eyebrow, title, text, action, className, dark }
 
 export function PageHeader({ eyebrow, title, text, children }: { eyebrow?: string; title: string; text?: string; children?: React.ReactNode }) {
   return (
-    <section className="pt-28 pb-6 md:pt-36 md:pb-8">
+    <section className="pt-10 pb-6 md:pt-14 md:pb-8">
       <Container>
         {eyebrow ? <p className="eyebrow mb-3 text-brand">{eyebrow}</p> : null}
-        <h1 className="display-lg max-w-4xl">{title}</h1>
+        <h1 className="display-lg max-w-5xl"><span className="line"><span>{title}</span></span></h1>
         {text ? <p className="mt-4 max-w-3xl text-lg text-muted">{text}</p> : null}
         {children}
       </Container>

@@ -33,9 +33,10 @@ export function StartupPreview({ formRef, locale }: { formRef: RefObject<HTMLFor
       setData({
         name: s("name") || "…",
         logo: objectUrl ?? (servable ? saved : null),
-        meta: s("supporting_org") || (category?.value ? category.text : null),
+        meta: [category?.value ? category.text : null, s("supporting_org")].filter(Boolean).join(" · ") || null,
         text: localized("short_description") || null,
-        footer: s("achievements").split("\n").find((x) => x.trim()) || (s("stage") ? t(`stages.${s("stage")}`) : null),
+        footer: s("achievements").split("\n").find((x) => x.trim()) || null,
+        stage: s("stage") ? t(`stages.${s("stage")}`) : null,
         website: safeExternalUrl(s("website")),
         websiteLabel: t("links.visit"),
       });
