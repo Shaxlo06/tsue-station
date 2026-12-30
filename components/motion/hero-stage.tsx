@@ -17,7 +17,28 @@ export function HeroStage({ tower }: { tower: string | null }) {
     if (device.connection?.saveData || (device.deviceMemory ?? 8) <= 2 || device.hardwareConcurrency <= 2) return;
 
     let scene: import("./hero-scene").HeroScene | null = null;
-    let gone = false, visible = true, idle = 0, delay = 0;
+    let gone = false, weak = false, visible = true, idle = 0, delay = 0, rest = 0, shown = -1;
+    const photo = hero.querySelector<HTMLElement>("[data-tower]");
+    const orbits = hero.querySelectorAll<SVGSVGElement>(".hero-orbits svg");
+    // Straight onto the photograph: a variable on the hero would restyle everything inside it on every frame
+    const onTower = (m: number) => {
+      if (!photo || Math.abs(m - shown) < 0.004) return;
+      shown = m;
+      photo.style.opacity = (m * 0.55).toFixed(3);
+    };
+    const leave = () => {
+      window.clearTimeout(rest);
+      seen.disconnect();
+      delete hero.dataset.live;
+      photo?.style.removeProperty("opacity");
+      scene?.dispose();
+      scene = null;
+    };
+    const onWeak = () => {
+      weak = true;
+      leave();
+      if (root.dataset.motion !== "off") orbits.forEach((s) => s.unpauseAnimations());
+    };
     const sync = () => (visible && !document.hidden && root.dataset.motion !== "off" ? scene?.play() : scene?.pause());
     const onScroll = () => scene?.setScroll(Math.min(1, Math.max(0, window.scrollY / hero.offsetHeight)));
     const seen = new IntersectionObserver(([e]) => {
@@ -25,16 +46,17 @@ export function HeroStage({ tower }: { tower: string | null }) {
       sync();
     });
     const load = async () => {
-      if (gone || scene || root.dataset.motion === "off") return;
+      if (gone || weak || scene || root.dataset.motion === "off") return;
       try {
         const { createHeroScene } = await import("./hero-scene");
-        const made = await createHeroScene(canvas, { tower, small: window.innerWidth < 1024, onTower: (m) => hero.style.setProperty("--tower", m.toFixed(3)) });
+        const made = await createHeroScene(canvas, { tower, small: window.innerWidth < 1024, onTower, onWeak });
         if (gone) return made.dispose();
         scene = made;
       } catch {
         return; // no usable GPU: the photograph stays
       }
       hero.dataset.live = "";
+      rest = window.setTimeout(() => orbits.forEach((s) => s.pauseAnimations()), 1500); // faded out by now
       seen.observe(hero);
       onScroll();
       sync();
@@ -60,10 +82,7 @@ export function HeroStage({ tower }: { tower: string | null }) {
       window.removeEventListener("ts-motion", onSwitch);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", sync);
-      seen.disconnect();
-      delete hero.dataset.live;
-      hero.style.removeProperty("--tower");
-      scene?.dispose();
+      leave();
     };
   }, [tower]);
   return <canvas ref={ref} className="hero-canvas pointer-events-none absolute inset-0 -z-10 h-full w-full" aria-hidden />;

@@ -173,7 +173,7 @@ const morphAt = (time: number) => {
 
 export type HeroScene = { play: () => void; pause: () => void; setScroll: (p: number) => void; dispose: () => void };
 
-export async function createHeroScene(canvas: HTMLCanvasElement, { tower, small, onTower }: { tower: string | null; small: boolean; onTower: (m: number) => void }): Promise<HeroScene> {
+export async function createHeroScene(canvas: HTMLCanvasElement, { tower, small, onTower, onWeak }: { tower: string | null; small: boolean; onTower: (m: number) => void; onWeak: () => void }): Promise<HeroScene> {
   const map = tower ? await readTower(tower) : null;
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: !small, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
   renderer.setClearColor(0, 0);
@@ -328,7 +328,7 @@ export async function createHeroScene(canvas: HTMLCanvasElement, { tower, small,
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
-    // Give up resolution first, then particles, when the device cannot keep up
+    // Give up resolution first, then particles, then the scene itself, when the device cannot keep up
     slow = now - last > 24 ? slow + 1 : Math.max(0, slow - 0.5);
     last = now;
     if (slow > 45) {
@@ -337,7 +337,8 @@ export async function createHeroScene(canvas: HTMLCanvasElement, { tower, small,
         ratio = Math.max(1, ratio - 0.4);
         renderer.setPixelRatio(ratio);
         resize();
-      } else cloud.setDrawRange(0, Math.max(2500, Math.min(cloud.drawRange.count, count) >> 1));
+      } else if (cloud.drawRange.count > 2500) cloud.setDrawRange(0, Math.max(2500, Math.min(cloud.drawRange.count, count) >> 1));
+      else return onWeak();
     }
     time += dt;
     shown = Math.min(1, shown + dt / 1.2);

@@ -109,9 +109,9 @@ export function SiteHeader({ user }: { user: { name: string; isStaff: boolean } 
             <Wordmark tone="light" />
           </Link>
 
-          <nav ref={navRef} aria-label="Main" className="hidden xl:block" onPointerLeave={() => settle()} onPointerOver={(e) => settle((e.target as Element).closest("[data-nav]"))} onFocus={(e) => settle(e.target.closest("[data-nav]"))} onBlur={() => settle()}>
+          <nav ref={navRef} aria-label="Main" className="relative hidden xl:block" onPointerLeave={() => settle()} onPointerOver={(e) => settle((e.target as Element).closest("[data-nav]"))} onFocus={(e) => settle(e.target.closest("[data-nav]"))} onBlur={() => settle()}>
+            <span ref={mark} role="presentation" className="pointer-events-none absolute bottom-0.5 left-0 h-0.5 rounded-full bg-accent opacity-0 transition-[transform,width,opacity] duration-500 ease-[var(--ease)]" />
             <ul className="relative flex items-center gap-6 2xl:gap-8">
-              <span ref={mark} role="presentation" className="pointer-events-none absolute bottom-0.5 left-0 h-0.5 rounded-full bg-accent opacity-0 transition-[transform,width,opacity] duration-500 ease-[var(--ease)]" />
               {nav.map((item) => (
                 <li key={item.label} className="relative" onMouseEnter={() => item.children && setOpenMenu(item.label)} onMouseLeave={() => item.children && setOpenMenu(null)}>
                   {item.children ? (

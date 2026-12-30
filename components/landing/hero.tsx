@@ -51,7 +51,7 @@ export function Hero({ content, imageAlt, primary, secondary, scrollLabel }: { c
           <div className="hero-light absolute inset-0 -z-20" aria-hidden><i /><i /><i /></div>
           <div className="hero-photo hero-orbits -z-10" aria-hidden><TowerOrbits side="back" className="w-full" /></div>
           <div className="hero-photo -z-10 mix-blend-multiply">
-            <Image src="/images/tsue-building.webp" alt={imageAlt} fill priority fetchPriority="high" sizes="(min-width: 1024px) 85vw, 100vw" className="object-cover brightness-[1.18] saturate-[0.85] [mask-image:linear-gradient(90deg,transparent_2%,#000_30%,#000_72%,transparent_98%)]" />
+            <Image data-tower="" src="/images/tsue-building.webp" alt={imageAlt} fill priority fetchPriority="high" sizes="(min-width: 1024px) 85vw, 100vw" className="object-cover brightness-[1.18] saturate-[0.85] [mask-image:linear-gradient(90deg,transparent_2%,#000_30%,#000_72%,transparent_98%)]" />
           </div>
           <div className="hero-photo hero-orbits -z-10" aria-hidden><TowerOrbits side="front" className="w-full" /></div>
         </>

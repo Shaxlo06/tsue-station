@@ -45,7 +45,7 @@ export function MotionController() {
       for (const e of entries) {
         e.target.toggleAttribute("data-offscreen", !e.isIntersecting);
         for (const svg of e.target.querySelectorAll("svg")) {
-          if (e.isIntersecting && !still()) svg.unpauseAnimations();
+          if (e.isIntersecting && !still() && svg.getClientRects().length && !svg.closest("[data-live] .hero-orbits")) svg.unpauseAnimations();
           else svg.pauseAnimations();
         }
       }
@@ -81,7 +81,7 @@ export function MotionController() {
     changes.observe(document.body, { childList: true, subtree: true });
 
     // Switching motion off in the footer also stops the SVG orbits.
-    const onSwitch = () => document.querySelectorAll<SVGSVGElement>("[data-loop] svg").forEach((s) => (still() ? s.pauseAnimations() : s.unpauseAnimations()));
+    const onSwitch = () => document.querySelectorAll<SVGSVGElement>("[data-loop] svg").forEach((s) => (still() || !s.getClientRects().length || s.closest("[data-live] .hero-orbits") ? s.pauseAnimations() : s.unpauseAnimations()));
     window.addEventListener("ts-motion", onSwitch);
 
     const cleanups: (() => void)[] = [];
