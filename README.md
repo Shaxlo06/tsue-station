@@ -65,7 +65,7 @@ lib/services              business logic shared by web, admin and the future Tel
 lib/db                    Supabase clients + in-memory demo database with the same query API
 lib/auth                  session, roles → permissions
 supabase/migrations       schema, RLS, workflow functions, storage buckets
-supabase/seed.sql         reference data (roles, categories, criteria, proposed programs as drafts)
+supabase/full-setup.sql   all migrations in one repeatable file for the SQL Editor (npm run db:bundle)
 messages/{uz,en,ru}.json  all UI text
 docs/                     architecture, database, deployment, Telegram integration
 ```

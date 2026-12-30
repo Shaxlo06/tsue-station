@@ -11,7 +11,7 @@ begin
   return new;
 end $$;
 
-create table public.telegram_users (
+create table if not exists public.telegram_users (
   id uuid primary key default gen_random_uuid(),
   telegram_user_id text not null unique check (telegram_user_id ~ '^[0-9]{1,20}$'),
   telegram_chat_id text not null check (telegram_chat_id ~ '^-?[0-9]{1,20}$'),
@@ -31,9 +31,9 @@ create table public.telegram_users (
   updated_at timestamptz not null default now(),
   check ((personal_data_consent and not is_temporary and consented_at is not null and expires_at is null) or not personal_data_consent)
 );
-create index telegram_users_draft_expiry_idx on public.telegram_users (expires_at) where is_temporary;
+create index if not exists telegram_users_draft_expiry_idx on public.telegram_users (expires_at) where is_temporary;
 
-create table public.telegram_sessions (
+create table if not exists public.telegram_sessions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null unique references public.telegram_users(id) on delete cascade,
   state text not null default 'language' check (state in (
@@ -51,7 +51,7 @@ create table public.telegram_sessions (
   updated_at timestamptz not null default now()
 );
 
-create table public.survey_questions (
+create table if not exists public.survey_questions (
   id uuid primary key default gen_random_uuid(),
   question_key text not null unique,
   category text not null check (category in ('student', 'staff', 'researcher', 'partner')),
@@ -66,7 +66,7 @@ create table public.survey_questions (
   check ((answer_type = 'researcher_status' and category = 'researcher' and position = 1) or answer_type = 'text')
 );
 
-create table public.survey_responses (
+create table if not exists public.survey_responses (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.telegram_users(id) on delete cascade,
   question_id uuid not null references public.survey_questions(id) on delete restrict,
@@ -76,9 +76,9 @@ create table public.survey_responses (
   updated_at timestamptz not null default now(),
   unique (user_id, question_id)
 );
-create index survey_responses_user_idx on public.survey_responses (user_id);
+create index if not exists survey_responses_user_idx on public.survey_responses (user_id);
 
-create table public.survey_submissions (
+create table if not exists public.survey_submissions (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null unique references public.telegram_users(id) on delete cascade,
   category text not null check (category in ('student', 'staff', 'researcher', 'partner')),
@@ -91,23 +91,28 @@ create table public.survey_submissions (
   updated_at timestamptz not null default now(),
   check ((consent_accepted and consented_at is not null and status = 'completed') or not consent_accepted)
 );
-create index survey_submissions_status_idx on public.survey_submissions (status, created_at);
+create index if not exists survey_submissions_status_idx on public.survey_submissions (status, created_at);
 
-create table public.processed_telegram_updates (
+create table if not exists public.processed_telegram_updates (
   update_id bigint primary key,
   received_at timestamptz not null default now(),
   processed_at timestamptz
 );
-create index processed_telegram_updates_received_idx on public.processed_telegram_updates (received_at);
+create index if not exists processed_telegram_updates_received_idx on public.processed_telegram_updates (received_at);
 
+drop trigger if exists telegram_users_updated on public.telegram_users;
 create trigger telegram_users_updated before update on public.telegram_users
   for each row execute function public.set_updated_at();
+drop trigger if exists telegram_sessions_updated on public.telegram_sessions;
 create trigger telegram_sessions_updated before update on public.telegram_sessions
   for each row execute function public.set_updated_at();
+drop trigger if exists survey_questions_updated on public.survey_questions;
 create trigger survey_questions_updated before update on public.survey_questions
   for each row execute function public.set_updated_at();
+drop trigger if exists survey_responses_updated on public.survey_responses;
 create trigger survey_responses_updated before update on public.survey_responses
   for each row execute function public.set_updated_at();
+drop trigger if exists survey_submissions_updated on public.survey_submissions;
 create trigger survey_submissions_updated before update on public.survey_submissions
   for each row execute function public.set_updated_at();
 
@@ -153,13 +158,7 @@ values
   ('partner_involvement', 'partner', 6, 'text', 'Talabalar va ilmiy izlanuvchilarni qanday loyihalarga jalb qila olasiz?', 'К каким проектам вы можете привлечь студентов и исследователей?', 'What projects could you involve students and researchers in?'),
   ('partner_support_startups', 'partner', 7, 'text', 'Startap va innovatsion loyihalarni qo‘llab-quvvatlaysizmi?', 'Поддерживаете ли вы стартапы и инновационные проекты?', 'Do you support startups and innovative projects?'),
   ('partner_proposals', 'partner', 8, 'text', 'TSUE STATION bilan hamkorlik bo‘yicha qanday takliflaringiz bor?', 'Какие у вас есть предложения по сотрудничеству с TSUE STATION?', 'What proposals do you have for cooperation with TSUE STATION?')
-on conflict (question_key) do update set
-  category = excluded.category,
-  position = excluded.position,
-  answer_type = excluded.answer_type,
-  prompt_uz = excluded.prompt_uz,
-  prompt_ru = excluded.prompt_ru,
-  prompt_en = excluded.prompt_en;
+on conflict do nothing; -- wording edited later in the database is kept
 
 -- Final confirmation is atomic and refuses incomplete submissions.
 create or replace function public.complete_telegram_survey(p_user_id uuid)

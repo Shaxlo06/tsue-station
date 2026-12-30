@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-30 — Complete database setup
+
+### Added
+- `supabase/full-setup.sql`: all migrations in one repeatable transaction, for empty and partly set up databases.
+- Explicit API privileges; profiles and roles for accounts created before the schema.
+
+### Fixed
+- Every migration can be run again; reference data is a migration, so sign-up cannot fail on a missing role.
+- Signed-in users can no longer edit `profiles.email` or `is_active` through the Data API, or read mentor contacts.
+- The super administrator is matched by the confirmed address in `auth.users`.
+
 ## 2026-12-30 — Station platform
 
 ### Added

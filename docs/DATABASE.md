@@ -1,7 +1,7 @@
 # Database
 
 PostgreSQL on Supabase. Migrations in `supabase/migrations/` (apply in filename order), reference data in
-`supabase/seed.sql`. `npm test` applies all migrations and the seed to an embedded Postgres (PGlite) and
+`supabase/full-setup.sql`. `npm test` applies all migrations to an embedded Postgres (PGlite) and
 verifies triggers, RLS isolation and workflow functions (`tests/db/migrations.test.ts`).
 
 | File | Contents |
@@ -72,15 +72,18 @@ Public visibility is `public.is_content_visible(status, publish_at)`.
 
 ## Applying
 
+Either with the CLI:
+
 ```bash
 supabase link --project-ref <ref>
-supabase db push              # applies supabase/migrations
-psql "$DATABASE_URL" -f supabase/seed.sql   # or paste into the SQL editor
+supabase db push
 ```
 
-Create the first Super Admin after signing up through the site:
+or by pasting `supabase/full-setup.sql` into the SQL Editor. That file joins all migrations into one transaction. It works on
+an empty database, on one that only has the Telegram tables, and when run again; it deletes no tables or rows. After changing
+a migration run `npm run db:bundle` (a test fails when the file is out of date).
 
-```sql
-insert into public.user_roles (profile_id, role_code)
-select id, 'super_admin' from public.profiles where email = '<your email>';
-```
+Reference data (roles, categories, criteria, draft programs) is a migration, because sign-up needs the `applicant` role.
+Table privileges are explicit: the website writes with the service role only, browser roles can only read under RLS.
+
+The first Super Admin: see [ADMIN_GUIDE.md](ADMIN_GUIDE.md).

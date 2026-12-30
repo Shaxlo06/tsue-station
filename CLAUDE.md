@@ -13,6 +13,8 @@ Production: https://tsue-station.uz (fallback host https://tsue-station.vercel.a
 - `main` is the production branch. No force-push. Preserve unrelated work in the tree.
 - Apply database migrations **before** deploying code that needs them. Migrations are additive; never reset the
   production database, drop tables or delete data without the owner's explicit approval.
+- Migrations must be repeatable. After editing them run `npm run db:bundle`. Check what the live database really contains
+  before handing over SQL.
 - Never claim a migration, push, deployment or domain change succeeded without checking it.
 - Secrets live only in Vercel / `.env.local`. Never commit or print them, never expose the service role key to the client,
   never disable RLS to get past a permission error.

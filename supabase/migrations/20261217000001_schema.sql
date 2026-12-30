@@ -13,7 +13,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------- reference data
-create table public.roles (
+create table if not exists public.roles (
   code text primary key,
   name_uz text not null,
   name_en text not null,
@@ -22,7 +22,7 @@ create table public.roles (
   created_at timestamptz not null default now()
 );
 
-create table public.applicant_categories (
+create table if not exists public.applicant_categories (
   code text primary key,
   name_uz text not null,
   name_en text not null,
@@ -30,7 +30,7 @@ create table public.applicant_categories (
   sort_order int not null default 0
 );
 
-create table public.researcher_subtypes (
+create table if not exists public.researcher_subtypes (
   code text primary key,
   name_uz text not null,
   name_en text not null,
@@ -38,7 +38,7 @@ create table public.researcher_subtypes (
   sort_order int not null default 0
 );
 
-create table public.industries (
+create table if not exists public.industries (
   code text primary key,
   name_uz text not null,
   name_en text not null,
@@ -46,7 +46,7 @@ create table public.industries (
   sort_order int not null default 0
 );
 
-create table public.organizations (
+create table if not exists public.organizations (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   org_type text,
@@ -56,7 +56,7 @@ create table public.organizations (
   updated_at timestamptz not null default now()
 );
 
-create table public.faculties (
+create table if not exists public.faculties (
   id uuid primary key default gen_random_uuid(),
   code text unique,
   name jsonb not null default '{}'::jsonb,
@@ -64,7 +64,7 @@ create table public.faculties (
   updated_at timestamptz not null default now()
 );
 
-create table public.departments (
+create table if not exists public.departments (
   id uuid primary key default gen_random_uuid(),
   faculty_id uuid references public.faculties(id) on delete set null,
   name jsonb not null default '{}'::jsonb,
@@ -73,7 +73,7 @@ create table public.departments (
 );
 
 -- ---------------------------------------------------------------- identity
-create table public.profiles (
+create table if not exists public.profiles (
   id uuid primary key references auth.users(id) on delete cascade,
   email text,
   full_name text,
@@ -91,10 +91,10 @@ create table public.profiles (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index profiles_email_idx on public.profiles (lower(email));
+create index if not exists profiles_email_idx on public.profiles (lower(email));
 
 -- Applicant categories (above) and system roles (below) are separate concepts.
-create table public.user_roles (
+create table if not exists public.user_roles (
   id uuid primary key default gen_random_uuid(),
   profile_id uuid not null references public.profiles(id) on delete cascade,
   role_code text not null references public.roles(code),
@@ -102,10 +102,10 @@ create table public.user_roles (
   created_at timestamptz not null default now(),
   unique (profile_id, role_code)
 );
-create index user_roles_profile_idx on public.user_roles (profile_id);
+create index if not exists user_roles_profile_idx on public.user_roles (profile_id);
 
 -- ---------------------------------------------------------------- programs
-create table public.programs (
+create table if not exists public.programs (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   title jsonb not null default '{}'::jsonb,
@@ -124,10 +124,10 @@ create table public.programs (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index programs_status_idx on public.programs (status, sort_order);
+create index if not exists programs_status_idx on public.programs (status, sort_order);
 
 -- ---------------------------------------------------------------- applications (confidential)
-create table public.applications (
+create table if not exists public.applications (
   id uuid primary key default gen_random_uuid(),
   reference_no text not null unique,
   applicant_id uuid not null references public.profiles(id) on delete restrict,
@@ -185,16 +185,16 @@ create table public.applications (
   updated_at timestamptz not null default now(),
   unique (submission_source, external_submission_id)
 );
-create index applications_applicant_idx on public.applications (applicant_id);
-create index applications_status_idx on public.applications (status);
-create index applications_category_idx on public.applications (applicant_category);
-create index applications_industry_idx on public.applications (industry_code);
-create index applications_submitted_idx on public.applications (submitted_at desc);
-create index applications_source_idx on public.applications (submission_source);
-create index applications_program_idx on public.applications (program_id);
-create index applications_search_idx on public.applications using gin (to_tsvector('simple', coalesce(project_name,'') || ' ' || coalesce(summary,'')));
+create index if not exists applications_applicant_idx on public.applications (applicant_id);
+create index if not exists applications_status_idx on public.applications (status);
+create index if not exists applications_category_idx on public.applications (applicant_category);
+create index if not exists applications_industry_idx on public.applications (industry_code);
+create index if not exists applications_submitted_idx on public.applications (submitted_at desc);
+create index if not exists applications_source_idx on public.applications (submission_source);
+create index if not exists applications_program_idx on public.applications (program_id);
+create index if not exists applications_search_idx on public.applications using gin (to_tsvector('simple', coalesce(project_name,'') || ' ' || coalesce(summary,'')));
 
-create table public.application_documents (
+create table if not exists public.application_documents (
   id uuid primary key default gen_random_uuid(),
   application_id uuid not null references public.applications(id) on delete cascade,
   kind text not null check (kind in ('pitch_deck','business_plan','logo','prototype_image','supporting','patent')),
@@ -206,9 +206,9 @@ create table public.application_documents (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index application_documents_app_idx on public.application_documents (application_id);
+create index if not exists application_documents_app_idx on public.application_documents (application_id);
 
-create table public.program_applications (
+create table if not exists public.program_applications (
   id uuid primary key default gen_random_uuid(),
   program_id uuid not null references public.programs(id) on delete cascade,
   application_id uuid not null references public.applications(id) on delete cascade,
@@ -219,7 +219,7 @@ create table public.program_applications (
 );
 
 -- ---------------------------------------------------------------- projects (public showcase + lifecycle)
-create table public.projects (
+create table if not exists public.projects (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   application_id uuid unique references public.applications(id) on delete set null,
@@ -248,16 +248,17 @@ create table public.projects (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
+alter table public.applications drop constraint if exists applications_project_fk;
 alter table public.applications add constraint applications_project_fk foreign key (project_id) references public.projects(id) on delete set null;
-create index projects_published_idx on public.projects (is_published, published_at desc);
-create index projects_category_idx on public.projects (applicant_category);
-create index projects_industry_idx on public.projects (industry_code);
-create index projects_stage_idx on public.projects (stage);
-create index projects_program_idx on public.projects (program_id);
-create index projects_owner_idx on public.projects (owner_id);
-create index projects_search_idx on public.projects using gin (to_tsvector('simple', coalesce(name,'') || ' ' || coalesce(tagline,'') || ' ' || coalesce(description,'')));
+create index if not exists projects_published_idx on public.projects (is_published, published_at desc);
+create index if not exists projects_category_idx on public.projects (applicant_category);
+create index if not exists projects_industry_idx on public.projects (industry_code);
+create index if not exists projects_stage_idx on public.projects (stage);
+create index if not exists projects_program_idx on public.projects (program_id);
+create index if not exists projects_owner_idx on public.projects (owner_id);
+create index if not exists projects_search_idx on public.projects using gin (to_tsvector('simple', coalesce(name,'') || ' ' || coalesce(tagline,'') || ' ' || coalesce(description,'')));
 
-create table public.project_members (
+create table if not exists public.project_members (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references public.projects(id) on delete cascade,
   profile_id uuid references public.profiles(id) on delete set null,
@@ -268,9 +269,9 @@ create table public.project_members (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index project_members_project_idx on public.project_members (project_id);
+create index if not exists project_members_project_idx on public.project_members (project_id);
 
-create table public.project_documents (
+create table if not exists public.project_documents (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references public.projects(id) on delete cascade,
   kind text not null,
@@ -283,9 +284,9 @@ create table public.project_documents (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index project_documents_project_idx on public.project_documents (project_id);
+create index if not exists project_documents_project_idx on public.project_documents (project_id);
 
-create table public.project_status_history (
+create table if not exists public.project_status_history (
   id uuid primary key default gen_random_uuid(),
   application_id uuid references public.applications(id) on delete cascade,
   project_id uuid references public.projects(id) on delete cascade,
@@ -298,10 +299,10 @@ create table public.project_status_history (
   created_at timestamptz not null default now(),
   check (application_id is not null or project_id is not null)
 );
-create index status_history_app_idx on public.project_status_history (application_id, created_at);
-create index status_history_project_idx on public.project_status_history (project_id, created_at);
+create index if not exists status_history_app_idx on public.project_status_history (application_id, created_at);
+create index if not exists status_history_project_idx on public.project_status_history (project_id, created_at);
 
-create table public.project_milestones (
+create table if not exists public.project_milestones (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references public.projects(id) on delete cascade,
   title text not null,
@@ -312,10 +313,10 @@ create table public.project_milestones (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index milestones_project_idx on public.project_milestones (project_id, due_date);
+create index if not exists milestones_project_idx on public.project_milestones (project_id, due_date);
 
 -- ---------------------------------------------------------------- expert evaluation
-create table public.experts (
+create table if not exists public.experts (
   id uuid primary key default gen_random_uuid(),
   profile_id uuid not null unique references public.profiles(id) on delete cascade,
   expertise text[] not null default '{}',
@@ -325,7 +326,7 @@ create table public.experts (
   updated_at timestamptz not null default now()
 );
 
-create table public.evaluation_criteria (
+create table if not exists public.evaluation_criteria (
   id uuid primary key default gen_random_uuid(),
   code text not null unique,
   name jsonb not null default '{}'::jsonb,
@@ -336,7 +337,7 @@ create table public.evaluation_criteria (
   updated_at timestamptz not null default now()
 );
 
-create table public.evaluations (
+create table if not exists public.evaluations (
   id uuid primary key default gen_random_uuid(),
   application_id uuid not null references public.applications(id) on delete cascade,
   expert_id uuid not null references public.profiles(id) on delete restrict,
@@ -353,9 +354,9 @@ create table public.evaluations (
   updated_at timestamptz not null default now(),
   unique (application_id, expert_id)
 );
-create index evaluations_expert_idx on public.evaluations (expert_id, status);
+create index if not exists evaluations_expert_idx on public.evaluations (expert_id, status);
 
-create table public.evaluation_scores (
+create table if not exists public.evaluation_scores (
   id uuid primary key default gen_random_uuid(),
   evaluation_id uuid not null references public.evaluations(id) on delete cascade,
   criterion_id uuid not null references public.evaluation_criteria(id) on delete restrict,
@@ -367,7 +368,7 @@ create table public.evaluation_scores (
 );
 
 -- ---------------------------------------------------------------- mentorship
-create table public.mentors (
+create table if not exists public.mentors (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   profile_id uuid unique references public.profiles(id) on delete set null,
@@ -389,9 +390,9 @@ create table public.mentors (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index mentors_status_idx on public.mentors (status);
+create index if not exists mentors_status_idx on public.mentors (status);
 
-create table public.mentor_assignments (
+create table if not exists public.mentor_assignments (
   id uuid primary key default gen_random_uuid(),
   mentor_id uuid not null references public.mentors(id) on delete cascade,
   project_id uuid not null references public.projects(id) on delete cascade,
@@ -401,9 +402,9 @@ create table public.mentor_assignments (
   updated_at timestamptz not null default now(),
   unique (mentor_id, project_id)
 );
-create index mentor_assignments_project_idx on public.mentor_assignments (project_id);
+create index if not exists mentor_assignments_project_idx on public.mentor_assignments (project_id);
 
-create table public.mentorship_sessions (
+create table if not exists public.mentorship_sessions (
   id uuid primary key default gen_random_uuid(),
   assignment_id uuid not null references public.mentor_assignments(id) on delete cascade,
   scheduled_at timestamptz not null,
@@ -415,9 +416,9 @@ create table public.mentorship_sessions (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index mentorship_sessions_assignment_idx on public.mentorship_sessions (assignment_id, scheduled_at);
+create index if not exists mentorship_sessions_assignment_idx on public.mentorship_sessions (assignment_id, scheduled_at);
 
-create table public.mentorship_tasks (
+create table if not exists public.mentorship_tasks (
   id uuid primary key default gen_random_uuid(),
   assignment_id uuid not null references public.mentor_assignments(id) on delete cascade,
   title text not null,
@@ -428,9 +429,9 @@ create table public.mentorship_tasks (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index mentorship_tasks_assignment_idx on public.mentorship_tasks (assignment_id);
+create index if not exists mentorship_tasks_assignment_idx on public.mentorship_tasks (assignment_id);
 
-create table public.mentorship_messages (
+create table if not exists public.mentorship_messages (
   id uuid primary key default gen_random_uuid(),
   assignment_id uuid not null references public.mentor_assignments(id) on delete cascade,
   author_id uuid not null references public.profiles(id) on delete cascade,
@@ -438,10 +439,10 @@ create table public.mentorship_messages (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index mentorship_messages_assignment_idx on public.mentorship_messages (assignment_id, created_at);
+create index if not exists mentorship_messages_assignment_idx on public.mentorship_messages (assignment_id, created_at);
 
 -- ---------------------------------------------------------------- investors & partners
-create table public.investors (
+create table if not exists public.investors (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   profile_id uuid references public.profiles(id) on delete set null,
@@ -460,7 +461,7 @@ create table public.investors (
   updated_at timestamptz not null default now()
 );
 
-create table public.investment_requests (
+create table if not exists public.investment_requests (
   id uuid primary key default gen_random_uuid(),
   investor_id uuid not null references public.investors(id) on delete cascade,
   project_id uuid not null references public.projects(id) on delete cascade,
@@ -473,9 +474,9 @@ create table public.investment_requests (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index investment_requests_project_idx on public.investment_requests (project_id);
+create index if not exists investment_requests_project_idx on public.investment_requests (project_id);
 
-create table public.partners (
+create table if not exists public.partners (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   profile_id uuid references public.profiles(id) on delete set null,
@@ -491,9 +492,9 @@ create table public.partners (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index partners_status_idx on public.partners (status, sort_order);
+create index if not exists partners_status_idx on public.partners (status, sort_order);
 
-create table public.partner_projects (
+create table if not exists public.partner_projects (
   id uuid primary key default gen_random_uuid(),
   partner_id uuid references public.partners(id) on delete cascade,
   project_id uuid references public.projects(id) on delete set null,
@@ -507,9 +508,9 @@ create table public.partner_projects (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index partner_projects_type_idx on public.partner_projects (project_type, status);
+create index if not exists partner_projects_type_idx on public.partner_projects (project_type, status);
 
-create table public.funding_records (
+create table if not exists public.funding_records (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references public.projects(id) on delete cascade,
   investor_id uuid references public.investors(id) on delete set null,
@@ -524,9 +525,9 @@ create table public.funding_records (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index funding_records_project_idx on public.funding_records (project_id, funded_on);
+create index if not exists funding_records_project_idx on public.funding_records (project_id, funded_on);
 
-create table public.commercialization_records (
+create table if not exists public.commercialization_records (
   id uuid primary key default gen_random_uuid(),
   project_id uuid not null references public.projects(id) on delete cascade,
   record_type text not null check (record_type in ('license','patent','sale','spin_off','implementation')),
@@ -538,10 +539,10 @@ create table public.commercialization_records (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index commercialization_project_idx on public.commercialization_records (project_id);
+create index if not exists commercialization_project_idx on public.commercialization_records (project_id);
 
 -- ---------------------------------------------------------------- public content
-create table public.competitions (
+create table if not exists public.competitions (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   title jsonb not null default '{}'::jsonb,
@@ -559,7 +560,7 @@ create table public.competitions (
   updated_at timestamptz not null default now()
 );
 
-create table public.events (
+create table if not exists public.events (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   title jsonb not null default '{}'::jsonb,
@@ -578,9 +579,9 @@ create table public.events (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index events_status_date_idx on public.events (status, starts_at);
+create index if not exists events_status_date_idx on public.events (status, starts_at);
 
-create table public.event_registrations (
+create table if not exists public.event_registrations (
   id uuid primary key default gen_random_uuid(),
   event_id uuid not null references public.events(id) on delete cascade,
   profile_id uuid references public.profiles(id) on delete set null,
@@ -592,7 +593,7 @@ create table public.event_registrations (
   unique (event_id, email)
 );
 
-create table public.news (
+create table if not exists public.news (
   id uuid primary key default gen_random_uuid(),
   slug text not null unique,
   title jsonb not null default '{}'::jsonb,
@@ -607,10 +608,10 @@ create table public.news (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index news_status_date_idx on public.news (status, published_at desc);
+create index if not exists news_status_date_idx on public.news (status, published_at desc);
 
 -- ---------------------------------------------------------------- notifications
-create table public.notifications (
+create table if not exists public.notifications (
   id uuid primary key default gen_random_uuid(),
   profile_id uuid not null references public.profiles(id) on delete cascade,
   type text not null,
@@ -622,10 +623,10 @@ create table public.notifications (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index notifications_profile_idx on public.notifications (profile_id, read_at, created_at desc);
+create index if not exists notifications_profile_idx on public.notifications (profile_id, read_at, created_at desc);
 
 -- Delivery queue for external channels (Phase 2: Telegram). Processed by /api/notifications/dispatch.
-create table public.notification_outbox (
+create table if not exists public.notification_outbox (
   id uuid primary key default gen_random_uuid(),
   notification_id uuid references public.notifications(id) on delete cascade,
   profile_id uuid not null references public.profiles(id) on delete cascade,
@@ -639,9 +640,9 @@ create table public.notification_outbox (
   created_at timestamptz not null default now(),
   updated_at timestamptz not null default now()
 );
-create index outbox_pending_idx on public.notification_outbox (status, next_attempt_at);
+create index if not exists outbox_pending_idx on public.notification_outbox (status, next_attempt_at);
 
-create table public.newsletter_subscribers (
+create table if not exists public.newsletter_subscribers (
   id uuid primary key default gen_random_uuid(),
   email text not null unique,
   locale text not null default 'uz',
@@ -652,7 +653,7 @@ create table public.newsletter_subscribers (
 );
 
 -- ---------------------------------------------------------------- CMS & settings
-create table public.site_settings (
+create table if not exists public.site_settings (
   key text primary key,
   value jsonb not null default '{}'::jsonb,
   updated_by uuid references public.profiles(id) on delete set null,
@@ -660,7 +661,7 @@ create table public.site_settings (
   updated_at timestamptz not null default now()
 );
 
-create table public.content_sections (
+create table if not exists public.content_sections (
   id uuid primary key default gen_random_uuid(),
   key text not null unique,
   content jsonb not null default '{}'::jsonb,
@@ -670,7 +671,7 @@ create table public.content_sections (
   updated_at timestamptz not null default now()
 );
 
-create table public.contact_messages (
+create table if not exists public.contact_messages (
   id uuid primary key default gen_random_uuid(),
   name text not null,
   email text not null,
@@ -681,7 +682,7 @@ create table public.contact_messages (
   updated_at timestamptz not null default now()
 );
 
-create table public.audit_logs (
+create table if not exists public.audit_logs (
   id uuid primary key default gen_random_uuid(),
   actor_id uuid references public.profiles(id) on delete set null,
   action text not null,
@@ -690,11 +691,11 @@ create table public.audit_logs (
   meta jsonb not null default '{}'::jsonb,
   created_at timestamptz not null default now()
 );
-create index audit_logs_entity_idx on public.audit_logs (entity, entity_id);
-create index audit_logs_created_idx on public.audit_logs (created_at desc);
+create index if not exists audit_logs_entity_idx on public.audit_logs (entity, entity_id);
+create index if not exists audit_logs_created_idx on public.audit_logs (created_at desc);
 
 -- ---------------------------------------------------------------- integrations (Phase 2 ready)
-create table public.external_accounts (
+create table if not exists public.external_accounts (
   id uuid primary key default gen_random_uuid(),
   profile_id uuid not null references public.profiles(id) on delete cascade,
   provider text not null check (provider in ('telegram')),
@@ -707,10 +708,11 @@ create table public.external_accounts (
   unique (provider, provider_user_id),
   unique (provider, profile_id)
 );
+alter table public.applications drop constraint if exists applications_external_account_fk;
 alter table public.applications add constraint applications_external_account_fk foreign key (external_account_id) references public.external_accounts(id) on delete set null;
 
 -- One-time codes the web user shows to the bot to prove account ownership.
-create table public.account_link_codes (
+create table if not exists public.account_link_codes (
   id uuid primary key default gen_random_uuid(),
   profile_id uuid not null references public.profiles(id) on delete cascade,
   provider text not null default 'telegram',
@@ -721,7 +723,7 @@ create table public.account_link_codes (
   updated_at timestamptz not null default now()
 );
 
-create table public.integration_settings (
+create table if not exists public.integration_settings (
   provider text primary key,
   enabled boolean not null default false,
   config jsonb not null default '{}'::jsonb, -- non-secret configuration only; tokens live in env vars
@@ -729,7 +731,7 @@ create table public.integration_settings (
   updated_at timestamptz not null default now()
 );
 
-create table public.integration_events (
+create table if not exists public.integration_events (
   id uuid primary key default gen_random_uuid(),
   provider text not null,
   direction text not null check (direction in ('inbound','outbound')),
@@ -743,7 +745,7 @@ create table public.integration_events (
   updated_at timestamptz not null default now(),
   unique (provider, idempotency_key)
 );
-create index integration_events_created_idx on public.integration_events (provider, created_at desc);
+create index if not exists integration_events_created_idx on public.integration_events (provider, created_at desc);
 
 -- ---------------------------------------------------------------- updated_at triggers
 do $$
@@ -757,6 +759,7 @@ begin
     'event_registrations','news','notifications','notification_outbox','newsletter_subscribers','site_settings','content_sections',
     'contact_messages','external_accounts','account_link_codes','integration_settings','integration_events'])
   loop
+    execute format('drop trigger if exists %I on public.%I', t || '_updated_at', t);
     execute format('create trigger %I before update on public.%I for each row execute function public.set_updated_at()', t || '_updated_at', t);
   end loop;
 end $$;

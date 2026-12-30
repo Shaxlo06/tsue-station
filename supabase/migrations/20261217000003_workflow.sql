@@ -18,8 +18,14 @@ begin
   return new;
 end $$;
 
-create trigger on_auth_user_created after insert on auth.users
-  for each row execute function public.handle_new_user();
+-- auth.users belongs to Supabase, so the trigger is only created, never dropped and re-created.
+do $$
+begin
+  if not exists (select 1 from pg_trigger where tgname = 'on_auth_user_created' and tgrelid = 'auth.users'::regclass) then
+    create trigger on_auth_user_created after insert on auth.users
+      for each row execute function public.handle_new_user();
+  end if;
+end $$;
 
 -- ---------------------------------------------------------------- notifications helper
 create or replace function public.enqueue_notification(p_profile uuid, p_type text, p_data jsonb, p_link text)
@@ -141,6 +147,7 @@ begin
   end if;
   return new;
 end $$;
+drop trigger if exists evaluations_lock on public.evaluations;
 create trigger evaluations_lock before update on public.evaluations for each row execute function public.lock_submitted_evaluation();
 
 create or replace function public.lock_submitted_scores() returns trigger
@@ -151,6 +158,7 @@ begin
   if v_status = 'submitted' then raise exception 'evaluation_locked' using errcode = 'P0001'; end if;
   return coalesce(new, old);
 end $$;
+drop trigger if exists evaluation_scores_lock on public.evaluation_scores;
 create trigger evaluation_scores_lock before insert or update or delete on public.evaluation_scores for each row execute function public.lock_submitted_scores();
 
 -- ---------------------------------------------------------------- execute grants (service role only)

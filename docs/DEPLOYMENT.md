@@ -16,9 +16,8 @@ The sections below describe the configuration; the steps are only needed again f
 ## 1. Supabase
 
 1. Create a project (region close to Uzbekistan, e.g. Frankfurt `eu-central-1`).
-2. Apply the schema: `supabase link --project-ref <ref>` then `supabase db push`.
-3. Load reference data: run `supabase/seed.sql` in the SQL editor (roles, categories, researcher subtypes,
-   industries, the 100-point criteria, the 10 proposed programs as **drafts**, empty site settings).
+2. Apply the schema: `supabase db push`, or paste `supabase/full-setup.sql` into the SQL Editor (see DATABASE.md).
+3. Check the result row: `tables_without_rls` must be 0.
 4. Auth → URL configuration: Site URL `https://tsue-station.uz`; redirect URLs
    `https://tsue-station.uz/api/auth/callback`, `https://*.vercel.app/api/auth/callback` (previews) and
    `http://localhost:3000/api/auth/callback`.

@@ -15,4 +15,12 @@ on conflict (id) do nothing;
 
 -- Public read for public-media only. No anon/authenticated write policies on either bucket:
 -- every write goes through server-issued signed upload URLs or the service role.
-create policy "public media read" on storage.objects for select using (bucket_id = 'public-media');
+-- Files of a public bucket are served by URL even without this policy, so a missing privilege is not fatal.
+do $$
+begin
+  if not exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'public media read') then
+    create policy "public media read" on storage.objects for select using (bucket_id = 'public-media');
+  end if;
+exception when insufficient_privilege then
+  raise notice 'storage.objects policy skipped: %', sqlerrm;
+end $$;
