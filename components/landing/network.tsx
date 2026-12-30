@@ -36,19 +36,19 @@ export function EcosystemNetwork({ nodes, center, more, label }: { nodes: Networ
     setActive(i);
   };
   return (
-    <div ref={ref} data-loop="" className="grid items-center gap-8 lg:grid-cols-[1fr_minmax(0,560px)] lg:gap-16">
-      <div className="order-2 min-h-44 lg:order-1 lg:min-h-64" aria-live={held ? "polite" : "off"}>
-        <div key={node.key} className="rise">
-          <h3 className="display-lg text-brand">{node.title}</h3>
-          <p className="mt-4 max-w-md text-xl leading-snug">{node.text}</p>
-          <Link href={node.href} className="group mt-6 inline-flex items-center gap-2 font-bold uppercase text-brand">
+    <div ref={ref} data-loop="" className="grid items-center gap-8 lg:gap-0">
+      <div className="order-2 min-h-32" aria-live={held ? "polite" : "off"}>
+        <div key={node.key} className="swap">
+          <h3 className="display-md text-brand">{node.title}</h3>
+          <p className="mt-2 max-w-sm text-[15px] leading-relaxed text-muted md:text-base">{node.text}</p>
+          <Link href={node.href} className="group mt-4 inline-flex items-center gap-2 text-sm font-bold text-brand">
             <span className="draw">{more}</span>
             <span className="sr-only"> — {node.title}</span>
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden />
           </Link>
         </div>
       </div>
-      <div role="group" aria-label={label} className="relative order-1 mx-auto aspect-square w-full max-w-[560px] lg:order-2">
+      <div role="group" aria-label={label} className="relative order-1 mx-auto aspect-square w-full max-w-[500px]">
         <svg viewBox="0 0 100 100" className="absolute inset-0 h-full w-full overflow-visible" fill="none" aria-hidden>
           <circle cx="50" cy="50" r="43" stroke="#003b81" strokeOpacity="0.18" strokeWidth="0.3" />
           <g className="spin" style={{ "--spin-time": "90s" } as React.CSSProperties}>
@@ -70,7 +70,7 @@ export function EcosystemNetwork({ nodes, center, more, label }: { nodes: Networ
             );
           })}
         </svg>
-        <div className="absolute left-1/2 top-1/2 grid h-[27%] w-[27%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-brand p-3 text-center font-display text-lg font-black uppercase leading-none text-white sm:text-2xl">{center}</div>
+        <div className="absolute left-1/2 top-1/2 grid h-[27%] w-[27%] -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-brand p-3 text-center text-sm font-bold leading-tight text-white sm:text-lg">{center}</div>
         {nodes.map((n, i) => (
           <button
             key={n.key}
@@ -81,7 +81,7 @@ export function EcosystemNetwork({ nodes, center, more, label }: { nodes: Networ
             onFocus={() => pick(i)}
             style={{ left: `${SPOTS[i][0]}%`, top: `${SPOTS[i][1]}%` }}
             className={cn(
-              "absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border px-3 py-2 text-xs font-bold transition-all duration-300 sm:px-5 sm:py-2.5 sm:text-base",
+              "absolute -translate-x-1/2 -translate-y-1/2 whitespace-nowrap rounded-full border px-3 py-2 text-xs font-bold transition-all duration-300 sm:px-5 sm:py-2.5 sm:text-sm",
               i === active ? "z-10 scale-110 border-brand bg-brand text-white" : "border-brand/25 bg-white text-brand-deep hover:border-brand",
             )}
           >

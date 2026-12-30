@@ -22,7 +22,7 @@ export default async function MentorPage({ params }: PageProps<{ slug: string }>
   if (!mentor) notFound();
   return (
     <Container className="grid gap-12 pt-10 pb-20 md:pt-14 lg:grid-cols-[380px_1fr]">
-      <CoverArt src={mentor.photo_url} alt={mentor.full_name} label={mentor.full_name} className="aspect-[4/5] rounded-[32px]" sizes="380px" priority />
+      <CoverArt src={mentor.photo_url} alt={mentor.full_name} label={mentor.full_name} className="aspect-[4/5] rounded-2xl" sizes="380px" priority />
       <div>
         <Link href={localePath(locale, "/mentors")} className="text-sm text-muted hover:text-ink">← {t("pages.mentorsTitle")}</Link>
         <h1 className="display-lg mt-6 flex flex-wrap items-center gap-3">{mentor.full_name}{mentor.is_demo ? <DemoBadge /> : null}</h1>

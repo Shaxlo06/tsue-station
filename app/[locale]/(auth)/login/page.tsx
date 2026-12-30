@@ -25,7 +25,7 @@ export default async function LoginPage({ params, searchParams }: PageProps) {
   }
   return (
     <>
-      <h1 className="text-4xl font-semibold tracking-tight">{t("auth.loginTitle")}</h1>
+      <h1 className="text-[26px] font-semibold tracking-tight">{t("auth.loginTitle")}</h1>
       <p className="mt-2 mb-8 text-muted">{t("auth.loginText")}</p>
       {mode === "unconfigured" ? <p className="mb-6 rounded-lg bg-amber-soft p-3 text-sm">{t("auth.notConfigured")}</p> : null}
       <LoginForm next={next} />

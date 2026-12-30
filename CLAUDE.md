@@ -31,11 +31,13 @@ Production: https://tsue-station.uz (fallback host https://tsue-station.vercel.a
 - Forms use `submitWithoutReset` (`components/forms/submit.ts`); a plain `action={...}` makes React wipe the user's input.
 - Admin CRUD is declarative: add fields in `lib/admin/resources.ts`. Every write checks permissions on the server
   (`lib/auth/permissions.ts`) in addition to RLS.
-- Motion: one system in `app/globals.css` ("motion") plus `components/motion/`. No animation library. Endless animations need
+- Motion: one system in `app/globals.css` ("motion") plus `components/motion/`. Three.js (`hero-scene.ts`) and GSAP (`gsap.ts`) are
+  only ever loaded with `import()` after the page is up; do not import them statically. `.hero-photo` in globals.css and the
+  layout numbers in `hero-scene.ts` must match, or the particles leave the photograph. Endless animations need
   `data-loop` (paused off screen); everything must stay readable with reduced motion, without JavaScript and with the
   footer switch off.
 - The public site shows no statistics counters. Homepage sections without published content are left out.
 - `ecosystem_organizations` are not partners unless `is_confirmed_partner` is set. `lib/ecosystem.ts` and the migration hold
   the same list (tested).
-- Fonts: Cabin / Barlow Condensed, with Fira Sans / Sofia Sans Condensed for Cyrillic.
+- Type: Cabin, with Fira Sans for Cyrillic. Hero 34-64px, section titles 24-38px, text 14-16px. No black: `--ink` is navy.
 - The Telegram webhook host is pinned in `scripts/setup-telegram-webhook.mjs`; it runs in `postbuild` on Vercel Production.

@@ -135,7 +135,7 @@
   "home": {
     "heroLabel": "TSUE INCUBATION CENTER",
     "heroTitle1": "From idea",
-    "heroTitle2": "to startup.",
+    "heroTitle2": "to startup",
     "heroText": "TSUE STATION is an innovation, entrepreneurship and startup development ecosystem established at Tashkent State University of Economics.",
     "heroCta": "Apply now",
     "heroCta2": "Explore startups",
@@ -150,8 +150,8 @@
     "programsText": "From first idea to Demo Day: choose the program that fits your stage.",
     "programsAll": "View all programs",
     "benefitsTitle": "What does TSUE STATION give you?",
-    "lifecycleTitle": "From idea to results",
-    "lifecycleText": "The general path of a project at the center. Each program defines its own stages.",
+    "lifecycleTitle": "From idea to investment",
+    "lifecycleText": "A startup passes six stages in the orbit of TSUE STATION. Each one carries it into a wider circle.",
     "partnersTitle": "Partners",
     "partnersEmpty": "Partners will be shown here once official agreements are approved.",
     "eventsTitle": "Upcoming events",
@@ -252,48 +252,6 @@
     "monitoring": {
       "title": "Digital monitoring",
       "text": "Track project stages, results and performance."
-    }
-  },
-  "lifecycle": {
-    "s1": {
-      "title": "Application",
-      "text": "The project is submitted through the online form."
-    },
-    "s2": {
-      "title": "Initial screening",
-      "text": "The center checks completeness and fit."
-    },
-    "s3": {
-      "title": "Expert evaluation",
-      "text": "Independent experts score it on 100-point criteria."
-    },
-    "s4": {
-      "title": "Selection",
-      "text": "The most promising projects join a program."
-    },
-    "s5": {
-      "title": "Incubation",
-      "text": "The team uses infrastructure and resources."
-    },
-    "s6": {
-      "title": "Mentorship",
-      "text": "Regular meetings with an assigned mentor."
-    },
-    "s7": {
-      "title": "MVP",
-      "text": "A minimum viable product is built."
-    },
-    "s8": {
-      "title": "Pilot",
-      "text": "Practical testing with partner organizations."
-    },
-    "s9": {
-      "title": "Demo Day",
-      "text": "The project is presented to investors and partners."
-    },
-    "s10": {
-      "title": "Investment & commercialization",
-      "text": "Funding and market entry."
     }
   },
   "categories": {
@@ -1165,5 +1123,31 @@
       "other": "Other"
     },
     "partner": "Official partner"
+  },
+  "path": {
+    "idea": {
+      "title": "Idea",
+      "text": "A problem is defined and a solution proposed. The application is sent online."
+    },
+    "team": {
+      "title": "Team",
+      "text": "People with different skills gather around the idea."
+    },
+    "prototype": {
+      "title": "Prototype",
+      "text": "The first working version of the solution is built and tried out."
+    },
+    "incubation": {
+      "title": "Incubation",
+      "text": "The team works with mentors, experts and the resources of the center."
+    },
+    "pilot": {
+      "title": "Pilot",
+      "text": "The product is tested in real conditions at a partner organization."
+    },
+    "investment": {
+      "title": "Investment",
+      "text": "The finished project is presented to investors and enters the market."
+    }
   }
 }

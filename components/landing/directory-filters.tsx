@@ -43,9 +43,9 @@ export function DirectoryFilters({ base, query, chips, advanced, children }: { b
     <>
       <form ref={form} method="get" action={base} role="search" onSubmit={(e) => { e.preventDefault(); apply(0); }} onChange={(e) => apply((e.target as HTMLElement).matches("input:not([type=radio])") ? 280 : 0)}>
         <div className="relative">
-          <Search className="pointer-events-none absolute left-0 top-1/2 h-7 w-7 -translate-y-1/2 text-brand" aria-hidden />
+          <Search className="pointer-events-none absolute left-0 top-1/2 h-5 w-5 -translate-y-1/2 text-brand" aria-hidden />
           <label htmlFor="f-q" className="sr-only">{t("common.search")}</label>
-          <input id="f-q" name="q" type="search" defaultValue={query.q ?? ""} placeholder={t("common.searchPlaceholder")} autoComplete="off" className="h-16 w-full border-b-2 border-ink bg-transparent pl-11 text-xl outline-none transition-colors placeholder:text-muted focus:border-brand md:text-2xl" />
+          <input id="f-q" name="q" type="search" defaultValue={query.q ?? ""} placeholder={t("common.searchPlaceholder")} autoComplete="off" className="h-12 w-full border-b border-brand/40 bg-transparent pl-8 text-base outline-none transition-colors placeholder:text-muted focus:border-brand" />
         </div>
         <fieldset className="mt-6 min-w-0">
           <legend className="sr-only">{t("pages.industry")}</legend>

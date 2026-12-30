@@ -133,7 +133,7 @@ export function ApplicationWizard({
     return (
       <div className="rounded-3xl bg-tint p-10 text-center">
         <div className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand text-accent"><Check className="h-7 w-7" aria-hidden /></div>
-        <h2 className="mt-6 text-3xl font-semibold tracking-tight">{t("apply.submitted")}</h2>
+        <h2 className="mt-6 text-[26px] font-semibold tracking-tight">{t("apply.submitted")}</h2>
         <p className="mt-3 text-muted">{t("apply.reference")}: <strong className="font-mono text-ink">{submitted}</strong></p>
         <Link href={localePath(locale, applicationId ? `/dashboard/projects/${applicationId}` : "/dashboard/projects")} className={buttonVariants({ className: "mt-8" })}>{t("dashboard.projects")}</Link>
       </div>
@@ -170,7 +170,7 @@ export function ApplicationWizard({
       <form onSubmit={(e) => e.preventDefault()} noValidate className="space-y-6">
         {step === 0 ? (
           <section className="space-y-6">
-            <h2 className="text-2xl font-semibold tracking-tight">{t("apply.stepApplicant")}</h2>
+            <h2 className="text-xl font-semibold tracking-tight">{t("apply.stepApplicant")}</h2>
             <fieldset>
               <legend className="mb-3 text-sm font-medium">{t("apply.category")} <span className="text-danger">*</span></legend>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -230,7 +230,7 @@ export function ApplicationWizard({
 
         {step === 1 ? (
           <section className="space-y-4">
-            <h2 className="text-2xl font-semibold tracking-tight">{t("apply.stepProject")}</h2>
+            <h2 className="text-xl font-semibold tracking-tight">{t("apply.stepProject")}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               {text("project_name", t("apply.projectName"), { required: true })}
               <Field label={t("apply.projectCategory")} htmlFor="f-pc" required error={err("project_category")}>
@@ -256,7 +256,7 @@ export function ApplicationWizard({
 
         {step === 2 ? (
           <section className="space-y-4">
-            <h2 className="text-2xl font-semibold tracking-tight">{t("apply.stepTeam")}</h2>
+            <h2 className="text-xl font-semibold tracking-tight">{t("apply.stepTeam")}</h2>
             <div className="grid gap-4 sm:grid-cols-2">
               {text("founder_name", t("apply.founder"))}
               {text("mentor_name", t("apply.mentor"))}
@@ -280,7 +280,7 @@ export function ApplicationWizard({
 
         {step === 3 ? (
           <section className="space-y-4">
-            <h2 className="text-2xl font-semibold tracking-tight">{t("apply.stepBusiness")}</h2>
+            <h2 className="text-xl font-semibold tracking-tight">{t("apply.stepBusiness")}</h2>
             {text("business_model", t("apply.businessModel"), { area: true, rows: 3 })}
             {text("market_potential", t("apply.marketPotential"), { area: true, rows: 3 })}
             {text("implementation_plan", t("apply.implementationPlan"), { area: true, rows: 3 })}
@@ -295,7 +295,7 @@ export function ApplicationWizard({
 
         {step === 4 ? (
           <section className="space-y-4">
-            <h2 className="text-2xl font-semibold tracking-tight">{t("apply.stepFiles")}</h2>
+            <h2 className="text-xl font-semibold tracking-tight">{t("apply.stepFiles")}</h2>
             <p className="text-sm text-muted">{t("apply.filesHint", { n: maxMb })}</p>
             {applicationId ? (
               <div className="divide-y divide-line rounded-2xl border border-line">
@@ -311,7 +311,7 @@ export function ApplicationWizard({
 
         {step === 5 ? (
           <section className="space-y-6">
-            <h2 className="text-2xl font-semibold tracking-tight">{t("apply.review")}</h2>
+            <h2 className="text-xl font-semibold tracking-tight">{t("apply.review")}</h2>
             <Review values={getValues()} docs={docs} programs={programs} />
             <label className="flex items-start gap-3 rounded-xl border border-line p-4 text-sm">
               <Checkbox {...register("consent")} className="mt-0.5" />

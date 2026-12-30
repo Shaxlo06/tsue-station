@@ -33,9 +33,9 @@ export default async function ApplyPage({ params, searchParams }: PageProps) {
         <h2 className="display-md mb-8">{t("pages.applyChoose")}</h2>
         <div className="grid gap-4 md:grid-cols-2">
           {(selected ? [selected, ...APPLICANT_CATEGORIES.filter((c) => c !== selected)] : APPLICANT_CATEGORIES).map((c) => (
-            <Link key={c} href={target(c)} className={cn("group flex flex-col justify-between rounded-[32px] border bg-white p-8 transition-colors hover:border-brand", c === selected ? "border-brand" : "border-line")}>
+            <Link key={c} href={target(c)} className={cn("group flex flex-col justify-between rounded-2xl border bg-white p-8 transition-colors hover:border-brand", c === selected ? "border-brand" : "border-line")}>
               <div>
-                <h3 className="text-2xl font-bold">{t(`streams.${c}.title`)}</h3>
+                <h3 className="text-xl font-bold">{t(`streams.${c}.title`)}</h3>
                 <ul className="mt-4 space-y-1 text-sm text-ink/75">{t.list(`streams.${c}.items`).slice(0, 4).map((i) => <li key={i}>— {i}</li>)}</ul>
               </div>
               <span className="mt-8 inline-flex items-center gap-2 font-medium">{t("nav.apply")} <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden /></span>

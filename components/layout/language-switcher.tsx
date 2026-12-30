@@ -11,7 +11,7 @@ export function LanguageSwitcher({ light, className }: { light?: boolean; classN
   const pathname = usePathname();
   const base = stripLocale(pathname);
   return (
-    <div role="group" aria-label={t("nav.language")} className={cn("flex items-center gap-0.5 text-xs font-semibold", className)}>
+    <div role="group" aria-label={t("nav.language")} className={cn("flex items-center gap-0.5 text-xs font-bold", className)}>
       {locales.map((l) => (
         <Link
           key={l}

@@ -35,7 +35,7 @@ export default async function DashboardHome({ params, searchParams }: PageProps)
         {kpis.map(([label, value]) => (
           <Card key={label} className="p-5">
             <p className="text-sm text-muted">{label}</p>
-            <p className="mt-2 font-display text-4xl font-semibold">{value}</p>
+            <p className="mt-2 font-display text-[26px] font-semibold">{value}</p>
           </Card>
         ))}
       </div>

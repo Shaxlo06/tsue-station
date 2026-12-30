@@ -13,7 +13,7 @@ export function NotFoundView() {
       <div className="max-w-xl text-center">
         <Link href={localePath(locale, "/")} className="inline-block"><Wordmark tone="light" /></Link>
         <p className="mt-12 font-display text-[8rem] font-bold leading-none tracking-tighter text-accent">404</p>
-        <h1 className="mt-4 text-3xl font-semibold">{t("common.notFoundTitle")}</h1>
+        <h1 className="mt-4 text-[26px] font-semibold">{t("common.notFoundTitle")}</h1>
         <p className="mt-3 text-white/70">{t("common.notFoundText")}</p>
         <Link href={localePath(locale, "/")} className={buttonVariants({ variant: "accent", size: "lg", className: "mt-8" })}>{t("common.goHome")}</Link>
       </div>
@@ -26,7 +26,7 @@ export function ErrorView({ reset }: { reset: () => void }) {
   return (
     <div className="grid min-h-[60vh] place-items-center px-6 py-32">
       <div className="max-w-lg text-center">
-        <h1 className="text-3xl font-semibold">{t("common.errorTitle")}</h1>
+        <h1 className="text-[26px] font-semibold">{t("common.errorTitle")}</h1>
         <p className="mt-3 text-muted">{t("common.errorText")}</p>
         <div className="mt-8 flex justify-center gap-3">
           <button type="button" onClick={reset} className={buttonVariants({})}>{t("common.retry")}</button>

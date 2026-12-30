@@ -6,7 +6,7 @@ import { useI18n } from "@/components/providers/i18n-provider";
 import { cn } from "@/lib/utils";
 
 /** Horizontally scrolling row with the round arrow buttons of stationf.co. */
-export function ScrollRow({ children, label, className, onProgress }: { children: React.ReactNode; label: string; className?: string; onProgress?: (p: number) => void }) {
+export function ScrollRow({ children, label, className }: { children: React.ReactNode; label: string; className?: string }) {
   const { t } = useI18n();
   const ref = useRef<HTMLDivElement>(null);
   const [edge, setEdge] = useState({ start: true, end: true });
@@ -18,8 +18,7 @@ export function ScrollRow({ children, label, className, onProgress }: { children
       const next = { start: el.scrollLeft < 4, end: el.scrollLeft > max - 4 };
       return e.start === next.start && e.end === next.end ? e : next;
     });
-    onProgress?.(max > 0 ? Math.min(1, el.scrollLeft / max) : 0);
-  }, [onProgress]);
+  }, []);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;

@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { Barlow_Condensed, Cabin, Fira_Sans, Sofia_Sans_Condensed } from "next/font/google";
+import { Cabin, Fira_Sans } from "next/font/google";
 import { Toaster } from "sonner";
 import "../globals.css";
 import { isLocale, locales, localePath, type Locale } from "@/lib/i18n/config";
@@ -8,13 +8,10 @@ import { getMessages, getT } from "@/lib/i18n/messages";
 import { I18nProvider } from "@/components/providers/i18n-provider";
 import { siteUrl } from "@/lib/env";
 
-// Same families as stationf.co (both SIL Open Font License). Neither has Cyrillic, so Russian text falls through
-// to the closest Cyrillic matches. adjustFontFallback is off: its Arial metric fallback contains Cyrillic
-// and would win over them.
+// The text family of stationf.co (SIL Open Font License). It has no Cyrillic, so Russian falls through to Fira Sans.
+// adjustFontFallback is off: its Arial metric fallback contains Cyrillic and would win over it.
 const cabin = Cabin({ subsets: ["latin", "latin-ext"], variable: "--font-cabin", display: "swap", adjustFontFallback: false });
-const barlow = Barlow_Condensed({ subsets: ["latin", "latin-ext"], weight: ["700", "900"], variable: "--font-barlow", display: "swap", adjustFontFallback: false });
 const cabinCyrillic = Fira_Sans({ subsets: ["cyrillic"], weight: ["400", "500", "600", "700"], variable: "--font-cabin-cyr", display: "swap", preload: false, adjustFontFallback: false });
-const barlowCyrillic = Sofia_Sans_Condensed({ subsets: ["cyrillic"], weight: ["700", "900"], variable: "--font-barlow-cyr", display: "swap", preload: false, adjustFontFallback: false });
 
 // Every page depends on the session (header, dashboards) and on scheduled content visibility,
 // so pages render per request; data reads are de-duplicated per request with React cache().
@@ -55,7 +52,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <html lang={locale === "uz" ? "uz-Latn" : locale} className={`${cabin.variable} ${barlow.variable} ${cabinCyrillic.variable} ${barlowCyrillic.variable}`}>
+    <html lang={locale === "uz" ? "uz-Latn" : locale} className={`${cabin.variable} ${cabinCyrillic.variable}`}>
       <body className="min-h-screen bg-white">
         <I18nProvider locale={locale} messages={getMessages(locale)}>
           {children}

@@ -14,7 +14,7 @@ export default async function RegisterPage({ params }: PageProps) {
   const t = getT(locale);
   return (
     <>
-      <h1 className="text-4xl font-semibold tracking-tight">{t("auth.registerTitle")}</h1>
+      <h1 className="text-[26px] font-semibold tracking-tight">{t("auth.registerTitle")}</h1>
       <p className="mt-2 mb-8 text-muted">{t("auth.registerText")}</p>
       <RegisterForm />
       <p className="mt-6 text-sm text-muted">{t("auth.haveAccount")} <Link href={localePath(locale, "/login")} className="font-medium text-brand hover:underline">{t("auth.loginTitle")}</Link></p>

@@ -2,9 +2,23 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { RocketGlyph } from "./orbits";
+
+/** Lines of a heading rise one after another; the heading gets its plain text back afterwards. */
+async function splitIn(el: HTMLElement) {
+  try {
+    const { gsap, SplitText } = await import("./gsap");
+    await document.fonts.ready;
+    const split = SplitText.create(el, { type: "lines", mask: "lines", aria: "none" });
+    el.setAttribute("data-rv", "in");
+    gsap.from(split.lines, { yPercent: 105, rotate: 2.5, transformOrigin: "0 100%", duration: 1, ease: "power4.out", stagger: 0.09, onComplete: () => split.revert() });
+  } catch {
+    el.setAttribute("data-rv", "in");
+  }
+}
 
 /**
- * The only script behind the site's motion (see "motion" in globals.css). It marks elements and sets CSS variables;
+ * The script behind the site-wide motion (see "motion" in globals.css). It marks elements and sets CSS variables;
  * it never hides anything that is on screen when the page loads, so content does not depend on it.
  */
 export function MotionController() {
@@ -21,8 +35,9 @@ export function MotionController() {
     const reveal = new IntersectionObserver((entries) => {
       for (const e of entries) {
         if (!e.isIntersecting) continue;
-        e.target.setAttribute("data-rv", "in");
         reveal.unobserve(e.target);
+        if (e.target instanceof HTMLElement && e.target.hasAttribute("data-split") && !still()) void splitIn(e.target);
+        else e.target.setAttribute("data-rv", "in");
       }
     }, { rootMargin: "0px 0px -8% 0px" });
 
@@ -38,7 +53,7 @@ export function MotionController() {
 
     const seen = new WeakSet<Element>();
     const scan = () => {
-      for (const el of document.querySelectorAll("[data-reveal]")) {
+      for (const el of document.querySelectorAll("[data-reveal], [data-split]")) {
         if (seen.has(el)) continue;
         seen.add(el);
         if (el.getBoundingClientRect().top < window.innerHeight || still()) continue;
@@ -59,6 +74,10 @@ export function MotionController() {
         scan();
       });
     });
+    // Compact header once the page has moved
+    const onScroll = () => root.toggleAttribute("data-scrolled", window.scrollY > 24);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
     changes.observe(document.body, { childList: true, subtree: true });
 
     // Switching motion off in the footer also stops the SVG orbits.
@@ -90,14 +109,11 @@ export function MotionController() {
           const y = (last.clientY - r.top) / r.height - 0.5;
           if (el.hasAttribute("data-magnetic")) el.style.translate = `${(x * 12).toFixed(1)}px ${(y * 10).toFixed(1)}px`;
           else {
-            el.style.setProperty("--rx", `${(-y * 5).toFixed(2)}deg`);
-            el.style.setProperty("--ry", `${(x * 5).toFixed(2)}deg`);
+            el.style.setProperty("--mx", `${(x * 100 + 50).toFixed(1)}%`);
+            el.style.setProperty("--my", `${(y * 100 + 50).toFixed(1)}%`);
+            el.style.setProperty("--rx", `${(-y * 4).toFixed(2)}deg`);
+            el.style.setProperty("--ry", `${(x * 4).toFixed(2)}deg`);
           }
-        }
-        const scene = target.closest<HTMLElement>("[data-parallax]");
-        if (scene) {
-          scene.style.setProperty("--px", ((last.clientX / window.innerWidth - 0.5) * 2).toFixed(3));
-          scene.style.setProperty("--py", ((last.clientY / window.innerHeight - 0.5) * 2).toFixed(3));
         }
       };
       const onMove = (e: PointerEvent) => {
@@ -132,6 +148,7 @@ export function MotionController() {
       window.clearTimeout(timer);
       window.removeEventListener("ts-motion", onSwitch);
       document.removeEventListener("click", onClick);
+      window.removeEventListener("scroll", onScroll);
       cleanups.forEach((f) => f());
     };
   }, []);
@@ -150,5 +167,5 @@ export function MotionController() {
     document.getElementById("main")?.animate([{ opacity: 0, transform: "translateY(18px)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: "cubic-bezier(0.2, 0.7, 0.1, 1)" });
   }, [pathname]);
 
-  return <div className="nav-progress" aria-hidden />;
+  return <div className="nav-progress" aria-hidden><svg viewBox="-36 -14 62 28"><RocketGlyph /></svg></div>;
 }

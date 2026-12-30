@@ -44,14 +44,14 @@ export function ProgramCard({ program, locale, large }: { program: Program; loca
   const title = tr(program.title, locale);
   const href = localePath(locale, `/programs/${program.slug}`);
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-[32px] border border-line bg-white transition-colors hover:border-brand/40">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-white transition-colors hover:border-brand/40">
       <CoverArt src={program.cover_url} alt={title} label={title} className={large ? "aspect-[16/10]" : "aspect-[4/3]"} />
       <div className="flex flex-1 flex-col p-6">
         <div className="mb-3 flex flex-wrap items-center gap-2">
           <ProgramStateBadge state={program.application_state} locale={locale} />
           {program.is_demo ? <DemoBadge /> : null}
         </div>
-        <h3 className={cn("font-bold", large ? "text-2xl md:text-3xl" : "text-xl")}>{title}</h3>
+        <h3 className={cn("font-bold", large ? "text-xl" : "text-lg")}>{title}</h3>
         {tr(program.summary, locale) ? <p className="mt-2 text-sm leading-relaxed text-muted">{tr(program.summary, locale)}</p> : null}
         <dl className="mt-4 grid gap-1.5 text-sm">
           {program.deadline ? (
@@ -101,7 +101,7 @@ export function EventCard({ event, locale }: { event: EventItem; locale: Locale 
   return (
     <article className="group relative flex gap-5 border-t border-line py-6">
       <div className="w-20 shrink-0 text-center">
-        <div className="font-display text-4xl font-semibold leading-none tracking-tight">{formatDate(event.starts_at, locale, { day: "2-digit" })}</div>
+        <div className="font-display text-3xl font-bold leading-none tracking-tight text-brand">{formatDate(event.starts_at, locale, { day: "2-digit" })}</div>
         <div className="mt-1 text-xs uppercase tracking-wider text-muted">{formatDate(event.starts_at, locale, { month: "short", year: "numeric" })}</div>
       </div>
       <div className="min-w-0 flex-1">
@@ -134,7 +134,7 @@ export function NewsCard({ item, locale }: { item: NewsItem; locale: Locale }) {
   const t = getT(locale);
   const title = tr(item.title, locale);
   return (
-    <article className="group relative aspect-square overflow-hidden rounded-[28px] border border-line bg-white">
+    <article className="group relative aspect-square overflow-hidden rounded-2xl border border-line bg-white">
       <CoverArt src={item.cover_url} alt="" label={title} className="absolute inset-0 transition-transform duration-700 ease-[var(--ease)] group-hover:scale-105" />
       <div className="absolute inset-x-0 bottom-0 bg-brand-deep/85 p-4 text-white transition-colors duration-300 group-hover:bg-brand">
         <div className="flex items-center gap-2 text-sm">
@@ -153,7 +153,7 @@ export function MentorCard({ mentor, locale }: { mentor: Mentor; locale: Locale 
   const t = getT(locale);
   return (
     <article className="group relative">
-      <CoverArt src={mentor.photo_url} alt={mentor.full_name} label={mentor.full_name} className="aspect-[4/5] rounded-[28px]" sizes="(min-width: 1024px) 25vw, 50vw" />
+      <CoverArt src={mentor.photo_url} alt={mentor.full_name} label={mentor.full_name} className="aspect-[4/5] rounded-2xl" sizes="(min-width: 1024px) 25vw, 50vw" />
       <div className="mt-4">
         <h3 className="flex items-center gap-2 text-lg font-bold">
           <Link href={localePath(locale, `/mentors/${mentor.slug}`)} className="after:absolute after:inset-0 group-hover:text-brand">
@@ -179,7 +179,7 @@ export function CompetitionCard({ item, locale }: { item: Competition; locale: L
   const title = tr(item.title, locale);
   const state = registrationState(item);
   return (
-    <article className="group relative grid gap-6 rounded-[32px] border border-line bg-white p-5 transition-colors hover:border-brand/40 md:grid-cols-[260px_1fr]">
+    <article className="group relative grid gap-6 rounded-2xl border border-line bg-white p-5 transition-colors hover:border-brand/40 md:grid-cols-[260px_1fr]">
       <CoverArt src={item.cover_url} alt={title} label={title} className="aspect-[4/3] rounded-3xl" sizes="260px" />
       <div className="flex flex-col py-1">
         <div className="mb-3 flex flex-wrap items-center gap-2">
@@ -187,7 +187,7 @@ export function CompetitionCard({ item, locale }: { item: Competition; locale: L
           {item.is_demo ? <DemoBadge /> : null}
         </div>
         <h3 className="text-2xl font-bold">
-          <Link href={localePath(locale, `/competitions/${item.slug}`)} className="after:absolute after:inset-0 after:rounded-[32px]">
+          <Link href={localePath(locale, `/competitions/${item.slug}`)} className="after:absolute after:inset-0 after:rounded-2xl">
             {title}
           </Link>
         </h3>

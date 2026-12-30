@@ -20,12 +20,12 @@ export default async function AboutPage({ params }: PageProps) {
     <>
       <PageHeader eyebrow={t("meta.orgFull")} title={t("pages.aboutTitle")} text={t("pages.aboutLead")} />
       <Container className="grid gap-12 py-16 lg:grid-cols-2 lg:items-center">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-[32px] lg:max-w-md">
+        <div className="relative aspect-[4/5] overflow-hidden rounded-2xl lg:max-w-md">
           <Image src="/images/tsue-building.webp" alt={t("home.heroCaption")} fill sizes="(min-width:1024px) 450px, 100vw" className="object-cover object-[50%_40%]" />
         </div>
         <div>
           <h2 className="eyebrow mb-4 text-brand">{t("pages.aboutMission")}</h2>
-          <p className="text-2xl leading-snug tracking-tight md:text-3xl">{t("pages.aboutMissionText")}</p>
+          <p className="text-xl font-medium leading-snug text-ink">{t("pages.aboutMissionText")}</p>
           <p className="mt-6 text-muted">{t("meta.description")}</p>
         </div>
       </Container>
@@ -44,7 +44,7 @@ export default async function AboutPage({ params }: PageProps) {
       </section>
       <Container id="infrastructure" className="scroll-mt-28 py-16">
         <h2 className="display-md mb-4">{t("pages.aboutInfrastructure")}</h2>
-        <p className="max-w-2xl text-lg text-muted">{t("pages.aboutInfrastructureText")}</p>
+        <p className="max-w-2xl text-base text-muted">{t("pages.aboutInfrastructureText")}</p>
         <div className="mt-10 flex flex-wrap gap-3">
           <Link href={L("/team")} className={buttonVariants({ variant: "outline" })}>{t("nav.team")}</Link>
           <Link href={L("/mentors")} className={buttonVariants({ variant: "outline" })}>{t("nav.mentors")}</Link>

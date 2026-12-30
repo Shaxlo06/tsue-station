@@ -40,7 +40,7 @@ export default async function ProgramPage({ params }: PageProps<{ slug: string }
               <Link href={localePath(locale, `/apply?program=${program.id}`)} className={buttonVariants({ variant: "accent", size: "lg", className: "mt-8" })}>{t("pages.programApplyCta")}</Link>
             ) : null}
           </div>
-          <CoverArt src={program.cover_url} alt={title} label={title} className="aspect-[4/3] rounded-[32px]" sizes="420px" priority />
+          <CoverArt src={program.cover_url} alt={title} label={title} className="aspect-[4/3] rounded-2xl" sizes="420px" priority />
         </Container>
       </header>
       <Container className="grid gap-14 py-16 lg:grid-cols-[1fr_320px]">

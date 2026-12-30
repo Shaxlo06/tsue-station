@@ -7,7 +7,7 @@ export default async function ResetPage({ params, searchParams }: PageProps) {
   const token = sp((await searchParams).token);
   return (
     <>
-      <h1 className="mb-8 text-4xl font-semibold tracking-tight">{t("auth.resetTitle")}</h1>
+      <h1 className="mb-8 text-[26px] font-semibold tracking-tight">{t("auth.resetTitle")}</h1>
       <ResetForm token={token} />
     </>
   );

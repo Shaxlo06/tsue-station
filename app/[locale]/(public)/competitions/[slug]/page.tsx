@@ -52,12 +52,12 @@ export default async function CompetitionPage({ params }: PageProps<{ slug: stri
           <Link href={localePath(locale, "/competitions")} className="text-muted hover:text-ink">← {t("nav.challenges")}</Link>
           <div className="mt-5 flex items-center gap-2"><Badge tone={state === "open" ? "brand" : "neutral"}>{t(`competition.${state}`)}</Badge>{item.is_demo ? <DemoBadge /> : null}</div>
           <h1 className="display-lg mt-4 max-w-4xl">{title}</h1>
-          {tr(item.summary, locale) ? <p className="mt-4 max-w-3xl text-lg text-muted">{tr(item.summary, locale)}</p> : null}
+          {tr(item.summary, locale) ? <p className="mt-4 max-w-3xl text-base text-muted">{tr(item.summary, locale)}</p> : null}
         </Container>
       </header>
       <Container className="grid gap-12 pb-20 lg:grid-cols-[1fr_340px]">
         <div className="space-y-12">
-          {item.cover_url ? <CoverArt src={item.cover_url} alt={title} label={title} className="aspect-[21/9] rounded-[32px]" sizes="(min-width: 1024px) 860px, 100vw" priority /> : null}
+          {item.cover_url ? <CoverArt src={item.cover_url} alt={title} label={title} className="aspect-[21/9] rounded-2xl" sizes="(min-width: 1024px) 860px, 100vw" priority /> : null}
           {sections.map(([heading, text]) => (
             <section key={heading} className="prose-ts text-lg">
               <h2 className="!mt-0">{heading}</h2>
@@ -66,19 +66,19 @@ export default async function CompetitionPage({ params }: PageProps<{ slug: stri
           ))}
           {criteria.length ? (
             <section>
-              <h2 className="mb-4 text-2xl font-bold">{t("admin.criteria")}</h2>
+              <h2 className="mb-4 text-xl font-bold">{t("admin.criteria")}</h2>
               <ul className="divide-y divide-line border-y border-line">{criteria.map((c) => <li key={c.id} className="flex justify-between gap-4 py-3"><span>{tr(c.name, locale)}</span><span className="shrink-0 text-muted">{c.max_points} {t("common.points")}</span></li>)}</ul>
             </section>
           ) : null}
           {jury.length ? (
             <section>
-              <h2 className="mb-4 text-2xl font-bold">{t("admin.jury")}</h2>
+              <h2 className="mb-4 text-xl font-bold">{t("admin.jury")}</h2>
               <ul className="grid gap-4 sm:grid-cols-2">{jury.map((j) => <li key={j.id} className="border-t border-line pt-3"><p className="font-bold">{j.full_name}</p>{j.position ? <p className="text-muted">{j.position}</p> : null}</li>)}</ul>
             </section>
           ) : null}
           {state === "open" && session && !own ? (
-            <section id="apply" className="scroll-mt-28 rounded-[32px] border border-line p-6 md:p-8">
-              <h2 className="mb-6 text-2xl font-bold">{t("pages.competitionApply")}</h2>
+            <section id="apply" className="scroll-mt-28 rounded-2xl border border-line p-6 md:p-8">
+              <h2 className="mb-6 text-xl font-bold">{t("pages.competitionApply")}</h2>
               <CompetitionApplyForm action={applyToCompetition.bind(null, item.id, locale)} categories={item.categories ?? []} questions={questionsOf(item, locale)} defaults={{ name: session.profile.full_name ?? "", phone: session.profile.phone ?? "" }} />
             </section>
           ) : null}

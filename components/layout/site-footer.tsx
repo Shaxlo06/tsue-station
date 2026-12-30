@@ -1,10 +1,10 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUp, ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
 import { getT, tr } from "@/lib/i18n/messages";
 import { localePath, type Locale } from "@/lib/i18n/config";
 import { getContentSection, getSiteSettings, type FooterContent } from "@/lib/services/content";
 import { MotionToggle } from "@/components/motion/motion-toggle";
+import { RocketGlyph } from "@/components/motion/orbits";
 import { safeExternalUrl } from "@/lib/utils";
 import { LanguageSwitcher } from "./language-switcher";
 import { NewsletterForm } from "./newsletter-form";
@@ -19,8 +19,8 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
   const [{ contact, social }, custom] = await Promise.all([getSiteSettings(), getContentSection<FooterContent>("footer")]);
   const L = (p: string) => localePath(locale, p);
   const socials = Object.entries(social).filter(([key, url]) => SOCIAL_LABELS[key] && safeExternalUrl(url));
-  const link = "draw text-sm";
-  const head = "draw text-lg font-bold";
+  const link = "footer-link text-sm text-white/75 hover:text-white";
+  const head = "footer-link text-[15px] font-bold";
   const group = (items: [string, string, boolean?][]) => (
     <ul className="space-y-2.5">
       {items.map(([label, href, strong]) => (
@@ -29,25 +29,36 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
     </ul>
   );
   const external = (label: string, url: string) => (
-    <a href={url} target="_blank" rel="noopener noreferrer" className={`${link} inline-flex items-center gap-1.5`}>
+    <a href={url} target="_blank" rel="noopener noreferrer" className={link}>
       {label} <ArrowUpRight className="h-4 w-4" aria-hidden /><span className="sr-only">({t("common.newTab")})</span>
     </a>
   );
   return (
-    <footer className="on-dark relative overflow-hidden bg-brand text-white">
-      <div className="mx-auto max-w-7xl px-4 pt-14 md:px-6 md:pt-20">
+    <footer data-loop="" className="on-dark relative overflow-hidden bg-brand-deep text-white">
+      <svg viewBox="-350 -350 700 700" className="footer-orbits" fill="none" aria-hidden>
+        <g transform="rotate(-24) scale(1 0.42)">
+          {[150, 235, 320].map((r, i) => (
+            <g key={r} className="spin" style={{ "--spin-time": `${60 + i * 35}s`, animationDirection: i === 1 ? "reverse" : undefined } as React.CSSProperties}>
+              <circle r={r} stroke="#83c9f4" strokeOpacity={0.3 - i * 0.07} strokeWidth="1.25" strokeDasharray={i === 1 ? "3 10" : undefined} />
+              <circle cx={r} r="5" fill="#2589ff" />
+            </g>
+          ))}
+        </g>
+        <g><animateMotion dur="38s" repeatCount="indefinite" rotate="auto" path="M-292 130A320 134 -24 0 1 292 -130A320 134 -24 0 1 -292 130" /><RocketGlyph /></g>
+      </svg>
+      <div className="mx-auto max-w-7xl px-4 relative pt-12 md:px-6 md:pt-16">
         <div className="grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-[1.7fr_1fr_1fr_1fr_2fr]">
           <div className="col-span-2 lg:col-span-1">
             <Wordmark tone="light" />
-            <p className="mt-4 max-w-xs text-sm">{tr(custom?.text, locale) || t("meta.orgFull")}</p>
-            <ul className="mt-4 space-y-2 text-sm">
+            <p className="mt-4 max-w-[16rem] text-sm leading-relaxed text-white/75">{tr(custom?.text, locale) || t("meta.orgFull")}</p>
+            <ul className="mt-4 space-y-2 text-sm text-white/75">
               {contact.address ? <li className="flex gap-2"><MapPin className="h-4 w-4 shrink-0" aria-hidden /> {contact.address}</li> : null}
-              {contact.email ? <li><a href={`mailto:${contact.email}`} className={`${link} inline-flex gap-2`}><Mail className="h-4 w-4 shrink-0" aria-hidden /> {contact.email}</a></li> : null}
-              {contact.phone ? <li><a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`} className={`${link} inline-flex gap-2`}><Phone className="h-4 w-4 shrink-0" aria-hidden /> {contact.phone}</a></li> : null}
+              {contact.email ? <li><a href={`mailto:${contact.email}`} className={link}><Mail className="h-4 w-4 shrink-0" aria-hidden /> {contact.email}</a></li> : null}
+              {contact.phone ? <li><a href={`tel:${contact.phone.replace(/[^\d+]/g, "")}`} className={link}><Phone className="h-4 w-4 shrink-0" aria-hidden /> {contact.phone}</a></li> : null}
             </ul>
             {socials.length ? (
               <>
-                <h2 className="mt-7 text-lg font-bold">{t("footer.follow")}</h2>
+                <h2 className="mt-6 text-[15px] font-bold">{t("footer.follow")}</h2>
                 <ul className="mt-3 flex flex-wrap gap-4">
                   {socials.map(([key, url]) => (
                     <li key={key}>
@@ -67,7 +78,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
           <nav aria-label={t("footer.center")} className="col-span-2 grid grid-cols-2 gap-x-8 gap-y-8 lg:col-span-1 lg:block lg:space-y-8">
             {group([[t("nav.about"), "/about", true], [t("nav.team"), "/team"], [t("nav.contact"), "/contact"]])}
             <div>
-              <h2 className="text-lg font-bold">{t("footer.sites")}</h2>
+              <h2 className="text-[15px] font-bold">{t("footer.sites")}</h2>
               <ul className="mt-2.5 space-y-2.5">
                 <li>{external(t("footer.university"), "https://tsue.uz/")}</li>
                 {(custom?.links ?? []).map((l) => {
@@ -80,30 +91,25 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
             </div>
           </nav>
           <div className="col-span-2 lg:col-span-1">
-            <h2 className="mb-3 text-lg font-bold">{t("footer.newsletterTitle")}</h2>
+            <h2 className="mb-3 text-[15px] font-bold">{t("footer.newsletterTitle")}</h2>
             <NewsletterForm />
           </div>
         </div>
       </div>
 
-      <div data-loop="" className="relative mx-auto mt-14 max-w-7xl px-4 md:mt-20 md:px-6">
-        <p className="whitespace-nowrap font-display text-[18vw] font-black uppercase leading-[0.8] xl:text-[14.6rem]" aria-hidden>TSUE STATION</p>
-        <Image src="/brand/logo-light.webp" alt="" width={192} height={192} className="float absolute bottom-[62%] right-[3%] w-[15vw] max-w-44" />
-      </div>
-
-      <div className="mx-auto mt-8 max-w-7xl px-4 pb-6 md:px-6">
-        <div className="flex flex-col gap-4 border-t border-white/60 pt-5 text-xs uppercase lg:flex-row lg:items-center lg:justify-between">
+      <div className="relative mx-auto mt-12 max-w-7xl px-4 pb-6 md:mt-16 md:px-6">
+        <div className="flex flex-col gap-4 border-t border-white/15 pt-5 text-[13px] text-white/70 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link href={L("/privacy")} className="draw">{t("nav.privacy")}</Link>
             <Link href={L("/terms")} className="draw">{t("nav.terms")}</Link>
-            <MotionToggle className="draw inline-flex items-center gap-1.5 uppercase" />
+            <MotionToggle className="draw inline-flex items-center gap-1.5" />
             <LanguageSwitcher light />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <p>© {new Date().getFullYear()} TSUE STATION – {t("common.copyright").replace(/\.$/, "")}</p>
-            <a href="#top" className="group inline-flex items-center gap-2 font-bold">
+            <a href="#top" className="group inline-flex items-center gap-2 font-bold text-white">
               {t("footer.top")}
-              <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white text-brand"><ArrowUp className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-1" aria-hidden /></span>
+              <span className="grid h-9 w-9 place-items-center overflow-hidden rounded-full bg-white/10 transition-colors duration-300 group-hover:bg-white group-hover:text-brand"><ArrowUp className="lift h-4 w-4" aria-hidden /></span>
             </a>
           </div>
         </div>

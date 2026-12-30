@@ -135,7 +135,7 @@
   "home": {
     "heroLabel": "TDIU INKUBATSION MARKAZI",
     "heroTitle1": "G‘oyadan",
-    "heroTitle2": "startap sari.",
+    "heroTitle2": "startap sari",
     "heroText": "TSUE STATION — Toshkent davlat iqtisodiyot universiteti qoshida tashkil etilgan innovatsiya, tadbirkorlik va startaplarni rivojlantirish ekotizimi.",
     "heroCta": "Ariza topshirish",
     "heroCta2": "Startaplarni ko‘rish",
@@ -150,8 +150,8 @@
     "programsText": "G‘oyadan Demo Day’gacha — loyihangiz bosqichiga mos dasturni tanlang.",
     "programsAll": "Barcha dasturlarni ko‘rish",
     "benefitsTitle": "TSUE STATION sizga nima beradi?",
-    "lifecycleTitle": "G‘oyadan natijagacha",
-    "lifecycleText": "Loyihaning markazdagi umumiy yo‘li. Har bir dastur bosqichlari alohida belgilanadi.",
+    "lifecycleTitle": "G‘oyadan investitsiyagacha",
+    "lifecycleText": "Startap TSUE STATION orbitasida olti bosqichdan o‘tadi. Har bir bosqich uni kattaroq doiraga olib chiqadi.",
     "partnersTitle": "Hamkorlar",
     "partnersEmpty": "Rasmiy hamkorlik shartnomalari tasdiqlangach, hamkorlar shu yerda ko‘rsatiladi.",
     "eventsTitle": "Yaqin tadbirlar",
@@ -252,48 +252,6 @@
     "monitoring": {
       "title": "Raqamli monitoring",
       "text": "Loyihalarning rivojlanish bosqichlari, natijalari va samaradorligini kuzatish."
-    }
-  },
-  "lifecycle": {
-    "s1": {
-      "title": "Ariza topshirish",
-      "text": "Loyiha onlayn shakl orqali topshiriladi."
-    },
-    "s2": {
-      "title": "Dastlabki saralash",
-      "text": "Markaz arizaning to‘liqligi va mosligini tekshiradi."
-    },
-    "s3": {
-      "title": "Ekspert baholashi",
-      "text": "Mustaqil ekspertlar 100 ballik mezonlar bo‘yicha baholaydi."
-    },
-    "s4": {
-      "title": "Tanlov",
-      "text": "Eng istiqbolli loyihalar dasturga qabul qilinadi."
-    },
-    "s5": {
-      "title": "Inkubatsiya",
-      "text": "Jamoa infratuzilma va resurslardan foydalanadi."
-    },
-    "s6": {
-      "title": "Mentorlik",
-      "text": "Biriktirilgan mentor bilan muntazam uchrashuvlar."
-    },
-    "s7": {
-      "title": "MVP yaratish",
-      "text": "Minimal ishlaydigan mahsulot ishlab chiqiladi."
-    },
-    "s8": {
-      "title": "Pilot sinov",
-      "text": "Hamkor tashkilotlarda amaliy sinov."
-    },
-    "s9": {
-      "title": "Demo Day",
-      "text": "Loyiha investorlar va hamkorlarga taqdim etiladi."
-    },
-    "s10": {
-      "title": "Investitsiya va tijoratlashtirish",
-      "text": "Moliyalashtirish va bozorga chiqish."
     }
   },
   "categories": {
@@ -1165,5 +1123,31 @@
       "other": "Boshqa"
     },
     "partner": "Rasmiy hamkor"
+  },
+  "path": {
+    "idea": {
+      "title": "G‘oya",
+      "text": "Muammo aniqlanadi va yechim taklif qilinadi. Ariza onlayn topshiriladi."
+    },
+    "team": {
+      "title": "Jamoa",
+      "text": "G‘oya atrofida turli ko‘nikmaga ega odamlar birlashadi."
+    },
+    "prototype": {
+      "title": "Prototip",
+      "text": "Yechimning birinchi ishlaydigan ko‘rinishi yaratiladi va sinab ko‘riladi."
+    },
+    "incubation": {
+      "title": "Inkubatsiya",
+      "text": "Jamoa mentorlar, ekspertlar va markaz resurslari bilan ishlaydi."
+    },
+    "pilot": {
+      "title": "Pilot",
+      "text": "Mahsulot hamkor tashkilotda real sharoitda sinovdan o‘tadi."
+    },
+    "investment": {
+      "title": "Investitsiya",
+      "text": "Tayyor loyiha investorlarga taqdim etiladi va bozorga chiqadi."
+    }
   }
 }

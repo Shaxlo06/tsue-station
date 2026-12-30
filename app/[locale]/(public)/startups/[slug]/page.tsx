@@ -70,7 +70,7 @@ export default async function StartupPage({ params }: PageProps<{ slug: string }
             ) : null}
           </div>
           {project.logo_url ? (
-            <div className="flex h-56 items-center justify-center rounded-[32px] border border-line bg-white p-8">
+            <div className="flex h-56 items-center justify-center rounded-2xl border border-line bg-white p-8">
               <Image src={project.logo_url} alt={`${project.name} logo`} width={400} height={400} className="max-h-40 w-auto object-contain" priority unoptimized={project.logo_url.startsWith("/api/")} />
             </div>
           ) : null}
@@ -78,7 +78,7 @@ export default async function StartupPage({ params }: PageProps<{ slug: string }
       </header>
       <Container className="grid gap-14 py-16 lg:grid-cols-[1fr_320px]">
         <div className="space-y-12">
-          {project.cover_url ? <CoverArt src={project.cover_url} alt={project.name} label={project.name} className="aspect-video rounded-[32px]" sizes="(min-width: 1024px) 860px, 100vw" /> : null}
+          {project.cover_url ? <CoverArt src={project.cover_url} alt={project.name} label={project.name} className="aspect-video rounded-2xl" sizes="(min-width: 1024px) 860px, 100vw" /> : null}
           {project.is_demo ? <p className="rounded-lg bg-amber-soft px-4 py-3 text-sm text-[#7a4d00]">{t("common.demoNotice")}</p> : null}
           {full ? <section className="prose-ts text-lg">{full.split(/\n\n+/).map((p, i) => <p key={i}>{p}</p>)}</section> : null}
           {project.problem ? <section><h2 className="eyebrow mb-3 text-brand">{t("pages.problem")}</h2><p className="text-lg leading-relaxed">{project.problem}</p></section> : null}
