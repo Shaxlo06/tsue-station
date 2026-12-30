@@ -55,6 +55,12 @@ The sections below describe the configuration; the steps are only needed again f
 5. Firewall: add WAF rate-limit rules for `POST` requests to `/login`, `/register`, `/forgot-password`,
    `/contact` and `/api/integrations/*`; the in-app limiter is per instance only.
 
+### Switching to tsue-station.uz
+
+`NEXT_PUBLIC_SITE_URL` is set to `https://tsue-station.vercel.app` until the domain resolves, because confirmation and
+password-reset e-mails link to it. Once https://tsue-station.uz opens: change the variable to `https://tsue-station.uz`,
+redeploy, and set the Supabase Site URL and redirect URLs from section 1.
+
 ## 3. After the first deploy
 
 - Admin → Settings: enter **official** contact details and social links (only verified ones).
