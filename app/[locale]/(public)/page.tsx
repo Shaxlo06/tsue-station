@@ -6,7 +6,7 @@ import { EcosystemNetwork } from "@/components/landing/network";
 import { EcosystemSection } from "@/components/landing/ecosystem-section";
 import { Journey } from "@/components/landing/journey";
 import { LaunchConsole } from "@/components/landing/launch-console";
-import { OPPORTUNITY_ART } from "@/components/landing/opportunity-art";
+import { OpportunityArt } from "@/components/landing/opportunity-art";
 import { StartupShowcase } from "@/components/landing/showcase";
 import { Marquee } from "@/components/motion/marquee";
 import { WaveField } from "@/components/motion/wave-field";
@@ -175,19 +175,16 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <>
                 <SectionHeading title={t("home.opportunitiesTitle")} text={t("home.opportunitiesText")} />
                 <ul className="bento">
-                  {opportunities.map((o, i) => {
-                    const Art = OPPORTUNITY_ART[o.key];
-                    return (
-                      <li key={o.key} data-loop="" data-reveal="unfold" data-tone={o.key} style={d((i % 2) * 110)} className="bento-card group">
-                        <div className="bento-art"><Art /></div>
-                        <div className="relative">
-                          <span className="bento-state" data-on={o.state === "available"}>{t(`opportunities.${o.state}`)}</span>
-                          <h3 className="mt-2 text-xl font-bold leading-tight">{t(`opportunities.${o.key}.title`)}</h3>
-                          <p className="bento-text mt-1.5 max-w-md text-[15px] leading-relaxed">{t(`opportunities.${o.key}.text`)}</p>
-                        </div>
-                      </li>
-                    );
-                  })}
+                  {opportunities.map((o, i) => (
+                    <li key={o.key} data-loop="" data-reveal="unfold" data-tone={o.key} style={d((i % 2) * 110)} className="bento-card group">
+                      <div className="bento-art"><OpportunityArt kind={o.key} /></div>
+                      <div className="relative">
+                        <span className="bento-state" data-on={o.state === "available"}>{t(`opportunities.${o.state}`)}</span>
+                        <h3 className="mt-2 text-xl font-bold leading-tight">{t(`opportunities.${o.key}.title`)}</h3>
+                        <p className="bento-text mt-1.5 max-w-md text-[15px] leading-relaxed">{t(`opportunities.${o.key}.text`)}</p>
+                      </div>
+                    </li>
+                  ))}
                 </ul>
               </>
             ) : null}

@@ -1,3 +1,5 @@
+"use client"; // only so that the drawing is not sent a second time in the server payload
+
 /**
  * Shown while no startup is published: the layers a startup's card consists of come together on the launch pad, light up
  * and lift off. It names what a card will contain and shows no invented company.

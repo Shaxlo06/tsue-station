@@ -292,6 +292,7 @@ body {
 /* ---- opportunities: six cards of different weight, each with its own drawing */
 .bento { display: flex; flex-wrap: wrap; gap: 1rem; }
 .bento-card { --face: #fff; position: relative; display: flex; flex: 1 1 100%; flex-direction: column; justify-content: space-between; gap: 1.25rem; overflow: hidden; border-radius: 1.25rem; padding: 1.5rem; background: var(--face); transition: background-color 0.5s; }
+.bento-art, .console-scene { contain: layout style; }
 .bento-art { height: 11.5rem; transition: scale 0.8s var(--ease), translate 0.8s var(--ease); }
 .bento-text { color: var(--muted); }
 .bento-state { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.8125rem; font-weight: 600; color: var(--muted); }

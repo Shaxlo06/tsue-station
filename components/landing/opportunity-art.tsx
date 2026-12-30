@@ -1,3 +1,5 @@
+"use client"; // only so that the drawings are not sent a second time in the server payload
+
 import type { Opportunity } from "@/lib/constants";
 
 /**
@@ -169,4 +171,9 @@ function Investment() {
   );
 }
 
-export const OPPORTUNITY_ART: Record<Opportunity, () => React.ReactNode> = { mentorship: Mentorship, technology: Technology, business: Business, workspace: Workspace, networking: Networking, investment: Investment };
+const ART: Record<Opportunity, () => React.ReactNode> = { mentorship: Mentorship, technology: Technology, business: Business, workspace: Workspace, networking: Networking, investment: Investment };
+
+export function OpportunityArt({ kind }: { kind: Opportunity }) {
+  const Art = ART[kind];
+  return <Art />;
+}
