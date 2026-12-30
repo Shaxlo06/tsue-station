@@ -5,33 +5,33 @@ import { localePath, type Locale } from "@/lib/i18n/config";
 import { formatDate, cn, safeExternalUrl } from "@/lib/utils";
 import type { EventItem, Mentor, NewsItem, Program, Project, Competition } from "@/lib/types";
 import { CoverArt } from "./cover-art";
-import { StartupCardView } from "./startup-card";
+import { StartupCardView, type StartupCardData } from "./startup-card";
 import { categoryName, getCategories } from "@/lib/services/content";
 import { registrationState } from "@/lib/services/competitions";
 import { Badge, DemoBadge } from "@/components/ui/misc";
 import { buttonVariants } from "@/components/ui/button";
 
-/** Public startup card with data resolved for the current language. */
-export async function ProjectCard({ project, locale, className }: { project: Project; locale: Locale; className?: string }) {
+/** What a startup card shows, in the current language. Used by the catalogue and by the showcase on the homepage. */
+export async function startupCardData(project: Project, locale: Locale): Promise<StartupCardData> {
   const t = getT(locale);
   const category = categoryName(await getCategories(), project.industry_code, locale) ?? (project.industry_code && t.has(`industries.${project.industry_code}`) ? t(`industries.${project.industry_code}`) : null);
-  return (
-    <StartupCardView
-      className={className}
-      data={{
-        name: project.name,
-        href: localePath(locale, `/startups/${project.slug}`),
-        logo: project.logo_url,
-        meta: [category, project.supporting_org].filter(Boolean).join(" · ") || null,
-        text: tr(project.short_description, locale) || project.tagline,
-        footer: project.achievements?.[0] || null,
-        stage: t(`stages.${project.stage}`),
-        website: safeExternalUrl(project.website),
-        websiteLabel: t("links.visit"),
-        badge: project.is_demo ? "DEMO" : null,
-      }}
-    />
-  );
+  return {
+    name: project.name,
+    href: localePath(locale, `/startups/${project.slug}`),
+    logo: project.logo_url,
+    meta: [category, project.supporting_org].filter(Boolean).join(" · ") || null,
+    text: tr(project.short_description, locale) || project.tagline,
+    footer: project.achievements?.[0] || null,
+    stage: t(`stages.${project.stage}`),
+    website: safeExternalUrl(project.website),
+    websiteLabel: t("links.visit"),
+    badge: project.is_demo ? "DEMO" : null,
+  };
+}
+
+/** Public startup card with data resolved for the current language. */
+export async function ProjectCard({ project, locale, className }: { project: Project; locale: Locale; className?: string }) {
+  return <StartupCardView className={className} data={await startupCardData(project, locale)} />;
 }
 
 export function ProgramStateBadge({ state, locale }: { state: Program["application_state"]; locale: Locale }) {

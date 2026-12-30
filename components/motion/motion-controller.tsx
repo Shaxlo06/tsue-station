@@ -2,7 +2,7 @@
 
 import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { RocketGlyph } from "./orbits";
+import { RocketGlyph } from "./rocket-glyph";
 
 /** Lines of a heading rise one after another; the heading gets its plain text back afterwards. */
 async function splitIn(el: HTMLElement) {
@@ -15,6 +15,69 @@ async function splitIn(el: HTMLElement) {
   } catch {
     el.setAttribute("data-rv", "in");
   }
+}
+
+/** The mouse wheel glides instead of stepping (Lenis, loaded after the page). Touch, keyboard and trackpad inertia stay native. */
+function smoothWheel(still: () => boolean) {
+  let lenis: import("lenis").default | null = null;
+  let frame = 0, gone = false;
+  const start = async () => {
+    if (gone || lenis || still()) return;
+    const { default: Lenis } = await import("lenis");
+    if (gone || lenis || still()) return;
+    const made = (lenis = new Lenis({ lerp: 0.115, anchors: true, allowNestedScroll: true }));
+    const run = (now: number) => {
+      made.raf(now);
+      frame = requestAnimationFrame(run);
+    };
+    frame = requestAnimationFrame(run);
+  };
+  const stop = () => {
+    cancelAnimationFrame(frame);
+    lenis?.destroy();
+    lenis = null;
+  };
+  const timer = window.setTimeout(() => void start(), 1200);
+  const onSwitch = () => (still() ? stop() : void start());
+  window.addEventListener("ts-motion", onSwitch);
+  return () => {
+    gone = true;
+    window.clearTimeout(timer);
+    window.removeEventListener("ts-motion", onSwitch);
+    stop();
+  };
+}
+
+/** A thin ring trails the cursor and opens over everything that can be clicked. The real cursor stays. */
+function cursorRing(still: () => boolean) {
+  const ring = document.createElement("div");
+  ring.className = "cursor-ring";
+  ring.setAttribute("aria-hidden", "true");
+  document.body.append(ring);
+  let x = 0, y = 0, tx = 0, ty = 0, frame = 0;
+  const step = () => {
+    x += (tx - x) * 0.2;
+    y += (ty - y) * 0.2;
+    ring.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+    frame = Math.abs(tx - x) + Math.abs(ty - y) > 0.3 ? requestAnimationFrame(step) : 0;
+  };
+  const move = (e: PointerEvent) => {
+    if (e.pointerType !== "mouse" || still()) return void (ring.dataset.on = "");
+    if (!ring.dataset.on) [x, y] = [e.clientX, e.clientY];
+    [tx, ty] = [e.clientX, e.clientY];
+    const target = e.target instanceof Element ? e.target : null;
+    ring.dataset.on = target?.closest("input, textarea, select") ? "" : target?.closest("a, button, label") ? "open" : "ring";
+    frame ||= requestAnimationFrame(step);
+  };
+  const leave = () => (ring.dataset.on = "");
+  document.addEventListener("pointermove", move, { passive: true });
+  document.documentElement.addEventListener("pointerleave", leave);
+  return () => {
+    cancelAnimationFrame(frame);
+    document.removeEventListener("pointermove", move);
+    document.documentElement.removeEventListener("pointerleave", leave);
+    ring.remove();
+  };
 }
 
 /**
@@ -44,10 +107,6 @@ export function MotionController() {
     const loops = new IntersectionObserver((entries) => {
       for (const e of entries) {
         e.target.toggleAttribute("data-offscreen", !e.isIntersecting);
-        for (const svg of e.target.querySelectorAll("svg")) {
-          if (e.isIntersecting && !still() && svg.getClientRects().length && !svg.closest("[data-live] .hero-orbits")) svg.unpauseAnimations();
-          else svg.pauseAnimations();
-        }
       }
     }, { rootMargin: "80px" });
 
@@ -80,12 +139,9 @@ export function MotionController() {
     window.addEventListener("scroll", onScroll, { passive: true });
     changes.observe(document.body, { childList: true, subtree: true });
 
-    // Switching motion off in the footer also stops the SVG orbits.
-    const onSwitch = () => document.querySelectorAll<SVGSVGElement>("[data-loop] svg").forEach((s) => (still() || !s.getClientRects().length || s.closest("[data-live] .hero-orbits") ? s.pauseAnimations() : s.unpauseAnimations()));
-    window.addEventListener("ts-motion", onSwitch);
-
     const cleanups: (() => void)[] = [];
     if (window.matchMedia("(pointer: fine)").matches && !reduced) {
+      cleanups.push(smoothWheel(still), cursorRing(still));
       let frame = 0;
       let last: PointerEvent | null = null;
       let active: HTMLElement | null = null;
@@ -146,7 +202,6 @@ export function MotionController() {
       changes.disconnect();
       cancelAnimationFrame(queued);
       window.clearTimeout(timer);
-      window.removeEventListener("ts-motion", onSwitch);
       document.removeEventListener("click", onClick);
       window.removeEventListener("scroll", onScroll);
       cleanups.forEach((f) => f());

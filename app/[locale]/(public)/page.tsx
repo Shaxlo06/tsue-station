@@ -5,11 +5,14 @@ import { Hero } from "@/components/landing/hero";
 import { EcosystemNetwork } from "@/components/landing/network";
 import { EcosystemSection } from "@/components/landing/ecosystem-section";
 import { Journey } from "@/components/landing/journey";
+import { LaunchConsole } from "@/components/landing/launch-console";
+import { OPPORTUNITY_ART } from "@/components/landing/opportunity-art";
+import { StartupShowcase } from "@/components/landing/showcase";
 import { Marquee } from "@/components/motion/marquee";
 import { WaveField } from "@/components/motion/wave-field";
 import { ScrollRow } from "@/components/motion/scroll-row";
-import { CompetitionCard, EventCard, MentorCard, NewsCard, ProgramStateBadge, ProjectCard } from "@/components/cards/cards";
-import { Badge, Container, DemoBadge, SectionHeading } from "@/components/ui/misc";
+import { CompetitionCard, EventCard, MentorCard, NewsCard, ProgramStateBadge, startupCardData } from "@/components/cards/cards";
+import { Container, DemoBadge, SectionHeading } from "@/components/ui/misc";
 import { buttonVariants } from "@/components/ui/button";
 import { getContentSection, listCompetitions, listEvents, listFeaturedProjects, listMentors, listNews, listPrograms, listProjects, type HeroContent, type IntroContent } from "@/lib/services/content";
 import { getT, tr } from "@/lib/i18n/messages";
@@ -41,6 +44,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     getContentSection<Partial<Record<Opportunity, OpportunityState>>>("opportunities"),
   ]);
   const featured = picked.length ? picked : latest.items.slice(0, 6);
+  const showcase = await Promise.all(featured.map((p) => startupCardData(p, locale)));
   const logos = latest.items.filter((p) => p.logo_url);
   const today = new Date().toISOString().slice(0, 10);
   const currentCompetitions = competitions.filter((c) => !(c.ends_at ?? c.registration_deadline) || (c.ends_at ?? c.registration_deadline)!.slice(0, 10) >= today).slice(0, 2);
@@ -78,8 +82,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </Marquee>
       </div>
 
-      <section id="intro" className="scroll-mt-14 overflow-hidden py-16 md:py-24">
-        <Container className="grid items-center gap-x-14 gap-y-10 lg:grid-cols-[1fr_minmax(0,500px)]">
+      <section id="intro" className="scroll-mt-14 overflow-hidden py-14 md:py-20">
+        <Container className="grid items-center gap-x-14 gap-y-10 lg:grid-cols-[1fr_minmax(0,540px)]">
           <div>
             <h2 data-split="" className="display-lg max-w-xl">{tr(intro?.title, locale) || t("home.introTitle")}</h2>
             <p data-reveal="" style={d(100)} className="mt-4 max-w-lg text-[15px] leading-relaxed text-muted md:text-base">{tr(intro?.text, locale) || t("home.introText")}</p>
@@ -97,34 +101,21 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </Container>
       </section>
 
-      <section className="overflow-hidden border-t border-line py-16 md:py-20">
+      <section className="showcase overflow-hidden py-14 md:py-20">
         <Container>
-          {featured.length ? (
+          {showcase.length ? (
             <>
               <SectionHeading title={t("home.featuredTitle")} text={t("home.featuredText")} action={more("/startups")} />
-              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-                {featured.map((p, i) => (
-                  <div key={p.id} data-reveal="" style={d((i % 3) * 90)}>
-                    <ProjectCard project={p} locale={locale} />
-                  </div>
-                ))}
-              </div>
+              <StartupShowcase items={showcase} labels={{ previous: t("showcase.previous"), next: t("showcase.next"), group: t("home.featuredTitle"), open: t("common.learnMore") }} />
             </>
           ) : (
-            <div className="grid items-center gap-12 lg:grid-cols-[1.2fr_1fr]">
+            <div className="grid items-center gap-x-12 gap-y-6 lg:grid-cols-[1fr_1.15fr]">
               <div>
-                <h2 data-split="" className="display-lg">{t("home.firstTitle")}</h2>
+                <h2 data-split="" className="display-lg max-w-xl">{t("home.firstTitle")}</h2>
                 <p data-reveal="" style={d(100)} className="mt-3 max-w-lg text-[15px] leading-relaxed text-muted md:text-base">{t("home.firstText")}</p>
-                <Link data-magnetic="" href={L("/apply")} className={cn(buttonVariants({ size: "lg" }), "mt-8")}>{t("home.heroCta")}</Link>
+                <Link data-magnetic="" href={L("/apply")} className={cn(buttonVariants({ size: "lg" }), "mt-7")}>{t("home.heroCta")}</Link>
               </div>
-              <div data-loop="" className="relative mx-auto h-72 w-full max-w-md" aria-hidden>
-                {[["left-0 top-0", "-3deg", "8s", "bg-tint"], ["right-0 top-20", "2deg", "10s", "bg-sky-soft"], ["left-8 bottom-0", "-1deg", "12s", "bg-lavender"]].map(([pos, turn, time, tone]) => (
-                  <div key={pos} className={cn("float absolute grid h-32 w-[78%] grid-cols-[72px_1fr] items-center gap-4 rounded-2xl border border-brand/15 bg-white p-5", pos)} style={{ "--turn": turn, "--float-time": time } as React.CSSProperties}>
-                    <span className={cn("h-16 w-16 rounded-xl", tone)} />
-                    <span className="space-y-2.5"><span className="block h-4 w-2/3 rounded-full bg-brand/20" /><span className="block h-2.5 rounded-full bg-line" /><span className="block h-2.5 w-4/5 rounded-full bg-line" /></span>
-                  </div>
-                ))}
-              </div>
+              <LaunchConsole labels={[t("showcase.logo"), t("showcase.name"), t("showcase.stage"), t("showcase.site")]} />
             </div>
           )}
         </Container>
@@ -181,20 +172,24 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               </div>
             ) : null}
             {opportunities.length ? (
-              <div className="grid gap-x-16 gap-y-10 lg:grid-cols-[1fr_1.6fr]">
-                <div className="lg:sticky lg:top-32 lg:self-start">
-                  <SectionHeading title={t("home.opportunitiesTitle")} text={t("home.opportunitiesText")} className="mb-0 md:mb-0" />
-                </div>
-                <ul className="border-t border-brand/20">
-                  {opportunities.map((o) => (
-                    <li key={o.key} data-reveal="" className="grid gap-x-6 gap-y-1 border-b border-brand/20 py-4 sm:grid-cols-[1fr_auto]">
-                      <h3 className="text-lg font-bold leading-tight">{t(`opportunities.${o.key}.title`)}</h3>
-                      <Badge tone={o.state === "available" ? "brand" : "neutral"} className="justify-self-start bg-white sm:row-span-2 sm:self-center">{t(`opportunities.${o.state}`)}</Badge>
-                      <p className="text-[15px] text-muted">{t(`opportunities.${o.key}.text`)}</p>
-                    </li>
-                  ))}
+              <>
+                <SectionHeading title={t("home.opportunitiesTitle")} text={t("home.opportunitiesText")} />
+                <ul className="bento">
+                  {opportunities.map((o, i) => {
+                    const Art = OPPORTUNITY_ART[o.key];
+                    return (
+                      <li key={o.key} data-loop="" data-reveal="unfold" data-tone={o.key} style={d((i % 2) * 110)} className="bento-card group">
+                        <div className="bento-art"><Art /></div>
+                        <div className="relative">
+                          <span className="bento-state" data-on={o.state === "available"}>{t(`opportunities.${o.state}`)}</span>
+                          <h3 className="mt-2 text-xl font-bold leading-tight">{t(`opportunities.${o.key}.title`)}</h3>
+                          <p className="bento-text mt-1.5 max-w-md text-[15px] leading-relaxed">{t(`opportunities.${o.key}.text`)}</p>
+                        </div>
+                      </li>
+                    );
+                  })}
                 </ul>
-              </div>
+              </>
             ) : null}
           </Container>
         </section>

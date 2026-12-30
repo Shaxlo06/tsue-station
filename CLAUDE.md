@@ -31,13 +31,17 @@ Production: https://tsue-station.uz (fallback host https://tsue-station.vercel.a
 - Forms use `submitWithoutReset` (`components/forms/submit.ts`); a plain `action={...}` makes React wipe the user's input.
 - Admin CRUD is declarative: add fields in `lib/admin/resources.ts`. Every write checks permissions on the server
   (`lib/auth/permissions.ts`) in addition to RLS.
-- Motion: one system in `app/globals.css` ("motion") plus `components/motion/`. Three.js (`hero-scene.ts`) and GSAP (`gsap.ts`) are
-  only ever loaded with `import()` after the page is up; do not import them statically. `.hero-photo` in globals.css and the
-  layout numbers in `hero-scene.ts` must match, or the particles leave the photograph. Endless animations need
-  `data-loop` (paused off screen); everything must stay readable with reduced motion, without JavaScript and with the
-  footer switch off.
+- Motion: the list of what moves where is at the top of "motion" in `app/globals.css`; every section has its own idea, do not
+  reuse one for another. Three.js (`hero-scene.ts`), GSAP (`gsap.ts`) and Lenis are only ever loaded with `import()` after the
+  page is up. `.hero-globe` in globals.css alone decides where the globe stands; the scene reads it. After changing the scene,
+  capture `public/globe/still.webp` again (it is shown before and instead of WebGL). 2D scenes use `useCanvas`. Endless CSS
+  animations need `data-loop` (paused off screen); everything must stay readable with reduced motion, without JavaScript and
+  with the footer switch off.
+- `public/globe/` comes from `scripts/make-globe.mjs`, the blurred building photo from `scripts/make-hero-photo.mjs`.
+- Organization logos: official files only, listed in `ECOSYSTEM_LOGOS` (`lib/ecosystem.ts`); an upload in the admin replaces them.
+  Never redraw, recolour or generate one.
 - The public site shows no statistics counters. Homepage sections without published content are left out.
 - `ecosystem_organizations` are not partners unless `is_confirmed_partner` is set. `lib/ecosystem.ts` and the migration hold
   the same list (tested).
-- Type: Cabin, with Fira Sans for Cyrillic. Hero 34-64px, section titles 24-38px, text 14-16px. No black: `--ink` is navy.
+- Type: Cabin, with Fira Sans for Cyrillic. Hero 32-60px, section titles 24-38px, text 14-16px. No black: `--ink` is navy.
 - The Telegram webhook host is pinned in `scripts/setup-telegram-webhook.mjs`; it runs in `postbuild` on Vercel Production.

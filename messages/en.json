@@ -151,7 +151,7 @@
     "programsAll": "View all programs",
     "benefitsTitle": "What does TSUE STATION give you?",
     "lifecycleTitle": "From idea to investment",
-    "lifecycleText": "A startup passes six stages in the orbit of TSUE STATION. Each one carries it into a wider circle.",
+    "lifecycleText": "Six stages, one path. At each of them the team climbs to the next level.",
     "partnersTitle": "Partners",
     "partnersEmpty": "Partners will be shown here once official agreements are approved.",
     "eventsTitle": "Upcoming events",
@@ -467,7 +467,9 @@
     "top": "Back to top",
     "motionOff": "Stop motion",
     "motionOn": "Turn motion on",
-    "consentText": "Learn more: "
+    "consentText": "Learn more: ",
+    "contacts": "Contact the university",
+    "universityText": "Official TSUE pages"
   },
   "forms": {
     "fullName": "Full name",
@@ -1149,5 +1151,13 @@
       "title": "Investment",
       "text": "The finished project is presented to investors and enters the market."
     }
+  },
+  "showcase": {
+    "previous": "Previous startup",
+    "next": "Next startup",
+    "logo": "Logo",
+    "name": "Name and industry",
+    "stage": "Development stage",
+    "site": "Website"
   }
 }

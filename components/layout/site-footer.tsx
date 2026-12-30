@@ -4,7 +4,6 @@ import { getT, tr } from "@/lib/i18n/messages";
 import { localePath, type Locale } from "@/lib/i18n/config";
 import { getContentSection, getSiteSettings, type FooterContent } from "@/lib/services/content";
 import { MotionToggle } from "@/components/motion/motion-toggle";
-import { RocketGlyph } from "@/components/motion/orbits";
 import { safeExternalUrl } from "@/lib/utils";
 import { LanguageSwitcher } from "./language-switcher";
 import { NewsletterForm } from "./newsletter-form";
@@ -12,6 +11,21 @@ import { SocialIcon } from "./social-icon";
 import { Wordmark } from "./wordmark";
 
 const SOCIAL_LABELS: Record<string, string> = { telegram: "Telegram", instagram: "Instagram", linkedin: "LinkedIn", facebook: "Facebook", youtube: "YouTube", x: "X" };
+
+/** Published by the university on tsue.uz (checked 2026-12-31). Shown as the university's, not as TSUE STATION's own. */
+const UNIVERSITY = {
+  email: "info@tsue.uz",
+  phone: "+998 71 239 01 49",
+  social: {
+    telegram: "https://t.me/tsueuzofficial",
+    instagram: "https://www.instagram.com/tsueuzofficial/",
+    facebook: "https://www.facebook.com/tsueuzofficial",
+    youtube: "https://www.youtube.com/channel/UC2bSIjsuYQbCWPGnUeiKOcQ",
+    linkedin: "https://www.linkedin.com/company/tsueuzofficial/",
+  },
+};
+/** Lines that flow behind the footer. */
+const FLOW = [0, 1, 2, 3, 4, 5, 6].map((i) => `M-60 ${70 + i * 46}C${260 + i * 22} ${-70 + i * 66} ${520 - i * 14} ${300 + i * 16} ${860 + i * 10} ${130 + i * 34}S1280 ${40 + i * 58} 1510 ${190 + i * 24}`);
 
 /** Structure of the stationf.co footer (identity, link groups, sites, newsletter, legal bar) in the TSUE colour. */
 export async function SiteFooter({ locale }: { locale: Locale }) {
@@ -33,20 +47,26 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
       {label} <ArrowUpRight className="h-4 w-4" aria-hidden /><span className="sr-only">({t("common.newTab")})</span>
     </a>
   );
+  const icons = (list: [string, string][]) => (
+    <ul className="mt-3 flex flex-wrap gap-4">
+      {list.map(([key, url]) => (
+        <li key={key}>
+          <a href={url} target="_blank" rel="noopener noreferrer" aria-label={`${SOCIAL_LABELS[key]} (${t("common.newTab")})`} className="block transition-[color,translate] duration-300 hover:-translate-y-1 hover:text-accent"><SocialIcon name={key} /></a>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <footer data-loop="" className="on-dark relative overflow-hidden bg-brand-deep text-white">
-      <svg viewBox="-350 -350 700 700" className="footer-orbits" fill="none" aria-hidden>
-        <g transform="rotate(-24) scale(1 0.42)">
-          {[150, 235, 320].map((r, i) => (
-            <g key={r} className="spin" style={{ "--spin-time": `${60 + i * 35}s`, animationDirection: i === 1 ? "reverse" : undefined } as React.CSSProperties}>
-              <circle r={r} stroke="#83c9f4" strokeOpacity={0.3 - i * 0.07} strokeWidth="1.25" strokeDasharray={i === 1 ? "3 10" : undefined} />
-              <circle cx={r} r="5" fill="#2589ff" />
-            </g>
-          ))}
-        </g>
-        <g><animateMotion dur="38s" repeatCount="indefinite" rotate="auto" path="M-292 130A320 134 -24 0 1 292 -130A320 134 -24 0 1 -292 130" /><RocketGlyph /></g>
+      <svg viewBox="0 0 1440 440" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" fill="none" aria-hidden>
+        {FLOW.map((path, i) => (
+          <g key={path}>
+            <path d={path} stroke="#83c9f4" strokeOpacity="0.09" />
+            <path d={path} pathLength={100} stroke={i % 2 ? "#2589ff" : "#83c9f4"} strokeOpacity="0.55" strokeWidth="1.5" strokeDasharray="7 93" strokeLinecap="round" className="flow" style={{ animationDuration: `${15 + i * 3}s`, animationDelay: `${-i * 5}s` }} />
+          </g>
+        ))}
       </svg>
-      <div className="mx-auto max-w-7xl px-4 relative pt-12 md:px-6 md:pt-16">
+      <div className="mx-auto max-w-7xl relative px-4 pt-11 md:px-6 md:pt-14">
         <div className="grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-[1.7fr_1fr_1fr_1fr_2fr]">
           <div className="col-span-2 lg:col-span-1">
             <Wordmark tone="light" />
@@ -59,13 +79,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
             {socials.length ? (
               <>
                 <h2 className="mt-6 text-[15px] font-bold">{t("footer.follow")}</h2>
-                <ul className="mt-3 flex flex-wrap gap-4">
-                  {socials.map(([key, url]) => (
-                    <li key={key}>
-                      <a href={url} target="_blank" rel="noopener noreferrer" aria-label={SOCIAL_LABELS[key]} className="block transition-[color,translate] duration-300 hover:-translate-y-1 hover:text-accent"><SocialIcon name={key} /></a>
-                    </li>
-                  ))}
-                </ul>
+                {icons(socials)}
               </>
             ) : null}
           </div>
@@ -91,13 +105,20 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
             </div>
           </nav>
           <div className="col-span-2 lg:col-span-1">
-            <h2 className="mb-3 text-[15px] font-bold">{t("footer.newsletterTitle")}</h2>
+            <h2 className="text-[15px] font-bold">{t("footer.contacts")}</h2>
+            <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2">
+              <li><a href={`tel:${UNIVERSITY.phone.replace(/ /g, "")}`} className={link}><Phone className="h-4 w-4 shrink-0" aria-hidden /> {UNIVERSITY.phone}</a></li>
+              <li><a href={`mailto:${UNIVERSITY.email}`} className={link}><Mail className="h-4 w-4 shrink-0" aria-hidden /> {UNIVERSITY.email}</a></li>
+            </ul>
+            <p className="mt-4 text-sm text-white/75">{t("footer.universityText")}</p>
+            {icons(Object.entries(UNIVERSITY.social))}
+            <h2 className="mb-3 mt-7 text-[15px] font-bold">{t("footer.newsletterTitle")}</h2>
             <NewsletterForm />
           </div>
         </div>
       </div>
 
-      <div className="relative mx-auto mt-12 max-w-7xl px-4 pb-6 md:mt-16 md:px-6">
+      <div className="relative mx-auto mt-10 max-w-7xl px-4 pb-6 md:mt-12 md:px-6">
         <div className="flex flex-col gap-4 border-t border-white/15 pt-5 text-[13px] text-white/70 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link href={L("/privacy")} className="draw">{t("nav.privacy")}</Link>

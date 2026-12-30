@@ -1,398 +1,377 @@
 import {
-  AdditiveBlending, BufferAttribute, BufferGeometry, Color, ConeGeometry, CylinderGeometry, DirectionalLight, DoubleSide, EdgesGeometry, ExtrudeGeometry, Group,
-  HemisphereLight, IcosahedronGeometry, LatheGeometry, LineBasicMaterial, LineSegments, Mesh, MeshStandardMaterial, OctahedronGeometry, PerspectiveCamera, PointLight,
-  Points, Scene, ShaderMaterial, Shape, SphereGeometry, TorusGeometry, Vector2, Vector3, WebGLRenderer,
+  AdditiveBlending, BackSide, BufferAttribute, BufferGeometry, ConeGeometry, CylinderGeometry, DataTexture, DirectionalLight, DoubleSide, ExtrudeGeometry, Group,
+  HemisphereLight, LatheGeometry, LinearFilter, LineSegments, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PerspectiveCamera, PointLight, Points, RedFormat, Scene,
+  ShaderMaterial, Shape, SphereGeometry, TorusGeometry, Vector2, Vector3, WebGLRenderer,
 } from "three";
 
 /**
- * The hero's story in WebGL: thousands of lights are first the TSUE tower (sampled from the real photograph), come apart,
- * and gather as a network of ideas, while the rocket of the logo circles them and leaves the frame when the page scrolls.
+ * The hero in WebGL: the Earth with its real coastlines (Natural Earth, see scripts/make-globe.mjs), routes leaving
+ * Tashkent, and the rocket of the logo on an elliptical orbit that really passes in front of and behind the globe.
  *
- * World units: the camera sees FRAME units of height at z = 0, so the tower lines up with the photograph under the canvas
- * (hero.tsx places it with the same two numbers: x of the centre and share of the height).
+ * Units: the globe has radius 1. Where it stands on the page and how large it is comes from the still picture under the
+ * canvas ([data-globe] in hero.tsx, a square of FRAME units), so CSS alone decides the layout.
  */
-const DISTANCE = 10;
-const FOV = 35;
-const FRAME = 2 * DISTANCE * Math.tan((FOV * Math.PI) / 360);
-const PHOTO = 5.5; // height of the photograph in scene units
-const SPHERE = 1.72;
+export const FRAME = 3.8;
+const DISTANCE = 7;
+const EARTH_TURN = 44; // seconds
+const ORBIT_TIME = 13;
+const ORBIT = { a: 1.5, b: 1.3 };
+const START = { lon: 58, orbit: 0.86 }; // the still picture shows this moment
 
-const ROTATE = /* glsl */ `
-  vec3 turn(vec3 p, float a) {
-    float c = cos(a), s = sin(a);
-    p = vec3(c * p.x + s * p.z, p.y, -s * p.x + c * p.z);
-    float tc = cos(0.38), ts = sin(0.38);
-    return vec3(tc * p.x - ts * p.y, ts * p.x + tc * p.y, p.z);
+const rad = Math.PI / 180;
+const onGlobe = (lon: number, lat: number, r = 1) => new Vector3(Math.cos(lat * rad) * Math.sin(lon * rad), Math.sin(lat * rad), Math.cos(lat * rad) * Math.cos(lon * rad)).multiplyScalar(r);
+
+const facingVertex = /* glsl */ `
+  varying float vFacing;
+  float facing(vec3 p) { vec4 mv = modelViewMatrix * vec4(p, 1.0); return dot(normalize(normalMatrix * p), normalize(-mv.xyz)); }`;
+
+const lineVertex = /* glsl */ `${facingVertex} void main() { vFacing = facing(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const lineFragment = /* glsl */ `
+  uniform vec3 uColor; uniform float uFront, uBack, uShow; varying float vFacing;
+  void main() {
+    float a = uBack > 0.0 ? uBack * smoothstep(0.0, -0.4, vFacing) : uFront * smoothstep(0.0, 0.3, vFacing);
+    gl_FragColor = vec4(uColor, a * uShow);
   }`;
 
-const pointsVertex = /* glsl */ `
-  uniform float uTime, uMorph, uLaunch, uShow, uPixel;
-  uniform vec3 uPointer;
-  attribute vec3 aTower;
-  attribute vec4 aSeed; // delay, size, phase, brightness
-  varying float vLight, vAlpha;
-  ${ROTATE}
+const surfaceVertex = /* glsl */ `varying vec3 vPoint, vNormal, vView; void main() { vPoint = position; vec4 mv = modelViewMatrix * vec4(position, 1.0); vNormal = normalize(normalMatrix * position); vView = normalize(-mv.xyz); gl_Position = projectionMatrix * mv; }`;
+const surfaceFragment = /* glsl */ `
+  uniform sampler2D uLand; uniform float uShow;
+  varying vec3 vPoint, vNormal, vView;
   void main() {
-    float m = smoothstep(aSeed.x * 0.55, aSeed.x * 0.55 + 0.45, uMorph);
-    vec3 ball = turn(position, uTime * 0.12);
-    ball *= 1.0 + 0.035 * sin(uTime * 0.9 + aSeed.z);
-    vec3 p = mix(ball, aTower, m);
-    float loose = sin(m * 3.14159);
-    float a = loose * (1.1 + aSeed.y);
-    p.xz = mat2(cos(a), sin(a), -sin(a), cos(a)) * p.xz;
-    p += loose * 0.55 * vec3(sin(aSeed.z * 3.0 + uTime), cos(aSeed.z * 5.0 + uTime * 0.7), sin(aSeed.z * 7.0));
-    p += 0.014 * vec3(sin(uTime + aSeed.z), cos(uTime * 1.3 + aSeed.z * 2.0), 0.0);
-    vec2 away = p.xy - uPointer.xy;
-    float push = uPointer.z * exp(-dot(away, away) * 3.2);
-    p.xy += normalize(away + 0.0001) * push * 0.3;
-    p.z += push * 0.6;
-    p.y += uLaunch * uLaunch * (1.0 + aSeed.y * 5.0);
-    vec4 mv = modelViewMatrix * vec4(p, 1.0);
-    gl_Position = projectionMatrix * mv;
-    gl_PointSize = uPixel * mix(0.009 + 0.024 * pow(aSeed.y, 5.0), 0.014 + 0.016 * aSeed.y * aSeed.y, m) * (1.0 + push) / -mv.z;
-    float facing = mix(smoothstep(-1.9, 1.4, ball.z), 1.0, m);
-    vLight = mix(0.35 + 0.65 * aSeed.y, aSeed.w, m);
-    float twinkle = 0.82 + 0.18 * sin(uTime * 2.2 + aSeed.z * 9.0);
-    vAlpha = uShow * (0.25 + 0.75 * facing) * mix(0.6, 0.3 + 0.7 * aSeed.w, m) * twinkle * (1.0 - smoothstep(0.35, 1.0, uLaunch));
-  }`;
-const pointsFragment = /* glsl */ `
-  varying float vLight, vAlpha;
-  void main() {
-    float d = length(gl_PointCoord - 0.5);
-    float a = smoothstep(0.5, 0.18, d) * vAlpha;
-    vec3 c = mix(vec3(0.145, 0.537, 1.0), vec3(0.514, 0.788, 0.957), smoothstep(0.25, 0.6, vLight));
-    c = mix(c, vec3(0.93, 0.97, 1.0), smoothstep(0.6, 0.95, vLight));
-    gl_FragColor = vec4(c, a);
+    vec3 p = normalize(vPoint);
+    float lon = atan(p.x, p.z), lat = asin(clamp(p.y, -1.0, 1.0));
+    float land = smoothstep(0.35, 0.65, texture2D(uLand, vec2(lon / 6.2831853 + 0.5, lat / 3.1415927 + 0.5)).r);
+    vec3 n = normalize(vNormal);
+    float light = clamp(dot(n, normalize(vec3(-0.55, 0.6, 0.75))), 0.0, 1.0);
+    float rim = pow(1.0 - clamp(dot(n, normalize(vView)), 0.0, 1.0), 2.6);
+    vec3 ocean = mix(vec3(0.008, 0.075, 0.2), vec3(0.01, 0.2, 0.46), light);
+    vec3 ground = mix(vec3(0.03, 0.26, 0.56), vec3(0.3, 0.66, 0.95), light * light);
+    vec3 c = mix(ocean, ground, land) + rim * vec3(0.2, 0.5, 0.85);
+    gl_FragColor = vec4(c, uShow * mix(0.46 + 0.44 * rim, 0.84, land));
     #include <colorspace_fragment>
   }`;
 
-const linksVertex = /* glsl */ `
-  uniform float uTime;
-  attribute vec2 aLink; // position along the link, seed
-  varying vec2 vLink;
-  varying float vFacing;
-  ${ROTATE}
+const airFragment = /* glsl */ `
+  uniform float uShow; varying vec3 vPoint, vNormal, vView;
+  void main() { float d = clamp(-dot(normalize(vNormal), normalize(vView)), 0.0, 1.0); gl_FragColor = vec4(0.32, 0.66, 1.0, uShow * 0.75 * pow(smoothstep(0.0, 0.62, d), 2.2)); }`;
+
+const routeVertex = /* glsl */ `attribute vec2 aRoute; varying vec2 vRoute; void main() { vRoute = aRoute; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const routeFragment = /* glsl */ `
+  uniform float uTime, uShow; varying vec2 vRoute;
   void main() {
-    vec3 p = turn(position, uTime * 0.12);
-    vLink = aLink;
-    vFacing = smoothstep(-1.6, 1.4, p.z);
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0);
-  }`;
-const linksFragment = /* glsl */ `
-  uniform float uTime, uShow;
-  varying vec2 vLink;
-  varying float vFacing;
-  void main() {
-    float head = fract(uTime * 0.28 + vLink.y);
-    float pulse = smoothstep(0.16, 0.0, abs(vLink.x - head * 1.4 + 0.2));
-    gl_FragColor = vec4(mix(vec3(0.514, 0.788, 0.957), vec3(1.0), pulse), uShow * (0.12 + 0.6 * vFacing + 0.7 * pulse * vFacing));
+    float head = fract(uTime * 0.16 + vRoute.y) * 1.5;
+    float behind = head - vRoute.x;
+    float pulse = behind > 0.0 ? exp(-behind * 9.0) : 0.0;
+    gl_FragColor = vec4(mix(vec3(0.5, 0.79, 0.96), vec3(1.0), pulse), uShow * (0.2 + 0.8 * pulse));
   }`;
 
-const ringVertex = /* glsl */ `varying float vA; void main() { vA = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const ringFragment = /* glsl */ `
-  uniform float uHead, uShow, uTail;
-  varying float vA;
+const cityVertex = /* glsl */ `
+  uniform float uPixel, uTime; attribute vec2 aCity; varying float vFacing, vBeat;
   void main() {
-    float behind = fract(uHead - vA);
-    float tail = pow(1.0 - behind, uTail);
-    gl_FragColor = vec4(mix(vec3(0.514, 0.788, 0.957), vec3(1.0), tail), uShow * (0.2 + 0.8 * tail));
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vFacing = smoothstep(0.02, 0.3, dot(normalize(normalMatrix * position), normalize(-mv.xyz)));
+    vBeat = fract(uTime * 0.42 + aCity.y);
+    gl_Position = projectionMatrix * mv; gl_PointSize = uPixel * aCity.x / -mv.z;
+  }`;
+const cityFragment = /* glsl */ `
+  uniform float uShow; varying float vFacing, vBeat;
+  void main() {
+    float d = length(gl_PointCoord - 0.5) * 2.0;
+    float core = smoothstep(0.26, 0.16, d), wave = smoothstep(0.1, 0.0, abs(d - (0.2 + 0.78 * vBeat))) * (1.0 - vBeat);
+    gl_FragColor = vec4(0.93, 0.975, 1.0, uShow * vFacing * max(core, 0.7 * wave));
   }`;
 
-const flameVertex = /* glsl */ `varying vec2 vUv; uniform float uTime; void main() { vUv = uv; vec3 p = position; p.xz *= 1.0 + 0.12 * sin(uTime * 31.0 + p.y * 14.0); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`;
+const trailVertex = /* glsl */ `varying float vA; void main() { vA = uv.x; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
+const trailFragment = /* glsl */ `
+  uniform float uHead, uShow; varying float vA;
+  void main() { float tail = pow(1.0 - fract(uHead - vA), 4.0); gl_FragColor = vec4(mix(vec3(0.32, 0.66, 1.0), vec3(0.95, 0.985, 1.0), tail), uShow * (0.16 + 0.84 * tail)); }`;
+
+const flameVertex = /* glsl */ `varying vec2 vUv; uniform float uTime; void main() { vUv = uv; vec3 p = position; p.xz *= 1.0 + 0.1 * sin(uTime * 31.0 + p.y * 40.0); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }`;
 const flameFragment = /* glsl */ `
-  varying vec2 vUv;
-  uniform float uTime, uShow;
-  void main() {
-    float y = 1.0 - vUv.y;
-    float flick = 0.86 + 0.14 * sin(uTime * 24.0 + y * 18.0);
-    vec3 c = mix(vec3(1.0, 0.95, 0.82), vec3(1.0, 0.62, 0.24), smoothstep(0.0, 0.55, y));
-    c = mix(c, vec3(0.15, 0.54, 1.0), smoothstep(0.55, 1.0, y));
-    gl_FragColor = vec4(c, uShow * flick * pow(1.0 - y, 1.4));
-  }`;
+  varying vec2 vUv; uniform float uTime, uShow;
+  void main() { float y = 1.0 - vUv.y; vec3 c = mix(vec3(1.0), vec3(0.42, 0.76, 1.0), smoothstep(0.0, 0.5, y)); gl_FragColor = vec4(c, uShow * (0.88 + 0.12 * sin(uTime * 24.0 + y * 18.0)) * pow(1.0 - y, 1.6)); }`;
 
-/** The rocket of the TSUE STATION logo: white body, blue nose, checked band, metal ring, blue fins, two engines. */
+const sparkVertex = /* glsl */ `uniform float uPixel; attribute float aAge; varying float vAge; void main() { vAge = aAge; vec4 mv = modelViewMatrix * vec4(position, 1.0); gl_Position = projectionMatrix * mv; gl_PointSize = uPixel * mix(0.05, 0.018, aAge) / -mv.z; }`;
+const sparkFragment = /* glsl */ `uniform float uShow; varying float vAge; void main() { float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(mix(vec3(1.0), vec3(0.35, 0.7, 1.0), vAge), uShow * smoothstep(0.5, 0.05, d) * 0.75 * (1.0 - vAge) * (1.0 - vAge)); }`;
+
+/**
+ * The rocket of the TSUE STATION logo in three dimensions, 1 unit from nose to nozzles. Proportions were measured on the
+ * artwork (public/brand/logo-symbol.png): widest at 28% of the length, chequered band, metal ring, swept fins with a
+ * hollow trailing edge, two engines.
+ */
 function buildRocket(flames: ShaderMaterial) {
   const rocket = new Group();
-  const white = new MeshStandardMaterial({ color: "#f4f8fd", roughness: 0.34, metalness: 0.12 });
-  const blue = new MeshStandardMaterial({ color: "#0a5cb8", roughness: 0.3, metalness: 0.25 });
-  const navy = new MeshStandardMaterial({ color: "#063a80", roughness: 0.4, metalness: 0.2, side: DoubleSide });
-  const metal = new MeshStandardMaterial({ color: "#7d8794", roughness: 0.25, metalness: 0.6 });
-  const lathe = (points: [number, number][], material: MeshStandardMaterial) => rocket.add(new Mesh(new LatheGeometry(points.map(([x, y]) => new Vector2(x, y)), 40), material));
-  lathe([[0.1, -0.62], [0.135, -0.5], [0.15, -0.3], [0.155, 0], [0.15, 0.24]], white);
-  lathe([[0.153, 0.24], [0.153, 0.275]], metal);
-  lathe([[0.15, 0.275], [0.144, 0.36]], white);
-  lathe([[0.144, 0.36], [0.132, 0.45]], blue);
-  lathe([[0.132, 0.45], [0.122, 0.5]], white);
-  lathe([[0.122, 0.5], [0.095, 0.6], [0.055, 0.71], [0.018, 0.79], [0, 0.82]], blue);
-  lathe([[0.138, -0.48], [0.146, -0.4]], blue);
+  const solid = { transparent: true } as const; // drawn after the glass of the globe, still hidden behind it
+  const white = new MeshStandardMaterial({ ...solid, color: "#f3f7fc", roughness: 0.32, metalness: 0.1 });
+  const blue = new MeshStandardMaterial({ ...solid, color: "#0b57a8", roughness: 0.26, metalness: 0.25 });
+  const navy = new MeshStandardMaterial({ ...solid, color: "#0a4488", roughness: 0.34, metalness: 0.2, side: DoubleSide });
+  const metal = new MeshStandardMaterial({ ...solid, color: "#8b8782", roughness: 0.28, metalness: 0.55 });
+  const lathe = (points: [number, number][], material: MeshStandardMaterial) => rocket.add(new Mesh(new LatheGeometry(points.map(([d, r]) => new Vector2(r, 0.5 - d)).reverse(), 48), material));
+  // [distance from the nose, radius]
+  lathe([[0, 0], [0.03, 0.013], [0.06, 0.027], [0.1, 0.044], [0.14, 0.058]], blue);
+  lathe([[0.14, 0.058], [0.18, 0.069]], white);
+  lathe([[0.18, 0.069], [0.21, 0.0755], [0.245, 0.081]], blue);
+  lathe([[0.245, 0.081], [0.31, 0.0855]], white);
+  lathe([[0.31, 0.087], [0.342, 0.0875]], metal);
+  lathe([[0.342, 0.086], [0.45, 0.082], [0.6, 0.0755], [0.78, 0.069], [0.93, 0.063]], white);
+  lathe([[0.93, 0.06], [0.955, 0.052]], metal);
+  for (let i = 0; i < 3; i++) {
+    const part = { start: (i * 2 * Math.PI) / 3 + 0.4, size: 0.5 };
+    rocket.add(new Mesh(new CylinderGeometry(0.0705, 0.0815, 0.062, 10, 1, true, part.start, part.size).translate(0, 0.5 - 0.2125, 0), white));
+    rocket.add(new Mesh(new CylinderGeometry(0.0702, 0.0668, 0.07, 10, 1, true, part.start + 0.8, part.size + 0.4).translate(0, 0.5 - 0.835, 0), blue));
+  }
   const fin = new Shape();
-  fin.moveTo(0, 0.24).quadraticCurveTo(0.17, 0.1, 0.24, -0.1).lineTo(0.25, -0.34).quadraticCurveTo(0.14, -0.2, 0, -0.17);
-  const finShape = new ExtrudeGeometry(fin, { depth: 0.022, bevelEnabled: true, bevelSize: 0.006, bevelThickness: 0.006, bevelSegments: 1 });
+  fin.moveTo(0, 0).lineTo(0.118, -0.165).lineTo(0.112, -0.37).quadraticCurveTo(0.085, -0.285, 0, -0.262).closePath();
+  const blade = new ExtrudeGeometry(fin, { depth: 0.009, bevelEnabled: true, bevelSize: 0.0035, bevelThickness: 0.0035, bevelSegments: 2 });
   for (let i = 0; i < 4; i++) {
     const arm = new Group();
-    const blade = new Mesh(finShape, i % 2 ? navy : blue);
-    blade.position.set(0.125, -0.42, -0.011);
-    arm.add(blade);
-    arm.rotation.y = (i * Math.PI) / 2;
+    const mesh = new Mesh(blade, i % 2 ? navy : blue);
+    mesh.position.set(0.058, 0.5 - 0.665, -0.0045);
+    arm.add(mesh);
+    arm.rotation.y = (i * Math.PI) / 2 + Math.PI / 4;
     rocket.add(arm);
   }
   const plumes: Mesh[] = [];
-  for (const x of [-0.05, 0.05]) {
-    const engine = new Mesh(new CylinderGeometry(0.036, 0.052, 0.09, 20), metal);
-    engine.position.set(x, -0.66, 0);
-    const plume = new Mesh(new ConeGeometry(0.05, 0.62, 20, 6, true).rotateX(Math.PI).translate(0, -0.31, 0), flames);
-    plume.position.set(x, -0.7, 0);
+  for (const x of [-0.026, 0.026]) {
+    const engine = new Mesh(new CylinderGeometry(0.018, 0.027, 0.05, 20), metal);
+    engine.position.set(x, -0.475, 0);
+    const plume = new Mesh(new ConeGeometry(0.027, 0.34, 20, 6, true).rotateX(Math.PI).translate(0, -0.17, 0), flames);
+    plume.position.set(x, -0.497, 0);
     plumes.push(plume);
     rocket.add(engine, plume);
   }
+  rocket.traverse((o) => { o.renderOrder = 6; });
   return { rocket, plumes };
 }
 
-async function readTower(src: string) {
+async function readCoast() {
+  const answer = await fetch("/globe/coast.bin");
+  if (!answer.ok) throw new Error("coastlines");
+  const data = new Int16Array(await answer.arrayBuffer());
+  const lines = data[0], points: number[] = [];
+  let at = 1 + lines;
+  for (let i = 0; i < lines; i++) {
+    const n = data[1 + i];
+    let last: Vector3 | null = null;
+    for (let k = 0; k < n; k++, at += 2) {
+      const p = onGlobe(data[at] / 182, data[at + 1] / 182, 1.002);
+      if (last) points.push(last.x, last.y, last.z, p.x, p.y, p.z);
+      last = p;
+    }
+  }
+  return new Float32Array(points);
+}
+
+async function readLand() {
   const image = new Image();
-  image.src = src;
+  image.src = "/globe/land.webp";
   await image.decode();
   const canvas = document.createElement("canvas");
   canvas.width = image.naturalWidth;
   canvas.height = image.naturalHeight;
   const context = canvas.getContext("2d", { willReadFrequently: true })!;
   context.drawImage(image, 0, 0);
-  return context.getImageData(0, 0, canvas.width, canvas.height);
+  const { data, width, height } = context.getImageData(0, 0, canvas.width, canvas.height);
+  const mask = new Uint8Array(width * height);
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) mask[(height - 1 - y) * width + x] = data[(y * width + x) * 4];
+  const texture = new DataTexture(mask, width, height, RedFormat);
+  texture.magFilter = texture.minFilter = LinearFilter; // no mipmaps: they would draw a seam at 180°
+  texture.needsUpdate = true;
+  return texture;
 }
 
-const smooth = (a: number, b: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
-};
-/** 1 = tower, 0 = network. Starts as the tower, so it takes over from the photograph without a jump. */
-const CYCLE = 19;
-const morphAt = (time: number) => {
-  const t = time % CYCLE;
-  return t < 9 ? 1 - smooth(2.2, 5.4, t) : smooth(12.5, 16.4, t);
-};
+/** Longitude, latitude. The first one is Tashkent. */
+const CITIES: [number, number][] = [[69.24, 41.3], [-0.13, 51.5], [13.4, 52.5], [28.97, 41], [55.27, 25.2], [77.2, 28.6], [116.4, 39.9], [127, 37.6], [139.7, 35.7], [103.8, 1.35], [-74, 40.7], [-122.4, 37.8], [151.2, -33.9], [-46.6, -23.5], [36.8, -1.3], [2.35, 48.9]];
+const ROUTES = [[0, 1], [0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [0, 9], [0, 15], [8, 7], [9, 12], [1, 10], [10, 11], [10, 13], [4, 14], [11, 8], [5, 9]] as const;
+
+const smooth = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
 export type HeroScene = { play: () => void; pause: () => void; setScroll: (p: number) => void; dispose: () => void };
 
-export async function createHeroScene(canvas: HTMLCanvasElement, { tower, small, onTower, onWeak }: { tower: string | null; small: boolean; onTower: (m: number) => void; onWeak: () => void }): Promise<HeroScene> {
-  const map = tower ? await readTower(tower) : null;
-  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: !small, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
+export async function createHeroScene(canvas: HTMLCanvasElement, { small, place, onWeak }: { small: boolean; place: HTMLElement; onWeak: () => void }): Promise<HeroScene> {
+  const [coast, land] = await Promise.all([readCoast(), readLand()]);
+  const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
   renderer.setClearColor(0, 0);
   const scene = new Scene();
-  const camera = new PerspectiveCamera(FOV, 1, 0.1, 40);
+  const camera = new PerspectiveCamera(30, 1, 0.1, 30);
   camera.position.z = DISTANCE;
   const world = new Group();
   scene.add(world);
-
-  // ---- particles
-  const count = small ? 5200 : 15000;
-  const ball = new Float32Array(count * 3), place = new Float32Array(count * 3), seed = new Float32Array(count * 4);
-  const pixels: number[] = [];
-  if (map) for (let i = 0; i < map.width * map.height; i++) if (map.data[i * 4] > 12) pixels.push(i);
-  for (let i = 0; i < count; i++) {
-    // Most on the shell, the rest inside: a globe with a glowing core
-    const y = 1 - 2 * Math.random(), a = Math.random() * Math.PI * 2, flat = Math.sqrt(1 - y * y);
-    const r = SPHERE * (Math.random() < 0.8 ? 0.98 + Math.random() * 0.03 : Math.pow(Math.random(), 0.5));
-    ball.set([Math.cos(a) * flat * r, y * r, Math.sin(a) * flat * r], i * 3);
-    let level = Math.random(), up = 0;
-    if (map) {
-      let pick = 0;
-      do pick = pixels[(Math.random() * pixels.length) | 0]; while (Math.random() > Math.pow(map.data[pick * 4] / 255, 1.25));
-      const px = (pick % map.width) + Math.random(), py = Math.floor(pick / map.width) + Math.random();
-      level = map.data[pick * 4] / 255;
-      up = 1 - py / map.height;
-      place.set([(px / map.width - 0.5) * PHOTO * 1.5, (0.5 - py / map.height) * PHOTO, (Math.random() - 0.5) * 0.28], i * 3);
-    }
-    seed.set([0.62 * up + 0.38 * Math.random(), Math.random(), Math.random() * Math.PI * 2, level], i * 4); // the tower is built from the ground up
-  }
-  const cloud = new BufferGeometry();
-  cloud.setAttribute("position", new BufferAttribute(ball, 3));
-  cloud.setAttribute("aTower", new BufferAttribute(place, 3));
-  cloud.setAttribute("aSeed", new BufferAttribute(seed, 4));
+  const show = { value: 0 }, clock = { value: 0 }, pixel = { value: 1 };
   const glow = { transparent: true, depthWrite: false, blending: AdditiveBlending };
-  const pointsMaterial = new ShaderMaterial({ ...glow, vertexShader: pointsVertex, fragmentShader: pointsFragment, uniforms: { uTime: { value: 0 }, uMorph: { value: map ? 1 : 0 }, uLaunch: { value: 0 }, uShow: { value: 0 }, uPixel: { value: 1 }, uPointer: { value: new Vector3(9, 9, 0) } } });
-  const points = new Points(cloud, pointsMaterial);
-  points.frustumCulled = false;
-  world.add(points);
 
-  // ---- network of ideas: every node is linked to its nearest neighbours
-  const nodes = Array.from({ length: small ? 46 : 84 }, (_, i, all = small ? 46 : 84) => {
-    const y = 1 - ((i + 0.5) / all) * 2, a = i * 2.39996, flat = Math.sqrt(1 - y * y);
-    return new Vector3(Math.cos(a) * flat, y, Math.sin(a) * flat).multiplyScalar(SPHERE * (0.94 + 0.12 * Math.random()));
-  });
-  const ends: number[] = [], along: number[] = [], linked = new Set<string>();
-  nodes.forEach((n, i) => {
-    const near = nodes.map((o, j) => [j, n.distanceTo(o)]).sort((a, b) => a[1] - b[1]).slice(1, 4);
-    for (const [j] of near) {
-      const key = i < j ? `${i}-${j}` : `${j}-${i}`;
-      if (linked.has(key)) continue;
-      linked.add(key);
-      const s = Math.random();
-      ends.push(n.x, n.y, n.z, nodes[j].x, nodes[j].y, nodes[j].z);
-      along.push(0, s, 1, s);
+  // ---- Earth
+  const axis = new Group();
+  axis.rotation.set(0.42, 0, -0.2);
+  const earth = new Group();
+  axis.add(earth);
+  world.add(axis);
+  const ball = new SphereGeometry(1, small ? 64 : 96, small ? 40 : 64);
+  const solid = new Mesh(ball, new MeshBasicMaterial({ colorWrite: false }));
+  solid.scale.setScalar(0.992);
+  solid.renderOrder = -1;
+  const surface = new Mesh(ball, new ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: surfaceVertex, fragmentShader: surfaceFragment, uniforms: { uLand: { value: land }, uShow: show } }));
+  surface.renderOrder = 2;
+  const air = new Mesh(ball, new ShaderMaterial({ ...glow, side: BackSide, vertexShader: surfaceVertex, fragmentShader: airFragment, uniforms: { uShow: show } }));
+  air.scale.setScalar(1.13);
+  air.renderOrder = 1;
+  earth.add(solid, surface);
+  world.add(air);
+
+  const coastShape = new BufferGeometry();
+  coastShape.setAttribute("position", new BufferAttribute(coast, 3));
+  const grid: number[] = [];
+  const arc = (from: [number, number], to: [number, number]) => { const p = onGlobe(...from, 1.001), q = onGlobe(...to, 1.001); grid.push(p.x, p.y, p.z, q.x, q.y, q.z); };
+  for (let lon = -180; lon < 180; lon += 15) for (let lat = -75; lat < 75; lat += 5) arc([lon, lat], [lon, lat + 5]);
+  for (let lat = -75; lat <= 75; lat += 15) for (let lon = -180; lon < 180; lon += 5) arc([lon, lat], [lon + 5, lat]);
+  const gridShape = new BufferGeometry();
+  gridShape.setAttribute("position", new BufferAttribute(new Float32Array(grid), 3));
+  const lines = (shape: BufferGeometry, color: [number, number, number], front: number, back: number) => {
+    const mesh = new LineSegments(shape, new ShaderMaterial({ ...glow, depthTest: !back, vertexShader: lineVertex, fragmentShader: lineFragment, uniforms: { uColor: { value: new Vector3(...color) }, uFront: { value: front }, uBack: { value: back }, uShow: show } }));
+    mesh.renderOrder = back ? 0 : 3;
+    earth.add(mesh);
+  };
+  lines(coastShape, [0.55, 0.82, 1], 0, 0.2); // the far side, seen through the ocean
+  lines(gridShape, [0.42, 0.72, 0.98], 0.26, 0);
+  lines(coastShape, [0.86, 0.95, 1], 0.95, 0);
+
+  // ---- routes and cities
+  const along: number[] = [], info: number[] = [];
+  const steps = small ? 28 : 44;
+  ROUTES.forEach(([i, j], k) => {
+    const p = onGlobe(...CITIES[i]), q = onGlobe(...CITIES[j]), angle = p.angleTo(q);
+    const at = (t: number) => p.clone().multiplyScalar(Math.sin((1 - t) * angle)).add(q.clone().multiplyScalar(Math.sin(t * angle))).normalize().multiplyScalar(1.004 + Math.sin(t * Math.PI) * 0.17 * Math.min(1.4, angle));
+    for (let s = 0; s < steps; s++) {
+      const u = at(s / steps), v = at((s + 1) / steps);
+      along.push(u.x, u.y, u.z, v.x, v.y, v.z);
+      info.push(s / steps, k * 0.37, (s + 1) / steps, k * 0.37);
     }
   });
-  const web = new BufferGeometry();
-  web.setAttribute("position", new BufferAttribute(new Float32Array(ends), 3));
-  web.setAttribute("aLink", new BufferAttribute(new Float32Array(along), 2));
-  const linksMaterial = new ShaderMaterial({ ...glow, vertexShader: linksVertex, fragmentShader: linksFragment, uniforms: { uTime: { value: 0 }, uShow: { value: 0 } } });
-  world.add(new LineSegments(web, linksMaterial));
-  const hubs = new BufferGeometry().setFromPoints(nodes);
-  const hubsMaterial = new ShaderMaterial({ ...glow, uniforms: { uTime: linksMaterial.uniforms.uTime, uShow: linksMaterial.uniforms.uShow, uPixel: pointsMaterial.uniforms.uPixel },
-    vertexShader: `uniform float uTime, uPixel; varying float vFacing; ${ROTATE} void main() { vec4 mv = modelViewMatrix * vec4(turn(position, uTime * 0.12), 1.0); vFacing = smoothstep(-11.5, -8.6, mv.z); gl_Position = projectionMatrix * mv; gl_PointSize = uPixel * 0.075 / -mv.z; }`,
-    fragmentShader: `uniform float uShow; varying float vFacing; void main() { float d = length(gl_PointCoord - 0.5); gl_FragColor = vec4(0.93, 0.97, 1.0, uShow * vFacing * (smoothstep(0.2, 0.14, d) + 0.35 * smoothstep(0.5, 0.1, d))); }` });
-  world.add(new Points(hubs, hubsMaterial));
+  const routes = new BufferGeometry();
+  routes.setAttribute("position", new BufferAttribute(new Float32Array(along), 3));
+  routes.setAttribute("aRoute", new BufferAttribute(new Float32Array(info), 2));
+  const routeMesh = new LineSegments(routes, new ShaderMaterial({ ...glow, vertexShader: routeVertex, fragmentShader: routeFragment, uniforms: { uTime: clock, uShow: show } }));
+  routeMesh.renderOrder = 4;
+  const cities = new BufferGeometry().setFromPoints(CITIES.map(([lon, lat]) => onGlobe(lon, lat, 1.006)));
+  cities.setAttribute("aCity", new BufferAttribute(new Float32Array(CITIES.flatMap((_, i) => [i ? 0.085 : 0.19, i * 0.23])), 2));
+  const cityMesh = new Points(cities, new ShaderMaterial({ ...glow, vertexShader: cityVertex, fragmentShader: cityFragment, uniforms: { uTime: clock, uPixel: pixel, uShow: show } }));
+  cityMesh.renderOrder = 4;
+  earth.add(routeMesh, cityMesh);
 
-  // ---- orbits; the first one carries the rocket and glows behind it
-  const orbits = [
-    { r: 2.62, tilt: [-1.13, 0.3], speed: 0.062, tail: 5, w: 0.009 },
-    { r: 2.18, tilt: [-1.3, -0.5], speed: -0.045, tail: 9, w: 0.006 },
-    { r: 3.05, tilt: [-1.36, 0.1], speed: 0.03, tail: 14, w: 0.005 },
-  ].map((o) => {
-    if (small) o.r *= 0.8; // a phone is narrow: keep the rocket in the frame
-    const material = new ShaderMaterial({ ...glow, vertexShader: ringVertex, fragmentShader: ringFragment, uniforms: { uHead: { value: 0 }, uShow: { value: 0 }, uTail: { value: o.tail } } });
-    const ring = new Mesh(new TorusGeometry(o.r, o.w, 5, small ? 120 : 200), material);
-    ring.rotation.set(o.tilt[0], o.tilt[1], 0);
-    ring.updateMatrix();
-    world.add(ring);
-    return { ...o, material, ring, moon: null as Mesh | null };
-  });
-  const moonMaterial = new MeshStandardMaterial({ color: "#83c9f4", emissive: "#2589ff", emissiveIntensity: 0.6, roughness: 0.4 });
-  for (const o of orbits.slice(1)) {
-    o.moon = new Mesh(new SphereGeometry(o.r > 3 ? 0.05 : 0.07, 16, 12), moonMaterial);
-    world.add(o.moon);
-  }
+  // ---- orbit, trail and rocket
+  const plane = new Group();
+  plane.rotation.set(-1.2, -0.34, 0);
+  world.add(plane);
+  const ring = new TorusGeometry(1, 0.0052, 6, small ? 160 : 260);
+  ring.scale(ORBIT.a, ORBIT.b, 1);
+  const head = { value: 0 };
+  const trail = new Mesh(ring, new ShaderMaterial({ ...glow, vertexShader: trailVertex, fragmentShader: trailFragment, uniforms: { uHead: head, uShow: show } }));
+  trail.renderOrder = 5;
+  plane.add(trail);
 
-  // ---- drifting wireframe solids
-  const wire = new LineBasicMaterial({ color: new Color("#83c9f4"), transparent: true, opacity: 0.4 });
-  const solids = ([[new IcosahedronGeometry(0.2), -2.75, 1.5, -1], [new OctahedronGeometry(0.17), 2.7, -1.15, 0.6], [new IcosahedronGeometry(0.11), 2.2, 1.95, -0.6]] as const).map(([shape, x, y, z]) => {
-    const solid = new LineSegments(new EdgesGeometry(shape), wire);
-    solid.position.set(x, y, z);
-    shape.dispose();
-    world.add(solid);
-    return { solid, y };
-  });
+  const sparks = small ? 34 : 70;
+  const sparkAt = new Float32Array(sparks * 3), sparkAge = new Float32Array(sparks);
+  const drift = Array.from({ length: sparks }, () => new Vector3(Math.random() - 0.5, Math.random() - 0.5, Math.random() - 0.5).multiplyScalar(0.2));
+  const smoke = new BufferGeometry();
+  smoke.setAttribute("position", new BufferAttribute(sparkAt, 3));
+  smoke.setAttribute("aAge", new BufferAttribute(sparkAge, 1));
+  const smokeMesh = new Points(smoke, new ShaderMaterial({ ...glow, vertexShader: sparkVertex, fragmentShader: sparkFragment, uniforms: { uPixel: pixel, uShow: show } }));
+  smokeMesh.frustumCulled = false;
+  smokeMesh.renderOrder = 5;
+  plane.add(smokeMesh);
 
-  // ---- rocket and light
-  const flames = new ShaderMaterial({ ...glow, side: DoubleSide, vertexShader: flameVertex, fragmentShader: flameFragment, uniforms: { uTime: { value: 0 }, uShow: { value: 0.95 } } });
+  const flames = new ShaderMaterial({ ...glow, side: DoubleSide, vertexShader: flameVertex, fragmentShader: flameFragment, uniforms: { uTime: clock, uShow: show } });
   const { rocket, plumes } = buildRocket(flames);
-  world.add(rocket);
-  const key = new DirectionalLight("#ffffff", 2.6);
+  rocket.scale.setScalar(small ? 0.8 : 0.72);
+  rocket.matrixAutoUpdate = true;
+  plane.add(rocket);
+  const key = new DirectionalLight("#ffffff", 2.7);
   key.position.set(-4, 5, 6);
-  const rim = new DirectionalLight("#5fb2ff", 1.8);
-  rim.position.set(5, -2, -3);
-  const engineLight = new PointLight("#ffb46a", 1.4, 3);
-  engineLight.position.y = -0.95;
-  rocket.add(engineLight);
-  scene.add(new HemisphereLight("#dcecff", "#0a3a7a", 1.5), key, rim);
+  const rim = new DirectionalLight("#6db9ff", 2);
+  rim.position.set(5, -3, -2);
+  const engine = new PointLight("#8fd0ff", 0.5, 1.2);
+  engine.position.y = -0.66;
+  rocket.add(engine);
+  scene.add(new HemisphereLight("#e4f0ff", "#0b3c7c", 1.6), key, rim);
+
+  /** Angle on the ellipse; the rocket hurries past the viewer and takes its time behind the Earth. No reset: it is periodic. */
+  const angle = (u: number) => u * Math.PI * 2 + 0.34 * Math.sin(u * Math.PI * 2 + 0.6);
+  const orbit = (u: number, out: Vector3) => { const a = angle(u); return out.set(Math.cos(a) * ORBIT.a, Math.sin(a) * ORBIT.b, 0); };
 
   // ---- layout
-  let unit = 1;
+  let ratio = Math.min(window.devicePixelRatio, small ? 1.6 : 1.75);
   const resize = () => {
-    const { clientWidth: w, clientHeight: h } = canvas;
-    if (!w || !h) return;
-    renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    const wide = window.innerWidth >= 1024;
-    const share = wide ? 0.872 : 0.5; // same numbers as .hero-photo in globals.css
-    unit = (share * FRAME) / PHOTO;
-    world.scale.setScalar(unit);
-    world.position.set(wide ? 0.23 * FRAME * camera.aspect : 0, -FRAME / 2 + (PHOTO / 2) * unit, 0);
-    pointsMaterial.uniforms.uPixel.value = (renderer.domElement.height / (2 * Math.tan((FOV * Math.PI) / 360))) * (wide ? 1 : 1.15);
+    const box = canvas.getBoundingClientRect(), spot = place.getBoundingClientRect();
+    if (!box.width || !box.height || !spot.width) return;
+    renderer.setPixelRatio(ratio);
+    renderer.setSize(box.width, box.height, false);
+    // As many pixels per unit as the still picture has; the view is shifted, not turned, so the globe stays round
+    const unit = spot.width / FRAME;
+    camera.fov = (2 * Math.atan(box.height / unit / 2 / DISTANCE)) / rad;
+    camera.aspect = box.width / box.height;
+    camera.setViewOffset(box.width, box.height, box.left + box.width / 2 - (spot.left + spot.width / 2), box.top + box.height / 2 - (spot.top + spot.height / 2), box.width, box.height);
+    pixel.value = unit * DISTANCE * ratio;
   };
-  let ratio = Math.min(window.devicePixelRatio, small ? 1.5 : 1.75);
-  renderer.setPixelRatio(ratio);
+  resize();
   const watcher = new ResizeObserver(resize);
   watcher.observe(canvas);
-  resize();
+  watcher.observe(place);
 
   // ---- pointer (mouse only; a finger is scrolling)
-  const aim = new Vector2(), tilt = new Vector2(), hit = new Vector3(9, 9, 0);
-  let near = 0;
-  const onMove = (e: PointerEvent) => {
-    if (e.pointerType !== "mouse") return;
-    const box = canvas.getBoundingClientRect();
-    aim.set(((e.clientX - box.left) / box.width) * 2 - 1, 1 - ((e.clientY - box.top) / box.height) * 2);
-    hit.set(((aim.x * FRAME * camera.aspect) / 2 - world.position.x) / unit, ((aim.y * FRAME) / 2 - world.position.y) / unit, 0);
-    near = e.clientY < box.bottom ? 1 : 0;
-  };
+  const aim = new Vector2(), look = new Vector2();
+  const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") aim.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1); };
   window.addEventListener("pointermove", onMove, { passive: true });
 
   // ---- frame
-  const spot = new Vector3(), ahead = new Vector3(), up = new Vector3(0, 1, 0), exit = new Vector3();
-  const onOrbit = (o: (typeof orbits)[number], turns: number, out: Vector3) => {
-    const a = turns * Math.PI * 2;
-    return out.set(Math.cos(a) * o.r, Math.sin(a) * o.r, 0).applyEuler(o.ring.rotation);
-  };
-  let time = 0, last = 0, raf = 0, scroll = 0, target = 0, slow = 0, shown = 0;
+  const spot = new Vector3(), next = new Vector3(), side = new Vector3(), out = new Vector3(), basis = new Matrix4();
+  let time = 0, last = 0, raf = 0, scroll = 0, target = 0, slow = 0, shown = 0, lean = 0;
   const frame = (now: number) => {
     raf = requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
-    // Give up resolution first, then particles, then the scene itself, when the device cannot keep up
+    // Give up resolution first, then the scene itself, when the device cannot keep up
     slow = now - last > 24 ? slow + 1 : Math.max(0, slow - 0.5);
     last = now;
-    if (slow > 45) {
+    if (slow > 50) {
       slow = 0;
-      if (ratio > 1) {
-        ratio = Math.max(1, ratio - 0.4);
-        renderer.setPixelRatio(ratio);
-        resize();
-      } else if (cloud.drawRange.count > 2500) cloud.setDrawRange(0, Math.max(2500, Math.min(cloud.drawRange.count, count) >> 1));
-      else return onWeak();
+      if (ratio <= 0.8) return onWeak();
+      ratio = Math.max(0.8, ratio - 0.4);
+      resize();
     }
     time += dt;
-    shown = Math.min(1, shown + dt / 1.2);
+    shown = Math.min(1, shown + dt / 0.9);
+    show.value = smooth(shown);
+    clock.value = time;
     scroll += (target - scroll) * Math.min(1, dt * 7);
-    tilt.lerp(aim, Math.min(1, dt * 3));
-    const m = map ? morphAt(time) : 0;
-    const launch = smooth(0.05, 0.95, scroll);
+    look.lerp(aim, Math.min(1, dt * 2.4));
 
-    const u = pointsMaterial.uniforms;
-    u.uTime.value = linksMaterial.uniforms.uTime.value = flames.uniforms.uTime.value = time;
-    u.uMorph.value = m;
-    u.uLaunch.value = launch;
-    u.uShow.value = shown;
-    const p = u.uPointer.value as Vector3;
-    p.x += (hit.x - p.x) * Math.min(1, dt * 9);
-    p.y += (hit.y - p.y) * Math.min(1, dt * 9);
-    p.z += (near - p.z) * Math.min(1, dt * 4);
-    linksMaterial.uniforms.uShow.value = shown * (1 - smooth(0, 0.35, m)) * (1 - launch);
-    onTower(m * (1 - launch));
+    camera.position.set(look.x * 0.42, -look.y * 0.3 + scroll * 1.1, DISTANCE - scroll * 0.9);
+    camera.lookAt(0, 0, 0);
+    earth.rotation.y = -START.lon * rad + (time * Math.PI * 2) / EARTH_TURN;
 
-    // While it is the tower the scene faces the viewer, so it stays on the photograph
-    world.rotation.set(-tilt.y * (0.07 + 0.1 * (1 - m)), tilt.x * (0.1 + 0.16 * (1 - m)) + Math.sin(time * 0.25) * 0.1 * (1 - m), 0);
-
-    for (const o of orbits) {
-      const turns = 0.62 + time * o.speed;
-      o.material.uniforms.uHead.value = o.speed > 0 ? turns : -turns;
-      o.material.uniforms.uShow.value = shown * (1 - launch);
-      if (o.moon) onOrbit(o, turns, o.moon.position);
-    }
-    const lead = orbits[0], turns = 0.62 + time * lead.speed;
-    onOrbit(lead, turns, spot);
-    onOrbit(lead, turns + 0.004, ahead).sub(spot).normalize();
-    exit.set(1.1, 1.2 + launch * 4.2, 1.6);
-    spot.lerp(exit, launch);
-    ahead.setZ(ahead.z * 0.3).normalize(); // shows its side, not its nose, where the orbit turns
-    ahead.lerp(up, smooth(0, 0.5, launch)).normalize();
+    const u = START.orbit + time / ORBIT_TIME;
+    orbit(u, spot);
+    orbit(u + 0.002, next);
+    const forward = next.sub(spot), speed = forward.length();
+    forward.normalize();
+    out.copy(spot).normalize();
+    side.crossVectors(forward, out).normalize();
+    out.crossVectors(side, forward);
+    rocket.quaternion.setFromRotationMatrix(basis.makeBasis(side, forward, out));
+    lean += ((speed - 0.0186) * 60 - lean) * Math.min(1, dt * 3); // banks harder where it flies faster
+    rocket.rotateY(0.5 + lean + 0.16 * Math.sin(time * 0.9));
     rocket.position.copy(spot);
-    rocket.quaternion.setFromUnitVectors(up, ahead);
-    rocket.rotateY(time * 0.5);
-    rocket.scale.setScalar((0.2 + 0.8 * smooth(0, 1, shown)) * (1.02 + launch * 0.35));
-    for (const plume of plumes) plume.scale.set(1 + launch * 0.6, 0.85 + 0.12 * Math.sin(time * 19) + launch * 1.8, 1 + launch * 0.6);
-    solids.forEach(({ solid, y }, i) => {
-      solid.rotation.set(time * 0.2 + i, time * 0.27, 0);
-      solid.position.y = y + Math.sin(time * 0.5 + i * 2) * 0.16;
-    });
-    wire.opacity = 0.42 * shown * (1 - launch);
+    head.value = angle(u) / (Math.PI * 2);
+    const push = 0.75 + speed * 16;
+    for (const plume of plumes) plume.scale.set(1, push * (0.94 + 0.06 * Math.sin(time * 21)), 1);
+    for (let i = 0; i < sparks; i++) {
+      const age = (i / sparks + time * 0.55) % 1;
+      orbit(u - 0.028 - age * 0.085, next).addScaledVector(drift[i], 0.12 + age);
+      next.toArray(sparkAt, i * 3);
+      sparkAge[i] = age;
+    }
+    smoke.attributes.position.needsUpdate = smoke.attributes.aAge.needsUpdate = true;
     renderer.render(scene, camera);
   };
-
-  // Rings run against their direction when the speed is negative: mirror the uv so the tail stays behind
-  for (const o of orbits) if (o.speed < 0) {
-    const uv = o.ring.geometry.getAttribute("uv");
-    for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i));
-  }
   await renderer.compileAsync(scene, camera);
 
   return {
@@ -417,6 +396,7 @@ export async function createHeroScene(canvas: HTMLCanvasElement, { tower, small,
         geometry?.dispose();
         for (const x of Array.isArray(material) ? material : material ? [material] : []) x.dispose();
       });
+      land.dispose();
       renderer.dispose();
     },
   };

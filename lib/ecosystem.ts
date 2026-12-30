@@ -84,6 +84,28 @@ export const ECOSYSTEM_SEED: Seed[] = [
   },
 ];
 
+/**
+ * Official logos, taken unchanged from the organizations' own websites (IT Park: outsource.gov.uz, ministries: their pages on
+ * gov.uz) on 2026-12-31. A logo uploaded by the administrator replaces the one here. `named` marks are bare symbols, so the
+ * name is written next to them; `dark` ones exist only for dark backgrounds and keep one.
+ */
+export const ECOSYSTEM_LOGOS: Record<string, { src: string; width: number; height: number; named?: true; dark?: true }> = {
+  "talim-va-ilm-fan-vazirligi": { src: "/ecosystem/talim-va-ilm-fan-vazirligi.webp", width: 204, height: 200, named: true },
+  "innovatsion-rivojlanish-agentligi": { src: "/ecosystem/innovatsion-rivojlanish-agentligi.webp", width: 156, height: 200, named: true },
+  "raqamli-texnologiyalar-vazirligi": { src: "/ecosystem/raqamli-texnologiyalar-vazirligi.webp", width: 200, height: 200, named: true },
+  "yoshlar-ishlari-agentligi": { src: "/ecosystem/yoshlar-ishlari-agentligi.webp", width: 760, height: 180 },
+  "savdo-sanoat-palatasi": { src: "/ecosystem/savdo-sanoat-palatasi.webp", width: 583, height: 200 },
+  "it-park-uzbekistan": { src: "/ecosystem/it-park-uzbekistan.svg", width: 1993, height: 658 },
+  "it-park-ventures": { src: "/ecosystem/it-park-ventures.webp", width: 188, height: 55 },
+  uzvc: { src: "/ecosystem/uzvc.svg", width: 100, height: 32 },
+  aloqaventures: { src: "/ecosystem/aloqaventures.svg", width: 142, height: 19, dark: true },
+  "yoshlar-ventures": { src: "/ecosystem/yoshlar-ventures.webp", width: 189, height: 192, named: true },
+  uzcombinator: { src: "/ecosystem/uzcombinator.webp", width: 484, height: 96 },
+  "u-enter": { src: "/ecosystem/u-enter.webp", width: 1220, height: 200 },
+  "startup-garage": { src: "/ecosystem/startup-garage.svg", width: 97, height: 29 },
+  startupfactory: { src: "/ecosystem/startupfactory.svg", width: 310, height: 37 },
+};
+
 export function ecosystemFallback(): EcosystemOrganization[] {
   return ECOSYSTEM_SEED.map((o, i) => ({ ...o, id: o.slug, logo_url: null, sort_order: (i + 1) * 10, is_visible: true, is_confirmed_partner: false, status: "published", publish_at: null, is_demo: false, created_at: "", updated_at: "" }));
 }

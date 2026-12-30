@@ -151,7 +151,7 @@
     "programsAll": "Barcha dasturlarni ko‘rish",
     "benefitsTitle": "TSUE STATION sizga nima beradi?",
     "lifecycleTitle": "G‘oyadan investitsiyagacha",
-    "lifecycleText": "Startap TSUE STATION orbitasida olti bosqichdan o‘tadi. Har bir bosqich uni kattaroq doiraga olib chiqadi.",
+    "lifecycleText": "Olti bosqich, bitta yo‘l. Har birida jamoa keyingi pog‘onaga ko‘tariladi.",
     "partnersTitle": "Hamkorlar",
     "partnersEmpty": "Rasmiy hamkorlik shartnomalari tasdiqlangach, hamkorlar shu yerda ko‘rsatiladi.",
     "eventsTitle": "Yaqin tadbirlar",
@@ -467,7 +467,9 @@
     "top": "Yuqoriga",
     "motionOff": "Harakatni to‘xtatish",
     "motionOn": "Harakatni yoqish",
-    "consentText": "Batafsil: "
+    "consentText": "Batafsil: ",
+    "contacts": "Universitet bilan aloqa",
+    "universityText": "TDIU rasmiy sahifalari"
   },
   "forms": {
     "fullName": "To‘liq ism",
@@ -1149,5 +1151,13 @@
       "title": "Investitsiya",
       "text": "Tayyor loyiha investorlarga taqdim etiladi va bozorga chiqadi."
     }
+  },
+  "showcase": {
+    "previous": "Oldingi startap",
+    "next": "Keyingi startap",
+    "logo": "Logotip",
+    "name": "Nomi va sohasi",
+    "stage": "Rivojlanish bosqichi",
+    "site": "Veb-sayt"
   }
 }
