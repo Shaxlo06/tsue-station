@@ -56,9 +56,9 @@ export function can(roles: readonly Role[] | undefined, permission: Permission):
   return (roles ?? []).some((r) => ROLE_PERMISSIONS[r]?.includes(permission));
 }
 
-/** Which roles an actor may grant/revoke. Only super_admin may grant privileged roles. */
+/** Which roles an actor may grant/revoke. super_admin is never assignable here: there is one, set in the database. */
 export function assignableRoles(actorRoles: readonly Role[]): Role[] {
-  if (actorRoles.includes("super_admin")) return ["super_admin", "admin", "incubation_manager", "expert", "mentor", "investor", "partner_representative", "applicant"];
+  if (actorRoles.includes("super_admin")) return ["admin", "incubation_manager", "expert", "mentor", "investor", "partner_representative", "applicant"];
   if (actorRoles.includes("admin")) return ["expert", "mentor", "investor", "partner_representative", "applicant"];
   return [];
 }

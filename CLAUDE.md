@@ -15,6 +15,8 @@ Production: https://tsue-station.uz (fallback host https://tsue-station.vercel.a
   production database, drop tables or delete data without the owner's explicit approval.
 - Migrations must be repeatable. After editing them run `npm run db:bundle`. Check what the live database really contains
   before handing over SQL.
+- The super administrator's address comes only from the owner, in their own words. Never infer it from git, account or
+  session data, and never put it into a file before they have confirmed it.
 - Never claim a migration, push, deployment or domain change succeeded without checking it.
 - Secrets live only in Vercel / `.env.local`. Never commit or print them, never expose the service role key to the client,
   never disable RLS to get past a permission error.

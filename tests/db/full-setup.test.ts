@@ -7,7 +7,8 @@ import { pgcrypto } from "@electric-sql/pglite/contrib/pgcrypto";
 import { buildFullSetup } from "../../scripts/build-full-setup.mjs";
 
 const OWNER = "owner@test.uz";
-const sql = buildFullSetup(OWNER);
+const sql = buildFullSetup();
+const template = (f: string) => fs.readFileSync(path.join(process.cwd(), "supabase", f), "utf8");
 const read = (f: string) => fs.readFileSync(path.join(process.cwd(), "supabase", "migrations", f), "utf8");
 
 /** Like Supabase: "deployer" (the SQL Editor's postgres role) is no superuser and does not own auth/storage tables. */
@@ -64,11 +65,11 @@ const objects = (db: PGlite) =>
     order by 1, 2`).then((r) => r.rows);
 
 describe("full-setup.sql", { timeout: 60_000 }, () => {
-  it("is in sync with the migrations and contains no address", () => {
+  it("is in sync with the migrations and never grants administrator rights", () => {
     const committed = fs.readFileSync(path.join(process.cwd(), "supabase", "full-setup.sql"), "utf8").replace(/\r\n/g, "\n");
     expect(committed).toBe(buildFullSetup());
-    expect(committed).toContain("v_email constant text := lower('')");
-    expect(() => buildFullSetup("x'); drop table a;--@b.uz")).toThrow();
+    expect(committed).not.toMatch(/values \([^)]*'(super_admin|admin|incubation_manager)'\)/);
+    for (const f of ["grant-super-admin.sql", "revoke-admin.sql"]) expect(template(f)).not.toMatch(/[\w.]+@[\w.]+/);
   });
 
   it("never drops tables or columns and deletes no rows outside function bodies", () => {
@@ -120,31 +121,41 @@ describe("full-setup.sql", { timeout: 60_000 }, () => {
     expect((await db.query(`select 1 from information_schema.tables where table_schema = 'public'`)).rows).toEqual([]);
   });
 
-  it("gives super_admin only to the confirmed owner account", async () => {
+  it("revoke-admin.sql removes only administrator roles of one account and grants nothing", async () => {
+    const { db, run, addUser } = await database({ defaultPrivileges: true });
+    await run(sql);
+    const wrong = await addUser("Wrong@test.uz", true);
+    const mentor = await addUser("mentor@test.uz", true);
+    await db.query(`insert into public.user_roles (profile_id, role_code) values ($1, 'super_admin'), ($1, 'admin'), ($2, 'mentor')`, [wrong, mentor]);
+    const revoke = template("revoke-admin.sql").replace("ACCOUNT_EMAIL", "wrong@test.uz");
+    const first = (await run(revoke)).at(-1)!.rows;
+    expect(first).toMatchObject([
+      { user_uuid: wrong, roles_now: "applicant", revoked_just_now: "admin, super_admin" },
+      { user_uuid: mentor, roles_now: "applicant, mentor", revoked_just_now: "-" },
+    ]);
+    expect((await run(revoke)).at(-1)!.rows).toMatchObject([{ roles_now: "applicant", revoked_just_now: "-" }, { roles_now: "applicant, mentor" }]);
+    expect((await db.query(`select 1 from public.user_roles where role_code in ('super_admin', 'admin')`)).rows).toEqual([]);
+    expect((await db.query(`select 1 from auth.users`)).rows).toHaveLength(2);
+  });
+
+  it("grant-super-admin.sql leaves the owner as the only super administrator, enforced by the database", async () => {
     const { db, run, as, addUser } = await database({ defaultPrivileges: true });
-    const admins = async () => (await db.query<{ email: string }>(`select u.email from public.user_roles r join auth.users u on u.id = r.profile_id where role_code = 'super_admin'`)).rows.map((r) => r.email);
-    const owner = await addUser("Owner@test.uz", false);
     await run(sql);
-    expect(await admins()).toEqual([]);
-    // an attacker cannot impersonate the owner by editing the profile
-    const attacker = await addUser("attacker@test.uz", true);
-    await expect(as("authenticated", attacker, `update public.profiles set email = '${OWNER}' where id = '${attacker}'`)).rejects.toThrow(/permission denied/);
-    await db.query(`update public.profiles set email = $1 where id = $2`, [OWNER, attacker]);
-    await run(sql);
-    expect(await admins()).toEqual([]);
-    await db.query(`update auth.users set email_confirmed_at = now() where id = $1`, [owner]);
-    await run(sql);
-    await run(sql);
-    expect(await admins()).toEqual(["Owner@test.uz"]);
-    for (const q of [`insert into public.user_roles (profile_id, role_code) values ('${attacker}', 'super_admin')`, `update public.user_roles set role_code = 'super_admin'`]) await expect(as("authenticated", attacker, q)).rejects.toThrow(/permission denied/);
+    await db.exec("drop index public.user_roles_single_super_admin"); // the live database before this change
+    const wrong = await addUser("wrong@test.uz", true);
+    const owner = await addUser(OWNER, true);
+    await db.query(`insert into public.user_roles (profile_id, role_code) values ($1, 'super_admin')`, [wrong]);
+    await expect(run(template("grant-super-admin.sql"))).rejects.toThrow(/no account is registered/);
+    const result = (await run(template("grant-super-admin.sql").replace("OWNER_EMAIL", OWNER))).at(-1)!.rows;
+    expect(result).toMatchObject([{ user_uuid: owner, role_code: "super_admin" }]);
+    await expect(db.query(`insert into public.user_roles (profile_id, role_code) values ($1, 'super_admin')`, [wrong])).rejects.toThrow(/user_roles_single_super_admin/);
+    for (const q of [`insert into public.user_roles (profile_id, role_code) values ('${wrong}', 'super_admin')`, `update public.profiles set email = '${OWNER}'`]) await expect(as("authenticated", wrong, q)).rejects.toThrow(/permission denied/);
   });
 
   it("grant-super-admin.sql binds the role to one confirmed UUID and otherwise changes nothing", async () => {
     const { db, run, as, addUser } = await database({ defaultPrivileges: true });
-    await run(buildFullSetup());
-    const template = fs.readFileSync(path.join(process.cwd(), "supabase", "grant-super-admin.sql"), "utf8");
-    expect(template).toContain("lower('OWNER_EMAIL')");
-    const grant = template.replace("OWNER_EMAIL", OWNER);
+    await run(sql);
+    const grant = template("grant-super-admin.sql").replace("OWNER_EMAIL", OWNER);
     const roles = async () => (await db.query(`select profile_id, role_code from public.user_roles order by role_code, profile_id`)).rows;
     const other = await addUser("other@test.uz", true);
     await db.query(`update public.profiles set email = $1 where id = $2`, [OWNER, other]);

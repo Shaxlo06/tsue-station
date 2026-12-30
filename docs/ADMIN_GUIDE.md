@@ -6,7 +6,9 @@ There is no default account or password, and public registration can never grant
 
 1. Register at `/register` with the owner's real e-mail and confirm it.
 2. In Supabase → SQL Editor run `supabase/grant-super-admin.sql` with `OWNER_EMAIL` replaced. It accepts only a confirmed
-   address in `auth.users`, stores the role against the account's UUID and lists everyone with admin access.
+   address in `auth.users`, stores the role against the account's UUID, removes the role from anyone else and lists everyone with admin access.
+   The database refuses a second super administrator, and the role cannot be assigned in Admin → Users.
+   To take administrator roles away from an account use `supabase/revoke-admin.sql`.
    Never commit a copy that contains a real address.
 
 3. Sign in and open `/admin`. Grant further roles in Admin → Users.

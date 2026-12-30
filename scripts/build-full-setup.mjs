@@ -2,8 +2,7 @@
  * Joins all migrations into one file for the Supabase SQL Editor: works on an empty database, on one that only has the
  * Telegram tables, and when run again. Everything happens in one transaction, so a failure changes nothing.
  *
- *   node scripts/build-full-setup.mjs                                 -> supabase/full-setup.sql
- *   node scripts/build-full-setup.mjs --admin-email a@b.uz --out f    -> personal copy; never commit it
+ * It never grants administrator rights: that is a separate, deliberate step (supabase/grant-super-admin.sql).
  */
 import fs from "node:fs";
 import path from "node:path";
@@ -11,8 +10,7 @@ import { fileURLToPath } from "node:url";
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-export function buildFullSetup(adminEmail = "") {
-  if (adminEmail && !/^[^\s@'"\\$]+@[^\s@'"\\$]+\.[^\s@'"\\$]+$/.test(adminEmail)) throw new Error("invalid --admin-email");
+export function buildFullSetup() {
   const dir = path.join(root, "supabase", "migrations");
   const files = fs.readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
   const parts = files.map((f) => `-- ==================== ${f}\n${fs.readFileSync(path.join(dir, f), "utf8").replace(/\r\n/g, "\n").trim()}\n`);
@@ -23,25 +21,6 @@ export function buildFullSetup(adminEmail = "") {
 begin;
 
 ${parts.join("\n")}
--- ==================== super administrator
--- Granted only to the account below and only after its e-mail address has been confirmed. The address is compared with
--- auth.users, which users cannot edit. If the account does not exist yet: sign up, confirm the e-mail, run the file again.
-do $$
-declare
-  v_email constant text := lower('${adminEmail}');
-  v_id uuid;
-begin
-  if v_email = '' then
-    return;
-  end if;
-  select id into v_id from auth.users where lower(email) = v_email and email_confirmed_at is not null order by created_at limit 1;
-  if v_id is null then
-    raise notice 'super_admin NOT granted: no confirmed account for the configured address';
-    return;
-  end if;
-  insert into public.user_roles (profile_id, role_code) values (v_id, 'super_admin') on conflict do nothing;
-end $$;
-
 commit;
 
 -- ==================== result
@@ -52,19 +31,12 @@ select
   (select count(*) from public.industries) as categories,
   (select count(*) from public.projects) as startups,
   (select count(*) from auth.users) as accounts,
-  coalesce((select string_agg(u.email, ', ') from public.user_roles r join auth.users u on u.id = r.profile_id
-    where r.role_code = 'super_admin'), 'NOT GRANTED YET: sign up, confirm the e-mail, run this file again') as super_admin;
+  (select count(*) from public.user_roles where role_code = 'super_admin') as super_admins;
 `;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
-  const arg = (name) => {
-    const i = process.argv.indexOf(name);
-    return i > 0 ? process.argv[i + 1] : undefined;
-  };
-  const email = arg("--admin-email") ?? "";
-  const out = arg("--out") ?? path.join(root, "supabase", "full-setup.sql");
-  if (email && !arg("--out")) throw new Error("--admin-email needs --out, so that the address is not committed");
-  fs.writeFileSync(out, buildFullSetup(email));
+  const out = path.join(root, "supabase", "full-setup.sql");
+  fs.writeFileSync(out, buildFullSetup());
   console.log(`written: ${out}`);
 }

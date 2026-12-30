@@ -1912,23 +1912,15 @@ on conflict do nothing;
 -- Make the Data API pick up new tables immediately.
 notify pgrst, 'reload schema';
 
--- ==================== super administrator
--- Granted only to the account below and only after its e-mail address has been confirmed. The address is compared with
--- auth.users, which users cannot edit. If the account does not exist yet: sign up, confirm the e-mail, run the file again.
+-- ==================== 20261231000001_single_super_admin.sql
+-- TSUE STATION — there can be only one super administrator. The database refuses a second one, whatever adds it.
 do $$
-declare
-  v_email constant text := lower('');
-  v_id uuid;
 begin
-  if v_email = '' then
-    return;
+  if (select count(*) from public.user_roles where role_code = 'super_admin') <= 1 then
+    create unique index if not exists user_roles_single_super_admin on public.user_roles (role_code) where role_code = 'super_admin';
+  else
+    raise notice 'Several super administrators exist. Run supabase/grant-super-admin.sql, which leaves only the owner.';
   end if;
-  select id into v_id from auth.users where lower(email) = v_email and email_confirmed_at is not null order by created_at limit 1;
-  if v_id is null then
-    raise notice 'super_admin NOT granted: no confirmed account for the configured address';
-    return;
-  end if;
-  insert into public.user_roles (profile_id, role_code) values (v_id, 'super_admin') on conflict do nothing;
 end $$;
 
 commit;
@@ -1941,5 +1933,4 @@ select
   (select count(*) from public.industries) as categories,
   (select count(*) from public.projects) as startups,
   (select count(*) from auth.users) as accounts,
-  coalesce((select string_agg(u.email, ', ') from public.user_roles r join auth.users u on u.id = r.profile_id
-    where r.role_code = 'super_admin'), 'NOT GRANTED YET: sign up, confirm the e-mail, run this file again') as super_admin;
+  (select count(*) from public.user_roles where role_code = 'super_admin') as super_admins;

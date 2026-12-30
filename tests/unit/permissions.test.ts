@@ -20,6 +20,7 @@ describe("role-based access", () => {
 
   it("only super admins can grant privileged roles", () => {
     expect(assignableRoles(["super_admin"])).toContain("admin");
+    expect(assignableRoles(["super_admin"])).not.toContain("super_admin");
     expect(assignableRoles(["admin"])).not.toContain("admin");
     expect(assignableRoles(["admin"])).not.toContain("super_admin");
     expect(assignableRoles(["admin"])).not.toContain("incubation_manager");

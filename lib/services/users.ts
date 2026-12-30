@@ -32,7 +32,6 @@ export async function listUsers(actor: SessionUser, q?: string, role?: string, p
 export async function setUserRole(actor: SessionUser, profileId: string, role: Role, grant: boolean) {
   if (!can(actor.roles, "users.manage_roles")) throw new ServiceError("validation.forbidden", 403);
   if (!assignableRoles(actor.roles).includes(role)) throw new ServiceError("validation.forbidden", 403);
-  if (profileId === actor.id && !grant && role === "super_admin") throw new ServiceError("validation.forbidden", 403); // cannot lock yourself out
   const db = adminDb();
   if (grant) {
     const res = await db.from("user_roles").insert({ profile_id: profileId, role_code: role, assigned_by: actor.id });
@@ -48,6 +47,8 @@ export async function setUserRole(actor: SessionUser, profileId: string, role: R
 export async function setUserActive(actor: SessionUser, profileId: string, active: boolean) {
   if (!can(actor.roles, "users.manage_roles")) throw new ServiceError("validation.forbidden", 403);
   if (profileId === actor.id) throw new ServiceError("validation.forbidden", 403);
+  const { data: owner } = await adminDb().from("user_roles").select("id").eq("profile_id", profileId).eq("role_code", "super_admin").maybeSingle();
+  if (owner) throw new ServiceError("validation.forbidden", 403); // nobody can lock the owner out
   must(await adminDb().from("profiles").update({ is_active: active }).eq("id", profileId), "user active");
   await audit(actor.id, active ? "user.activated" : "user.deactivated", "profiles", profileId);
 }
