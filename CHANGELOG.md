@@ -20,3 +20,4 @@
 
 ### Fixed
 - Forms no longer lose the entered text when validation fails.
+- A Telegram API outage during a build no longer blocks a website release.

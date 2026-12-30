@@ -22,8 +22,24 @@ if (!token || !secret) {
 
 const apiUrl = `https://api.telegram.org/bot${token}`;
 
+/** Telegram keeps the previously registered webhook, so an outage on its side must not block a website release. */
+async function request(url, init) {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return await fetch(url, { ...init, signal: AbortSignal.timeout(8000) });
+    } catch (error) {
+      if (attempt < 3) {
+        await new Promise((resolve) => setTimeout(resolve, attempt * 1500));
+        continue;
+      }
+      console.warn(`Telegram API is unreachable (${error?.cause?.code ?? error?.name}). Webhook left unchanged.`);
+      process.exit(0);
+    }
+  }
+}
+
 async function telegram(method, body) {
-  const response = await fetch(`${apiUrl}/${method}`, {
+  const response = await request(`${apiUrl}/${method}`, {
     method: body ? "POST" : "GET",
     headers: body ? { "content-type": "application/json" } : undefined,
     body: body ? JSON.stringify(body) : undefined,
