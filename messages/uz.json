@@ -144,17 +144,13 @@
     "eventsEmpty": "Rejalaştirilgan tadbirlar e’lon qilingaç, şu yerda kōrinadi.",
     "newsTitle": "TSUE STATION yangiliklari",
     "newsEmpty": "Yangiliklar e’lon qilingaç, şu yerda kōrinadi.",
-    "ctaTitle": "TSUE STATION’ga qōşiling",
-    "ctaText": "Ōzingizga mos yōnalişni tanlang va arizangizni yuboring.",
+    "ctaTitle": "TSUE STATION ga qōşiling",
     "programsEmpty": "Dasturlar tasdiqlangaç şu yerda e’lon qilinadi.",
     "opportunitiesTitle": "Imkoniyatlar",
-    "opportunitiesText": "Hozir mavjud va rejalaştirilgan xizmatlar alohida belgilangan.",
     "challengesTitle": "Tanlovlar",
     "challengesText": "Faol va yaqinlaşayotgan startup tanlovlari.",
     "mentorsTitle": "Mentorlar va ekspertlar",
     "mentorsText": "Loyihalarga yōl kōrsatadigan mutaxassislar.",
-    "introTitle": "Universitetdagi ḡoya bozorga şu yerdan çiqadi.",
-    "introText": "TSUE STATION talabalar, izlanuvçilar va xodimlarning loyihalarini mentorlik, ekspertiza, pilot sinov va investorlar bilan boḡlaydi. Ariza topşirişdan Demo Day’gaça — bitta platformada.",
     "introLink": "Markaz haqida",
     "firstTitle": "Bu yerda birinçi bōlib sizning startupingiz turişi mumkin.",
     "firstText": "Loyihalar kōrib çiqilib, tasdiqlangaç şu yerda e’lon qilinadi.",
@@ -923,7 +919,7 @@
     "resultsPublished": "Natijalarni saytda kōrsatiş",
     "completedAt": "Yakunlangan sana",
     "completedHint": "Tōldirilsa, dastur “yakunlangan” deb hisoblanadi",
-    "opportunitiesHint": "Faqat haqiqatda kōrsatilayotgan xizmatni “Mavjud” deb belgilang.",
+    "opportunitiesHint": "Faqat haqiqatda kōrsatilayotgan xizmatni “Mavjud” deb belgilang. Hozir boş sahifada kōrsatilmaydi.",
     "mediaText": "Admin panel orqali yuklangan rasmlar",
     "uploadImage": "Rasm yuklaş",
     "uploadHint": "JPG, PNG yoki WEBP, 4 MB gaça",
@@ -981,20 +977,20 @@
   },
   "join": {
     "student": {
-      "title": "Talaba",
-      "text": "Ḡoyangiz yoki birinçi startupingiz bilan keling."
+      "title": "Talabalar uçun",
+      "text": "Ḡoyangizni haqiqiy startupga aylantiring."
     },
     "researcher": {
-      "title": "Izlanuvçi",
-      "text": "Tadqiqot natijasini mahsulotga aylantiring."
+      "title": "Ilmiy izlanuvçilar uçun",
+      "text": "Ilmiy işlanmalaringizni tijoratlaştiring."
     },
     "staff": {
-      "title": "Universitet xodimi",
-      "text": "Akademik yoki raqamli taşabbusingizni rivojlantiring."
+      "title": "Xodimlar uçun",
+      "text": "Innovatsion taşabbuslaringizni amalga oşiring."
     },
     "partner": {
-      "title": "Hamkor",
-      "text": "Muammo, pilot yoki qōşma loyiha taklif qiling."
+      "title": "Hamkorlar uçun",
+      "text": "Yangi loyihalar va iste’dodlar bilan hamkorlik qiling."
     }
   },
   "opportunities": {
@@ -1128,19 +1124,27 @@
     "previous": "Oldingi startup",
     "next": "Keyingi startup"
   },
-  "campus": {
-    "hint": "Virtual kampus. Joyni tanlang: kamera unga yaqinlaşadi, Enter bilan içkariga kirasiz. Içkarida strelkalar bilan atrofga qarang, + va − bilan yaqinlaştiring, Esc bilan qayting. Xonalar taklif etilayotgan startup muhitini kōrsatadi.",
-    "back": "Kampusga qaytiş",
-    "zones": {
-      "university": "Universitet maydoni",
-      "workspace": "Talabalar startup xonasi",
-      "research": "Ilmiy-tadqiqot laboratoriyasi",
-      "mentorship": "Mentorlik xonasi",
-      "technology": "Texnologiya laboratoriyasi",
-      "competition": "Startup tanlovi zali",
-      "business": "Biznes uçraşuvlar xonasi",
-      "investment": "Investitsiya xonasi"
+  "story": {
+    "title": "Ḡoyadan real mahsulot sari",
+    "idea": {
+      "title": "Ḡoya",
+      "text": "Har bir startup bitta yorqin fikrdan boşlanadi."
     },
-    "credit": "Kampus rejasi: © OpenStreetMap iştirokçilari"
+    "development": {
+      "title": "Işlab çiqiş",
+      "text": "Fikr kod, dizayn va prototipga aylanadi."
+    },
+    "product": {
+      "title": "Mahsulot",
+      "text": "Prototip odamlar foydalanadigan ilovaga aylanadi."
+    },
+    "growth": {
+      "title": "Biznes ōsişi",
+      "text": "Mahsulot bozorga moslaşadi va jamoa kengayadi."
+    },
+    "launch": {
+      "title": "Parvoz",
+      "text": "Startup keyingi bosqiçga yōl oladi."
+    }
   }
 }

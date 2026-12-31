@@ -145,16 +145,12 @@
     "newsTitle": "What’s happening at TSUE STATION",
     "newsEmpty": "News will appear here once published.",
     "ctaTitle": "Join TSUE STATION",
-    "ctaText": "Choose the path that describes you and send your application.",
     "programsEmpty": "Programs will be announced here once they are approved.",
     "opportunitiesTitle": "Opportunities",
-    "opportunitiesText": "Services available today and services still being planned are marked separately.",
     "challengesTitle": "Challenges and competitions",
     "challengesText": "Active and upcoming startup competitions.",
     "mentorsTitle": "Mentors and experts",
     "mentorsText": "The professionals who guide our projects.",
-    "introTitle": "Where a university idea starts its way to market.",
-    "introText": "TSUE STATION connects projects by students, researchers and staff with mentoring, expert review, pilots and investors. From application to Demo Day, on one platform.",
     "introLink": "About the center",
     "firstTitle": "Yours could be the first startup on this wall.",
     "firstText": "Projects are published here once they have been reviewed and approved.",
@@ -923,7 +919,7 @@
     "resultsPublished": "Show results on the website",
     "completedAt": "Completed on",
     "completedHint": "When set, the program is counted as completed",
-    "opportunitiesHint": "Mark a service “Available” only if it is already being provided.",
+    "opportunitiesHint": "Mark a service “Available” only if it is already being provided. Currently not shown on the homepage.",
     "mediaText": "Images uploaded through the admin panel",
     "uploadImage": "Upload an image",
     "uploadHint": "JPG, PNG or WEBP, up to 4 MB",
@@ -981,20 +977,20 @@
   },
   "join": {
     "student": {
-      "title": "Student",
-      "text": "Bring an idea or your first startup."
+      "title": "For students",
+      "text": "Turn your idea into a real startup."
     },
     "researcher": {
-      "title": "Researcher",
-      "text": "Turn a research result into a product."
+      "title": "For researchers",
+      "text": "Bring your research results to market."
     },
     "staff": {
-      "title": "University employee",
-      "text": "Develop an academic or digital initiative."
+      "title": "For staff",
+      "text": "Put your innovative initiatives into practice."
     },
     "partner": {
-      "title": "Partner",
-      "text": "Propose a challenge, a pilot or a joint project."
+      "title": "For partners",
+      "text": "Work with new projects and new talent."
     }
   },
   "opportunities": {
@@ -1128,19 +1124,27 @@
     "previous": "Previous startup",
     "next": "Next startup"
   },
-  "campus": {
-    "hint": "Virtual campus. Choose a place and the camera moves closer; press Enter to go inside. Inside, look around with the arrow keys, zoom with + and −, and return with Esc. The rooms show a proposed startup environment.",
-    "back": "Back to the campus",
-    "zones": {
-      "university": "University square",
-      "workspace": "Student startup workspace",
-      "research": "Research laboratory",
-      "mentorship": "Mentorship room",
-      "technology": "Technology laboratory",
-      "competition": "Startup competition hall",
-      "business": "Business meeting room",
-      "investment": "Investment room"
+  "story": {
+    "title": "From an idea to a real product",
+    "idea": {
+      "title": "Idea",
+      "text": "Every startup begins with one bright thought."
     },
-    "credit": "Campus plan: © OpenStreetMap contributors"
+    "development": {
+      "title": "Development",
+      "text": "The thought becomes code, design and a prototype."
+    },
+    "product": {
+      "title": "Product",
+      "text": "The prototype becomes an app that people use."
+    },
+    "growth": {
+      "title": "Business growth",
+      "text": "The product finds its fit and the team grows."
+    },
+    "launch": {
+      "title": "Launch",
+      "text": "The startup sets off for its next stage."
+    }
   }
 }

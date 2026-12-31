@@ -196,7 +196,7 @@ export function createAircraft(small: boolean, sky: Texture) {
       // Over the hero it comes in from far away
       pilot.enter(route.track, route.leg.name === "hero" ? route.track.length * 0.76 : 0);
       for (const t of [exhaust, ...tips]) t.reset(pilot.position);
-      air.set(route.leg.air); bright = route.leg.dark; shade = route.leg.shadow;
+      const { mood } = route; air.set(mood.air); bright = mood.dark; shade = mood.shadow;
     }
   };
 
@@ -240,7 +240,7 @@ export function createAircraft(small: boolean, sky: Texture) {
       time += dt;
       const top = window.scrollY, moved = top - last;
       last = top;
-      const leg = route.leg, ease = (rate: number) => 1 - Math.exp(-dt * rate);
+      const { leg, mood } = route, ease = (rate: number) => 1 - Math.exp(-dt * rate);
       // The section carries its track along; the pilot sees that as a target that moves
       shift += (route.offset(vh) - shift) * ease(7);
       pilot.shift.y = shift;
@@ -263,9 +263,9 @@ export function createAircraft(small: boolean, sky: Texture) {
       model.update(time, force);
       craft.updateMatrixWorld(true);
 
-      bright += (leg.dark - bright) * ease(2.6);
-      shade += (leg.shadow - shade) * ease(2.6);
-      air.lerp(airGoal.set(leg.air), ease(2.6));
+      bright += (mood.dark - bright) * ease(2.6);
+      shade += (mood.shadow - shade) * ease(2.6);
+      air.lerp(airGoal.set(mood.air), ease(2.6));
       vapour.lerpColors(onLight, onDark, bright);
       const depth = Math.max(0, -pilot.position.z);
       fade = 1 - 0.55 * MathUtils.smoothstep(depth, 2600, 5600);

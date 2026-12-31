@@ -1,7 +1,7 @@
-import { Group, Mesh, MeshBasicMaterial, Object3D, SphereGeometry, TorusGeometry } from "three";
+import { Group, Mesh, MeshBasicMaterial, Object3D, TorusGeometry } from "three";
 import {
   C, Kit, LOOKS, armchair, chair, cup, desk, floorLamp, laptop, make, monitor, papers, pendant, person, phone, picture, plant, printer3d, room, roundTable, rug, serverRack, shelf,
-  wallScreen, whiteboard, type Actor, type V3,
+  whiteboard, type Actor, type V3,
 } from "./kit";
 
 /** One furnished place with its people: static things in one model, everything that moves next to it. */
@@ -42,7 +42,6 @@ export class Place {
 }
 
 const { PI } = Math;
-const wave = (t: number, speed: number, shift = 0) => 0.5 + 0.5 * Math.sin(t * speed + shift);
 const ease = (x: number) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
 /** Columns that grow again and again: the numbers of a product that is getting better. */
@@ -86,14 +85,6 @@ function robotArm(p: Place, at: V3, s = 1) {
     upper.rotation.x = 0.42 + Math.sin(t * 1.1) * 0.2;
     fore.rotation.x = 1.62 + Math.sin(t * 1.1 + 0.8) * 0.24;
   });
-}
-
-function drone(p: Place, at: V3) {
-  const o = make((k) => {
-    k.box(0.2, 0.07, 0.26, [0, 0, 0], C.white, { soft: 0.03 }).ball(0.035, [0, -0.03, 0.12], C.dark);
-    for (const x of [-1, 1]) for (const z of [-1, 1]) k.box(0.22, 0.018, 0.022, [x * 0.15, 0.01, z * 0.13], C.dark, { turn: [0, -x * z * 0.7, 0] }).tube(0.11, 0.11, 0.006, [x * 0.24, 0.04, z * 0.2], C.sky, { skin: "glass" });
-  });
-  p.moving(o, (t) => { o.position.set(at[0] + Math.sin(t * 0.6) * 0.22, at[1] + Math.sin(t * 1.4) * 0.07, at[2] + Math.cos(t * 0.45) * 0.14); o.rotation.set(Math.cos(t * 0.45) * 0.08, t * 0.12, -Math.cos(t * 0.6) * 0.1); });
 }
 
 // ------------------------------------------------------------------ the way of a startup
@@ -205,87 +196,4 @@ export const investment = () => new Place((k, p) => {
 });
 
 // ------------------------------------------------------------------ what the center can give
-export const mentorship = () => new Place((k, p) => {
-  room(k, 5.6, 3.8, { wall: "#ece6dc", side: "#e0d5c3" });
-  rug(k, [0.1, 0, 0.3], 3.4, 2.2, "#3f6f9f");
-  armchair(k, [-1.15, 0, 0.2], PI / 2 - 0.25, "#d08a4a"); p.someone(4, "sit", "talk", [-1.12, 0.02, 0.2], PI / 2 - 0.25);
-  armchair(k, [1.35, 0, 0.2], -PI / 2 + 0.25, "#4f8f74"); p.someone(3, "sit", "write", [1.32, 0.02, 0.2], -PI / 2 + 0.25);
-  roundTable(k, [0.1, 0, 0.4], 0.5, 0.45, C.walnut);
-  phone(k, "app", [0.02, 0.475, 0.35], 0.35, 0.62); papers(k, [0.3, 0.475, 0.55], 0.4, 2); cup(k, [-0.2, 0.475, 0.62], C.white);
-  shelf(k, [1.1, 0, -1.65], 0, 1.7, 2.1); shelf(k, [-0.75, 0, -1.65], 0, 1.2, 1.25); plant(k, [-0.75, 1.25, -1.65], 0.65, C.terracotta);
-  floorLamp(k, [-2.35, 0, -1.3], 1.65); plant(k, [2.35, 0, -1.35], 1.15); feedback(p, [-1.1, 1.75, 0.2], C.amber, 0.2, "idea");
-});
-
-export const technology = () => new Place((k, p) => {
-  room(k, 5.6, 3.8, { wall: "#dbe4ed", side: "#c6d3e0", floor: ["#c4ccd5", "#ced5dd", "#bac3cd"] });
-  desk(k, [-0.4, 0, -1.3], 0, 3, 0.75, "#eef1f4");
-  monitor(k, "code", [-1.1, 0.76, -1.45], 0.1, 0.75); monitor(k, "design", [-0.2, 0.76, -1.45], 0, 0.75); printer3d(k, [0.75, 0.76, -1.35]);
-  p.seated(k, 2, "type", [-0.75, 0, -0.5], PI, C.blue);
-  serverRack(k, [2.3, 0, -1.4]); serverRack(k, [1.62, 0, -1.4]);
-  k.box(2.1, 0.08, 0.85, [0.3, 0.84, 0.85], C.oak, { soft: 0.02 }).box(1.9, 0.76, 0.65, [0.3, 0.4, 0.85], "#526172", { soft: 0.02 });
-  robotArm(p, [-0.3, 0.88, 0.85], 0.85);
-  k.box(0.32, 0.04, 0.24, [0.25, 0.9, 0.95], C.dark, { soft: 0.014 }).box(0.08, 0.02, 0.08, [0.2, 0.925, 0.95], C.emerald).box(0.05, 0.02, 0.05, [0.32, 0.925, 0.92], C.amber);
-  p.someone(6, "stand", "hold", [1.75, 0, 0.75], -PI / 2);
-  drone(p, [0.95, 1.65, 0.45]); plant(k, [-2.35, 0, 1.2], 0.95);
-});
-
-export const business = () => new Place((k, p) => {
-  room(k, 5.4, 3.8, { wall: "#e9e4f3", side: "#d9d2ea" });
-  k.box(2.75, 1.5, 0.04, [0.25, 1.55, -1.86], C.white, { soft: 0.015 }); picture(k, 2.65, 1.4, "canvas", [0.25, 1.55, -1.83]);
-  p.someone(0, "stand", "point", [-1.15, 0, -1.05], PI - 0.75);
-  p.someone(3, "stand", "write", [1.75, 0, -0.95], -PI + 0.6);
-  // the market as blocks on the planning table
-  desk(k, [0.25, 0, 0.55], 0, 2.2, 0.95, C.oak);
-  [[-0.6, 0.18, C.sky], [-0.35, 0.3, C.blue], [-0.1, 0.24, C.violet], [0.15, 0.42, C.amber], [0.4, 0.55, C.emerald]].forEach(([x, h, c], i) => p.moving(make((q) => q.box(0.16, h as number, 0.16, [0, (h as number) / 2, 0], c as string, { soft: 0.012 })), (t, o) => { o.position.set(0.25 + (x as number), 0.76, 0.45); o.scale.y = 0.45 + 0.55 * wave(t, 0.7, i * 0.7); }));
-  papers(k, [0.95, 0.76, 0.7], 0.6, 2); laptop(k, "chart", [-0.75, 0.76, 0.7], 0.5);
-  p.seated(k, 5, "talk", [1.75, 0, 0.7], -PI / 2, C.violet); plant(k, [-2.2, 0, 1.2], 1.1); pendant(k, [0.25, 1.95, 0.55], 0.8, C.violet);
-});
-
-export const workspace = () => new Place((k, p) => {
-  room(k, 7.4, 4, { wall: "#e4edf5", side: "#cfe0ee" });
-  for (const [x, seats] of [[-1.55, [2, 7]], [1.05, [1, 0]]] as [number, number[]][]) {
-    desk(k, [x, 0, -0.35], 0, 1.9, 1.15, C.oakLight);
-    k.box(1.7, 0.32, 0.03, [x, 0.95, -0.35], "#9cc3a9", { soft: 0.012 });
-    p.seated(k, seats[0], "type", [x - 0.35, 0, -1.25], 0, C.emerald); laptop(k, "code", [x - 0.35, 0.76, -0.68], PI);
-    p.seated(k, seats[1], "type", [x + 0.4, 0, 0.55], PI, C.amber); monitor(k, x < 0 ? "design" : "chart", [x + 0.4, 0.76, -0.12], 0, 0.6);
-    cup(k, [x - 0.8, 0.76, -0.05], C.orange); pendant(k, [x, 1.95, -0.35], 0.85, C.amber);
-  }
-  // a glass meeting box
-  k.at([2.9, 0, -0.95], 0, () => { k.box(1.35, 0.05, 1.7, [0, 2.05, 0], C.white).box(0.03, 2, 1.7, [-0.66, 1.03, 0], C.glass, { skin: "glass" }).box(1.35, 2, 0.03, [0, 1.03, 0.84], C.glass, { skin: "glass" }); for (const z of [-0.84, 0.84]) k.box(0.05, 2.05, 0.05, [-0.66, 1.02, z], C.dark); });
-  p.someone(3, "stand", "talk", [2.6, 0, -0.8], 0.9); p.someone(4, "stand", "listen", [3.1, 0, -0.45], -2.2);
-  const walker = p.someone(5, "walk", "walk", [0, 0, 1.45], PI / 2);
-  p.moving(new Group(), (t) => { const u = (t * 0.05) % 1, back = u > 0.5, x = back ? 2 - u * 2 : u * 2; walker.group.position.x = -3 + x * 6; walker.group.rotation.y = back ? -PI / 2 : PI / 2; });
-  plant(k, [-3.3, 0, -1.55], 1.4, C.terracotta); plant(k, [-0.25, 0, -1.6], 1); plant(k, [3.35, 0, 1.45], 1.1); shelf(k, [-2.2, 0, -1.8], 0, 1.4, 1.5);
-});
-
-export const networking = () => new Place((k, p) => {
-  room(k, 6, 4, { wall: "#e8ded6", side: "#dccfc3", floor: ["#a9825f", "#b48d6a", "#9d7756"] });
-  k.box(3.2, 0.95, 0.03, [0.2, 1.85, -1.95], C.navy, { soft: 0.01 });
-  for (let i = 0; i < 5; i++) k.tube(0.13, 0.13, 0.01, [-0.8 + i * 0.5, 1.85 + (i % 2 ? 0.17 : -0.12), -1.925], ["#83c9f4", C.amber, "#ffffff", C.emerald, "#83c9f4"][i], { turn: [PI / 2, 0, 0], skin: "glow" });
-  for (let i = 0; i < 4; i++) k.box(0.52, 0.014, 0.01, [-0.55 + i * 0.5, 1.875, -1.93], "#83c9f4", { turn: [0, 0, i % 2 ? -0.53 : 0.53], skin: "glow" });
-  for (const [x, z] of [[-1.35, 0.25], [1.35, 0.35]]) { k.tube(0.36, 0.36, 0.045, [x, 1.06, z], C.white, { sides: 32 }).tube(0.04, 0.04, 1.05, [x, 0.53, z], C.steel, { skin: "metal" }).tube(0.24, 0.26, 0.03, [x, 0.02, z], C.steel, { skin: "metal" }); cup(k, [x + 0.1, 1.08, z + 0.1], C.amber); cup(k, [x - 0.14, 1.08, z - 0.05], C.sky); }
-  p.someone(0, "stand", "talk", [-2, 0, 0.35], PI / 2); p.someone(1, "stand", "listen", [-1.25, 0, -0.5], 0.1); p.someone(6, "stand", "hold", [-0.7, 0, 0.5], -PI / 2 - 0.2);
-  p.someone(5, "stand", "talk", [0.7, 0, 0.3], PI / 2); p.someone(4, "stand", "talk", [1.55, 0, -0.42], 0.2); p.someone(7, "stand", "hold", [2.05, 0, 0.6], -PI / 2 - 0.3);
-  p.someone(3, "stand", "clap", [0.1, 0, -1.2], 0.1);
-  // warm lights on a string
-  for (let i = 0; i < 13; i++) { const u = i / 12; k.ball(0.045, [-2.8 + u * 5.6, 2.62 - Math.sin((u * 3 * PI) % PI) * 0.2, -1.2], "#ffe2a4", { skin: "glow" }); }
-  plant(k, [2.6, 0, -1.55], 1.2); plant(k, [-2.6, 0, -1.55], 1.05, C.terracotta);
-});
-
-export const preparation = () => new Place((k, p) => {
-  room(k, 6, 4, { wall: "#dde8f2", side: "#c7d9ea", floor: ["#8e6a4a", "#997553", "#846142"] });
-  wallScreen(k, "slide", [0.45, 1.6, -1.93], 0, 2.5, 1.42);
-  growth(p, [0.95, 1.1, -1.88], [0.25, 0.4, 0.6, 0.86], 0.16, 0, ["#83c9f4", "#83c9f4", "#83c9f4", C.amber]);
-  p.someone(3, "stand", "point", [-1.25, 0, -1.15], 0.5);
-  desk(k, [0.45, 0, 0.55], 0, 2.7, 0.9, C.oak);
-  p.seated(k, 0, "listen", [-0.15, 0, 1.3], PI, C.dark); p.seated(k, 5, "write", [0.95, 0, 1.3], PI, C.dark);
-  laptop(k, "chart", [0.15, 0.76, 0.6], 0.1); papers(k, [0.9, 0.76, 0.7], 3.1, 4); cup(k, [-0.65, 0.76, 0.45], C.amber);
-  for (let i = 0; i < 4; i++) k.box(0.24, 0.035, 0.32, [1.55, 0.78 + i * 0.036, 0.4], [C.emerald, C.blue, C.amber, C.red][i], { turn: [0, i * 0.12, 0] });
-  k.box(0.16, 0.025, 0.22, [0.5, 0.775, 0.35], C.dark, { soft: 0.008 }).box(0.13, 0.004, 0.05, [0.5, 0.79, 0.28], "#bfe3c8", { skin: "glow" });
-  plant(k, [-2.55, 0, 1.2], 1.15); k.box(0.7, 1.3, 0.45, [2.5, 0.65, -1.55], "#8d9aa8", { soft: 0.02 }); for (let i = 0; i < 3; i++) k.box(0.62, 0.37, 0.02, [2.5, 0.25 + i * 0.41, -1.31], "#a4b0bd").box(0.16, 0.025, 0.02, [2.5, 0.32 + i * 0.41, -1.295], C.dark);
-  feedback(p, [-0.2, 1.75, 1.2], C.emerald, 0.4, "tick");
-});
-
-/** A soft light point that runs along the paths of the campus. */
-export const spark = (color: string, r = 0.09) => new Mesh(new SphereGeometry(r, 10, 8), new MeshBasicMaterial({ color }));
 export const ringLight = (r: number, color: string) => new Mesh(new TorusGeometry(r, 0.05, 8, 64), new MeshBasicMaterial({ color, transparent: true }));

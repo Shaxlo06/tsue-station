@@ -145,16 +145,12 @@
     "newsTitle": "TSUE STATION jańalıqları",
     "newsEmpty": "Jańalıqlar járiyalanǵannan keyin usı jerde kórinedi.",
     "ctaTitle": "TSUE STATIONǵa qosılıń",
-    "ctaText": "Ózińizge say baǵdardı tańlap, arzańızdı jiberiń.",
     "programsEmpty": "Baǵdarlamalar tastıyıqlanǵannan keyin usı jerde járiyalanadı.",
     "opportunitiesTitle": "Imkaniyatlar",
-    "opportunitiesText": "Házir bar hám rejelestirilgen xızmetler bólek belgilengen.",
     "challengesTitle": "Tańlawlar",
     "challengesText": "Dawam etip atırǵan hám jaqınlasıp kiyatırǵan startup tańlawları.",
     "mentorsTitle": "Mentorlar hám ekspertler",
     "mentorsText": "Joybarlarǵa baǵdar beretuǵın qánigeler.",
-    "introTitle": "Universitettegi ideya bazarǵa usı jerden shıǵadı.",
-    "introText": "TSUE STATION studentler, izleniwshiler hám xızmetkerlerdiń joybarların mentorlıq, ekspertiza, pilot sınaq hám investorlar menen baylanıstıradı. Arzadan Demo Dayge shekem — barlıǵı bir platformada.",
     "introLink": "Oray haqqında",
     "firstTitle": "Bul jerde birinshi bolıp sizdiń startabıńız turıwı múmkin.",
     "firstText": "Joybarlar kórip shıǵılıp, maqullanǵannan keyin usı jerde járiyalanadı.",
@@ -923,7 +919,7 @@
     "resultsPublished": "Nátiyjelerdi saytta kórsetiw",
     "completedAt": "Tamamlanǵan sáne",
     "completedHint": "Toltırılsa, baǵdarlama «juwmaqlanǵan» dep esaplanadı",
-    "opportunitiesHint": "Tek haqıyqatında kórsetilip atırǵan xızmetti «Bar» dep belgileń.",
+    "opportunitiesHint": "Tek haqıyqatında kórsetilip atırǵan xızmetti «Bar» dep belgileń. Házir bas bette kórsetilmeydi.",
     "mediaText": "Basqarıw paneli arqalı júklengen súwretler",
     "uploadImage": "Súwret júklew",
     "uploadHint": "JPG, PNG yamasa WEBP, 4 MB qa shekem",
@@ -981,20 +977,20 @@
   },
   "join": {
     "student": {
-      "title": "Student",
-      "text": "Ideyańız yamasa dáslepki startabıńız benen keliń."
+      "title": "Studentler ushın",
+      "text": "Ideyańızdı haqıyqıy startupqa aylandırıń."
     },
     "researcher": {
-      "title": "Izleniwshi",
-      "text": "Izertlew nátiyjesin ónimge aylandırıń."
+      "title": "Ilimiy izleniwshiler ushın",
+      "text": "Ilimiy islenbelerińizdi kommerciyalastırıń."
     },
     "staff": {
-      "title": "Universitet xızmetkeri",
-      "text": "Akademiyalıq yamasa cifrlı baslamańızdı rawajlandırıń."
+      "title": "Xızmetkerler ushın",
+      "text": "Innovaciyalıq baslamalarıńızdı ámelge asırıń."
     },
     "partner": {
-      "title": "Sherik",
-      "text": "Másele, pilot yamasa birgeliktegi joybar usınıń."
+      "title": "Sherikler ushın",
+      "text": "Jańa joybarlar hám talantlar menen birge isleń."
     }
   },
   "opportunities": {
@@ -1128,19 +1124,27 @@
     "previous": "Aldıńǵı startup",
     "next": "Keyingi startup"
   },
-  "campus": {
-    "hint": "Virtual kampus. Orındı tańlań: kamera jaqınlasadı, Enter menen ishke kiresiz. Ishinde strelkalar menen átirapqa qarań, + hám − menen jaqınlastırıń, Esc menen qaytıń. Bólmeler usınıs etilip atırǵan startup ortalıǵın kórsetedi.",
-    "back": "Kampusqa qaytıw",
-    "zones": {
-      "university": "Universitet maydanı",
-      "workspace": "Studentler startup bólmesi",
-      "research": "Ilimiy-izertlew laboratoriyası",
-      "mentorship": "Mentorlıq bólmesi",
-      "technology": "Texnologiya laboratoriyası",
-      "competition": "Startup tańlawı zalı",
-      "business": "Biznes ushırasıwlar bólmesi",
-      "investment": "Investiciya bólmesi"
+  "story": {
+    "title": "Ideyadan haqıyqıy ónimge shekem",
+    "idea": {
+      "title": "Ideya",
+      "text": "Hár bir startup bir jarqın oydan baslanadı."
     },
-    "credit": "Kampus rejesi: © OpenStreetMap qatnasıwshıları"
+    "development": {
+      "title": "Islep shıǵıw",
+      "text": "Oy kodqa, dizaynǵa hám prototipke aylanadı."
+    },
+    "product": {
+      "title": "Ónim",
+      "text": "Prototip adamlar paydalanatuǵın qosımshaǵa aylanadı."
+    },
+    "growth": {
+      "title": "Biznestiń ósiwi",
+      "text": "Ónim bazardan óz ornın tabadı, komanda ósedi."
+    },
+    "launch": {
+      "title": "Ushıw",
+      "text": "Startup keyingi basqıshqa jol aladı."
+    }
   }
 }

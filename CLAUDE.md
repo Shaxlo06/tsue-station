@@ -45,11 +45,10 @@ Production: https://tsue-station.uz (fallback host https://tsue-station.vercel.a
   section gets its own figure there), `aircraft-model.ts` is the model, `aircraft.ts` renders it (motion blur, shadow, vapour,
   walls that hide it behind the headline and the miniatures). Text blocks have the class `above`, so it flies behind them;
   none of their parents may form a stacking context. Colours outside the palette belong in the 3D objects only.
-- Virtual campus (`components/campus`, React Three Fiber, its own canvas, loaded only near the section): `zones.ts` holds the eight
-  places and their cameras, `city.ts` the buildings from `public/campus/plan.json` (OpenStreetMap; the credit in the footer is required
-  by its licence), `rooms.ts` the interiors, `people.ts` the people, `finish.ts` the post pass. Only the façade of the main tower
-  follows a photograph; every other façade is neutral and the rooms are proposals, never call them existing facilities. No visible
-  text in the section. Sources and licences: `public/campus/CREDITS.txt`. Trees are set by `scripts/plan-campus.mjs`.
+- "From an idea to a real product" (`components/landing/story.tsx`, `components/world/story.ts`): one scene, position 0…4 from the scroll,
+  a GSAP timeline is the score; `devices.ts` holds the objects, `screens.ts` what their screens show, `studio.ts` light, materials and the
+  dissolving edge. The cards of the join section are `components/world/join.ts`, models and licences are in `public/models`.
+  The campus and the homepage block "Imkoniyatlar" were removed on the owner's request; the admin settings of the latter still exist.
 - After changing a scene take the stills again: `scripts/capture-scenes.mjs` (they replace WebGL where it cannot run);
   after changing the aircraft `scripts/render-aircraft.mjs`.
 - Blurred building photo: `scripts/make-hero-photo.mjs`.

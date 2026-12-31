@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Hero } from "@/components/landing/hero";
 import { EcosystemSection } from "@/components/landing/ecosystem-section";
 import { Journey } from "@/components/landing/journey";
-import { Campus, type CampusLabels } from "@/components/landing/campus";
-import { ZONES } from "@/components/campus/zones";
+import { Join } from "@/components/landing/join";
+import { Story } from "@/components/landing/story";
 import { Exhibition } from "@/components/landing/exhibition";
 import { Scene } from "@/components/world/scene";
 import { WorldStage } from "@/components/world/world-stage";
@@ -17,10 +17,10 @@ import { buttonVariants } from "@/components/ui/button";
 import { getContentSection, listCompetitions, listEvents, listFeaturedProjects, listMentors, listNews, listPrograms, listProjects, type HeroContent, type IntroContent } from "@/lib/services/content";
 import { getT, tr } from "@/lib/i18n/messages";
 import { isLocale, localePath, type Locale } from "@/lib/i18n/config";
-import { APPLICANT_CATEGORIES, OPPORTUNITIES, type Opportunity, type OpportunityState } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
 const STAGES = ["idea", "team", "prototype", "incubation", "pilot", "investment"] as const;
+const STORY = ["idea", "development", "product", "growth", "launch"] as const;
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
 /** Sections whose content the administrator has not published yet are left out instead of showing empty boxes. */
@@ -29,7 +29,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const locale: Locale = isLocale(raw) ? raw : "uz";
   const t = getT(locale);
   const L = (p: string) => localePath(locale, p);
-  const [picked, latest, programs, mentors, competitions, events, news, hero, intro, opportunityStates] = await Promise.all([
+  const [picked, latest, programs, mentors, competitions, events, news, hero, intro] = await Promise.all([
     listFeaturedProjects(5),
     listProjects({ pageSize: 24 }),
     listPrograms(6),
@@ -39,15 +39,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
     listNews(1, 8),
     getContentSection<HeroContent>("hero"),
     getContentSection<IntroContent>("intro"),
-    getContentSection<Partial<Record<Opportunity, OpportunityState>>>("opportunities"),
   ]);
   const featured = picked.length ? picked : latest.items.slice(0, 5);
   const showcase = await Promise.all(featured.map(async (p) => ({ ...(await startupCardData(p, locale)), cover: p.cover_url ?? p.media_urls?.[0] ?? null })));
   const logos = latest.items.filter((p) => p.logo_url);
   const today = new Date().toISOString().slice(0, 10);
   const currentCompetitions = competitions.filter((c) => !(c.ends_at ?? c.registration_deadline) || (c.ends_at ?? c.registration_deadline)!.slice(0, 10) >= today).slice(0, 2);
-  const opportunities = OPPORTUNITIES.map((key) => ({ key, state: opportunityStates?.[key] ?? "planned" })).filter((o) => o.state !== "hidden");
-  const introImage = intro?.images?.[0];
+  const introImage = intro?.images?.[0], introTitle = tr(intro?.title, locale), introText = tr(intro?.text, locale);
+  const story = STORY.map((k) => ({ title: t(`story.${k}.title`), text: t(`story.${k}.text`) }));
+  const entry = (k: string) => ({ title: t(`join.${k}.title`), text: t(`join.${k}.text`), href: L(`/apply?category=${k}`) });
   const more = (href: string) => (
     <Link href={L(href)} className="draw pb-1 text-sm font-semibold text-brand">
       {t("common.viewAll")}
@@ -70,9 +70,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       />
 
       <section id="intro" className="scroll-mt-14">
-        <Campus labels={{ title: tr(intro?.title, locale) || t("home.introTitle"), hint: t("campus.hint"), back: t("campus.back"), zones: Object.fromEntries(ZONES.map((z) => [z.key, t(`campus.zones.${z.key}`)])) as CampusLabels["zones"] }} />
+        <Story title={t("story.title")} steps={story} cta={t("home.heroCta")} />
         {introImage ? (
           <Container className="py-9 md:py-12">
+            {introTitle || introText ? <SectionHeading title={introTitle} text={introText || undefined} /> : null}
             <div data-reveal="mask" className="relative aspect-[21/9] w-full overflow-hidden rounded-2xl bg-tint">
               <Image src={introImage} alt="" fill sizes="(min-width: 1280px) 1230px, 100vw" className="pan-y object-cover" unoptimized={introImage.startsWith("/api/")} />
             </div>
@@ -139,34 +140,13 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
       ) : null}
 
-      {currentCompetitions.length || opportunities.length ? (
+      {currentCompetitions.length ? (
         <section className="bg-off-white py-9 md:py-12 lg:py-14">
           <Container>
-            {currentCompetitions.length ? (
-              <div className={opportunities.length ? "mb-10 md:mb-14" : undefined}>
-                <SectionHeading title={t("home.challengesTitle")} text={t("home.challengesText")} action={more("/competitions")} />
-                <div className="grid gap-5">
-                  {currentCompetitions.map((c) => <div key={c.id} data-reveal=""><CompetitionCard item={c} locale={locale} /></div>)}
-                </div>
-              </div>
-            ) : null}
-            {opportunities.length ? (
-              <>
-                <SectionHeading title={t("home.opportunitiesTitle")} text={t("home.opportunitiesText")} />
-                <ul className="bento">
-                  {opportunities.map((o, i) => (
-                    <li key={o.key} data-reveal="unfold" data-tone={o.key} style={d((i % 2) * 110)} className="bento-card">
-                      <Scene name={o.key} sizes="(min-width: 768px) 60vw, 100vw" className="bento-art" />
-                      <div className="above px-5 pb-5 md:px-6">
-                        <span className="bento-state" data-on={o.state === "available"}>{t(`opportunities.${o.state}`)}</span>
-                        <h3 className="mt-1.5 text-xl font-semibold leading-tight md:text-[22px]">{t(`opportunities.${o.key}.title`)}</h3>
-                        <p className="mt-1 max-w-md text-muted text-[15px] leading-relaxed">{t(`opportunities.${o.key}.text`)}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            ) : null}
+            <SectionHeading title={t("home.challengesTitle")} text={t("home.challengesText")} action={more("/competitions")} />
+            <div className="grid gap-5">
+              {currentCompetitions.map((c) => <div key={c.id} data-reveal=""><CompetitionCard item={c} locale={locale} /></div>)}
+            </div>
           </Container>
         </section>
       ) : null}
@@ -206,27 +186,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         </section>
       ) : null}
 
-      <section data-cta="" className="on-dark bg-brand py-9 text-white md:py-12 lg:py-14">
-        <Container className="above grid gap-x-16 gap-y-6 lg:grid-cols-[1fr_1.5fr]">
-          <div>
-          <h2 data-split="" className="display-lg">{t("home.ctaTitle")}</h2>
-          <p data-reveal="" className="mt-3 max-w-sm text-[15px] text-white/80 md:text-base">{t("home.ctaText")}</p>
-          </div>
-          <ul className="border-t border-white/25">
-            {APPLICANT_CATEGORIES.map((c) => (
-              <li key={c} data-reveal="" className="border-b border-white/25">
-                <Link href={L(`/apply?category=${c}`)} className="group grid items-center gap-x-8 gap-y-1 py-4 transition-[padding] duration-500 ease-[var(--ease)] hover:pl-3 md:grid-cols-[0.8fr_1.3fr_auto]">
-                  <span className="text-lg font-semibold leading-tight transition-colors group-hover:text-accent">{t(`join.${c}.title`)}</span>
-                  <span className="text-[15px] text-white/80">{t(`join.${c}.text`)}</span>
-                  <span className="mt-2 inline-flex items-center gap-2 text-[13px] font-semibold md:mt-0">
-                    {t("nav.apply")} <ArrowRight className="h-5 w-5 transition-transform duration-500 ease-[var(--ease)] group-hover:translate-x-2" aria-hidden />
-                  </span>
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </Container>
-      </section>
+      <Join
+        title={t("home.ctaTitle")}
+        action={t("nav.apply")}
+        cards={{ student: entry("student"), researcher: entry("researcher"), staff: entry("staff"), partner: entry("partner") }}
+        words={{ steps: story.map((x) => x.title), cta: t("home.heroCta") }}
+      />
 
       <EcosystemSection locale={locale} />
       <WorldStage />

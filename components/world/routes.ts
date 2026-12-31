@@ -16,12 +16,18 @@ export const DISTANCE = 1500;
 type P = [u: number, v: number, z: number];
 /** What the section looks like to the aircraft: `air` is the colour things take on far away, `dark` 0…1, `shadow` 0…1 on the page below. */
 export type Mood = { air: string; dark: number; shadow: number };
-export type Leg = Mood & { name: string; tracks: Track[]; pace: number; rest: number; reach: number };
+export type Leg = Mood & { name: string; tracks: Track[]; pace: number; rest: number; reach: number; /** Where the visitor is in a section with several figures. */ stage: number; moods?: Mood[] };
 
-const LIGHT: Mood = { air: "#e8f0f9", dark: 0, shadow: 1 }, DEEP: Mood = { air: "#0a2a5e", dark: 1, shadow: 0 }, BLUE: Mood = { air: "#1c5aa6", dark: 1, shadow: 0.35 };
+const LIGHT: Mood = { air: "#e8f0f9", dark: 0, shadow: 1 }, DEEP: Mood = { air: "#0a2a5e", dark: 1, shadow: 0 }, NIGHT: Mood = { air: "#0d3a7c", dark: 1, shadow: 0 };
 
-/** Over the campus: in from the horizon on the left, low past the visitor above the lawns, a wide turn and out again to the right. */
-const CAMPUS: P[] = [[-0.06, 0.1, -900], [0.1, 0.2, -420], [0.3, 0.44, -60], [0.56, 0.6, 60], [0.84, 0.44, -60], [1.02, 0.24, -420], [0.92, 0.08, -900], [0.76, 0.07, -1300], [0.9, 0.2, -640], [0.8, 0.4, -100], [0.52, 0.52, 40], [0.2, 0.42, -60], [0.0, 0.26, -420]];
+/** While an idea becomes a product the aircraft is far away and small; then it comes through the picture and is gone. */
+const STORY: P[][] = [
+  [[0.44, 0.2, -2300], [0.62, 0.13, -2700], [0.86, 0.17, -2500], [0.92, 0.26, -2000], [0.66, 0.27, -1800]],
+  [[0.94, 0.3, -1900], [0.84, 0.17, -2400], [0.6, 0.13, -2600], [0.42, 0.2, -2200], [0.66, 0.28, -1700]],
+  [[0.42, 0.16, -1900], [0.62, 0.22, -1500], [0.9, 0.18, -1500], [0.97, 0.34, -1800], [0.7, 0.12, -2500]],
+  [[0.96, 0.42, -900], [0.92, 0.2, -1300], [0.66, 0.12, -1700], [0.4, 0.18, -1400], [0.34, 0.36, -1000], [0.62, 0.28, -800]],
+  /* start: from behind the columns, close past the visitor and up */ [[0.3, 0.74, -420], [0.5, 0.66, -330], [0.7, 0.48, -160], [0.88, 0.36, 180], [0.97, 0.22, 420], [0.78, 0.13, 430], [0.52, 0.2, 200], [0.34, 0.34, -160], [0.26, 0.54, -420]],
+];
 /** Climbs in a spiral around the launch tower, then leaves in a wide descending arc. */
 const LAUNCH: P[] = [[0.16, 0.8, 120], [0.5, 0.82, 380], [0.86, 0.7, 60], [0.72, 0.5, -360], [0.26, 0.42, -330], [0.12, 0.34, 100], [0.5, 0.24, 360], [0.86, 0.12, 60], [0.66, -0.02, -380], [0.1, -0.02, -760], [-0.22, 0.3, -560], [-0.1, 0.66, -160]];
 /** A flyby: long and close along the exhibits, a wide turn, and the way back far behind them. */
@@ -34,12 +40,6 @@ const JOURNEY: P[][] = [
   /* incubation: long and calm */ [[0.04, 0.14, 60], [0.3, 0.26, 360], [0.7, 0.24, 360], [1.02, 0.1, 40], [0.98, 0.0, -420], [0.5, -0.05, -700], [0.06, 0.0, -420]],
   /* pilot: out into the world and back */ [[0.7, 0.08, 120], [0.3, 0.18, 380], [-0.14, 0.12, 200], [-0.4, 0.0, -420], [-0.2, -0.06, -1100], [0.36, -0.1, -1300], [0.86, -0.04, -900], [1.04, 0.02, -300]],
   /* investment: gathers height */ [[0.14, 0.44, 200], [0.5, 0.46, 460], [0.9, 0.32, 140], [0.82, 0.18, -380], [0.36, 0.14, -400], [0.1, 0.06, 60], [0.46, 0.02, 360], [0.94, -0.04, 0], [0.8, -0.08, -640], [0.2, -0.02, -760], [-0.06, 0.2, -260]],
-];
-/** Between the rooms of one row, a different way in each row. */
-const ROWS: P[][] = [
-  [[-0.03, 0.12, 40], [0.2, 0.3, 330], [0.48, 0.36, 400], [0.78, 0.26, 280], [1.03, 0.08, 0], [0.86, -0.06, -330], [0.62, 0.04, -200], [0.5, 0.2, 120], [0.34, 0.12, -40], [0.14, -0.08, -300]],
-  [[1.03, 0.3, 120], [0.76, 0.44, 430], [0.44, 0.36, 380], [0.12, 0.2, 240], [-0.03, 0.04, -60], [0.18, -0.08, -380], [0.52, -0.1, -460], [0.88, -0.02, -260]],
-  [[0.5, 0.46, 420], [0.18, 0.34, 260], [-0.02, 0.12, 0], [0.16, -0.06, -330], [0.4, 0.02, -160], [0.6, 0.26, 220], [0.84, 0.32, 330], [1.03, 0.14, 40], [0.88, -0.06, -330], [0.66, 0.04, -120], [0.68, 0.32, 200]],
 ];
 /** Low and fast across the call to action, then a high turn back. */
 const CTA: P[] = [[-0.08, 0.6, 60], [0.14, 0.74, 420], [0.34, 0.5, 300], [0.4, 0.14, -260], [0.7, 0.02, -900], [1.02, 0.1, -760], [0.86, 0.2, -1300], [0.4, 0.06, -1200], [0.04, 0.22, -520]];
@@ -56,13 +56,12 @@ const top = () => window.scrollY;
 export class Route {
   legs: Leg[] = [];
   index = 0;
-  /** Stage of the leg (only the journey has several). */
-  stage = 0;
   private triggers: ScrollTrigger[] = [];
   private sections: { el: Element; leg: Leg }[] = [];
 
   get leg() { return this.legs[this.index]; }
-  get track() { return this.leg?.tracks[Math.min(this.stage, this.leg.tracks.length - 1)]; }
+  get track() { return this.leg?.tracks[Math.min(this.leg.stage, this.leg.tracks.length - 1)]; }
+  get mood(): Mood { return this.leg.moods?.[this.leg.stage] ?? this.leg; }
   /** Pixels a second the visitor scrolls. */
   get velocity() { return this.triggers[0]?.getVelocity() ?? 0; }
 
@@ -86,7 +85,7 @@ export class Route {
       const y0 = r.top + top() - rest;
       const inside = (y: number) => Math.min(vh * 0.86, Math.max(vh * (small ? 0.13 : 0.17), y));
       const tracks = figures.map((f) => new Track(f.map(([u, v, z]) => world(across(r.left + u * r.width), inside(y0 + v * r.height), z * k))));
-      const leg: Leg = { name, tracks, pace: 1, rest, reach: 0.3, ...mood, ...more };
+      const leg: Leg = { name, tracks, pace: 1, rest, reach: 0.3, stage: 0, ...mood, ...more };
       legs.push(leg);
       this.sections.push({ el, leg });
       return leg;
@@ -98,7 +97,14 @@ export class Route {
       if (el.matches("[data-hero]")) {
         const leg = add(el, el, "hero", [], { air: "#5b86b8", dark: 1, shadow: 0 }, { rest: 0, reach: 0.42 });
         leg.tracks = [this.hero(vw, vh, k, small, world)];
-      } else if (find("[data-campus]")) add(el, find("[data-campus]")!, "campus", [CAMPUS], { air: "#b4cbe4", dark: 0.7, shadow: 0 }, { reach: 0.2 });
+      } else if (el.matches("[data-story]")) {
+        const panel = find("[data-story-panel]") as HTMLElement, pinned = el.offsetHeight - panel.offsetHeight > vh * 0.5;
+        const leg = add(el, panel, "story", STORY, NIGHT, { pace: 1.02, reach: pinned ? 0.02 : 0.3, moods: [NIGHT, NIGHT, LIGHT, LIGHT, { ...LIGHT, shadow: 0.5 }] });
+        if (pinned) {
+          const p = panel.getBoundingClientRect(); leg.rest = el.getBoundingClientRect().top + top();
+          leg.tracks = STORY.map((f) => new Track(f.map(([u, w, z]) => world(across(p.left + u * p.width), Math.max(vh * 0.14, (vw < 1024 ? 0.26 + w * 0.74 : w) * p.height), z * k))));
+        }
+      }
       else if (find("[data-scene=launch]")) add(el, find("[data-scene=launch]")!, "launch", [LAUNCH], LIGHT, { pace: 0.94 });
       else if (find("[data-scene=exhibit]")) add(el, find("[data-scene=exhibit]")!, "exhibit", [EXHIBIT], LIGHT, { pace: 1.12 });
       else if (el.matches("[data-journey]")) {
@@ -110,15 +116,7 @@ export class Route {
           leg.rest = from;
           leg.tracks = JOURNEY.map((f) => new Track(f.map(([u, w, z]) => world(across(v.left + u * v.width), Math.max(vh * 0.17, y0 + w * v.height), z * k))));
         }
-      } else if (find("[data-tone]")) {
-        const cards = [...el.querySelectorAll<HTMLElement>("[data-tone]")], rows = new Map<number, HTMLElement[]>();
-        for (const c of cards) { const y = Math.round(c.offsetTop / 40); rows.set(y, [...(rows.get(y) ?? []), c]); }
-        [...rows.values()].forEach((row, i) => {
-          const figure = ROWS[i % ROWS.length], a = row[0].getBoundingClientRect(), b = row[row.length - 1].getBoundingClientRect();
-          const frame = { getBoundingClientRect: () => new DOMRect(a.left, a.top, b.right - a.left, a.height) } as Element;
-          add(i ? row[0] : el, frame, `row-${i}`, [figure], LIGHT, { pace: [1, 1.1, 0.96][i % 3] });
-        });
-      } else if (el.matches("[data-cta]")) add(el, el, "cta", [CTA], BLUE, { pace: 1.15 });
+      } else if (el.matches("[data-cta]")) add(el, el, "cta", [CTA], LIGHT, { pace: 1.15 });
       else if (el.matches("[data-orgs]")) add(el, el, "orgs", [ORGS], LIGHT, { pace: 0.88 });
       else if (el.matches("footer")) {
         // Away from the visitor, towards the horizon; there it keeps circling, no more than a glint
@@ -131,14 +129,15 @@ export class Route {
     this.legs = legs;
     this.sections.forEach(({ el, leg }, i) => {
       if (!i) { this.triggers.push(ScrollTrigger.create({ trigger: document.documentElement, start: 0, end: "max" })); return; }
-      const start = leg.name === "footer" ? "top 84%" : leg.name === "journey" ? "top 46%" : "top 58%";
+      const start = leg.name === "footer" ? "top 84%" : leg.tracks.length > 1 ? "top 46%" : "top 58%";
       this.triggers.push(ScrollTrigger.create({ trigger: el, start, end: "max", onEnter: () => this.go(i), onLeaveBack: () => this.go(i - 1) }));
-      if (leg.name === "journey") this.triggers.push(ScrollTrigger.create({ trigger: el, start: "top top", end: "bottom bottom", onUpdate: (t) => { this.stage = Math.round(t.progress * 5); } }));
+      if (leg.tracks.length > 1) this.triggers.push(ScrollTrigger.create({ trigger: el, start: "top top", end: "bottom bottom", onUpdate: (t) => { leg.stage = Math.round(t.progress * (leg.tracks.length - 1)); } }));
     });
     this.index = 0;
     for (let i = 1, t = 1; i < this.sections.length; i++, t++) {
       if (this.triggers[t].start <= top()) this.index = i;
-      if (this.sections[i].leg.name === "journey") this.stage = Math.round(this.triggers[++t].progress * 5);
+      const { leg } = this.sections[i];
+      if (leg.tracks.length > 1) leg.stage = Math.round(this.triggers[++t].progress * (leg.tracks.length - 1));
     }
   }
 

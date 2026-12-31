@@ -145,16 +145,12 @@
     "newsTitle": "TSUE STATION 新闻",
     "newsEmpty": "新闻发布后将显示在这里。",
     "ctaTitle": "加入 TSUE STATION",
-    "ctaText": "选择适合您的方向，提交申请。",
     "programsEmpty": "项目计划获批后将在这里发布。",
     "opportunitiesTitle": "机会与资源",
-    "opportunitiesText": "目前可用的服务与计划中的服务分别标注。",
     "challengesTitle": "竞赛",
     "challengesText": "正在进行和即将开始的创业竞赛。",
     "mentorsTitle": "导师与专家",
     "mentorsText": "为项目提供指导的专业人士。",
-    "introTitle": "大学里的创意，从这里走向市场。",
-    "introText": "TSUE STATION 将学生、科研人员和教职工的项目与导师辅导、专家评审、试点测试和投资人连接起来。从申请到 Demo Day，一切都在同一平台完成。",
     "introLink": "关于中心",
     "firstTitle": "这里的第一个位置，可能属于您的初创企业。",
     "firstText": "项目经审核并获批后将在这里发布。",
@@ -923,7 +919,7 @@
     "resultsPublished": "在网站上显示结果",
     "completedAt": "完成日期",
     "completedHint": "填写后，该计划将视为“已完成”",
-    "opportunitiesHint": "仅将实际提供的服务标记为“可用”。",
+    "opportunitiesHint": "仅将实际提供的服务标记为“可用”。目前不在首页显示。",
     "mediaText": "通过管理后台上传的图片",
     "uploadImage": "上传图片",
     "uploadHint": "JPG、PNG 或 WEBP，不超过 4 MB",
@@ -981,20 +977,20 @@
   },
   "join": {
     "student": {
-      "title": "学生",
-      "text": "带着您的创意或第一个初创项目来吧。"
+      "title": "面向学生",
+      "text": "把您的创意变成真正的初创项目。"
     },
     "researcher": {
-      "title": "科研人员",
-      "text": "将研究成果转化为产品。"
+      "title": "面向科研人员",
+      "text": "让您的科研成果走向市场。"
     },
     "staff": {
-      "title": "大学教职工",
-      "text": "发展您的学术或数字化倡议。"
+      "title": "面向教职工",
+      "text": "将您的创新倡议付诸实践。"
     },
     "partner": {
-      "title": "合作伙伴",
-      "text": "提出难题、试点或联合项目。"
+      "title": "面向合作伙伴",
+      "text": "与新项目和新人才携手合作。"
     }
   },
   "opportunities": {
@@ -1128,19 +1124,27 @@
     "previous": "上一个初创企业",
     "next": "下一个初创企业"
   },
-  "campus": {
-    "hint": "虚拟校园。选择一个地点，镜头会靠近；按 Enter 进入。在室内用方向键环顾四周，用 + 和 − 缩放，按 Esc 返回。房间展示的是拟建的创业环境。",
-    "back": "返回校园",
-    "zones": {
-      "university": "大学广场",
-      "workspace": "学生创业空间",
-      "research": "科研实验室",
-      "mentorship": "导师室",
-      "technology": "技术实验室",
-      "competition": "创业大赛厅",
-      "business": "商务会议室",
-      "investment": "投资洽谈室"
+  "story": {
+    "title": "从创意到真实产品",
+    "idea": {
+      "title": "创意",
+      "text": "每个初创项目都始于一个闪亮的想法。"
     },
-    "credit": "校园地图：© OpenStreetMap 贡献者"
+    "development": {
+      "title": "开发",
+      "text": "想法变成代码、设计和原型。"
+    },
+    "product": {
+      "title": "产品",
+      "text": "原型成为人们使用的应用。"
+    },
+    "growth": {
+      "title": "业务增长",
+      "text": "产品找到市场，团队不断壮大。"
+    },
+    "launch": {
+      "title": "启航",
+      "text": "初创项目迈向下一阶段。"
+    }
   }
 }

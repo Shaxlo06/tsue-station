@@ -1,8 +1,11 @@
 import {
-  DirectionalLight, Group, HemisphereLight, MathUtils, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, Texture, TextureLoader, Vector2, Vector3,
+  DirectionalLight, Group, HemisphereLight, MathUtils, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, Texture, TextureLoader, Vector2, Vector3, type WebGLRenderer,
 } from "three";
 import { C, Kit, breathe, laptop, make, phone, picture, plant, type V3 } from "./kit";
-import { Place, business, idea, incubation, investment, mentorship, networking, pilot, preparation, prototype, ringLight, team, technology, workspace } from "./rooms";
+import { Place, idea, incubation, investment, pilot, prototype, ringLight, team } from "./rooms";
+import { JOIN } from "./join";
+import type { AppWords } from "./screens";
+import { story } from "./story";
 
 /**
  * Every 3D picture of the page is a Diorama: its own little scene, drawn by the one renderer of world.ts and copied into
@@ -15,6 +18,15 @@ export interface Diorama {
   update(time: number, dt: number, look: Vector2, progress: number): void;
   /** Named points of the scene, used by the aircraft and by labels. */
   anchors?: Record<string, Vector3>;
+  /** Made for the product studio (studio.ts), which has other reflections than the rooms. */
+  studio?: boolean;
+  /** Its camera follows the scrolling: drawn in every frame. */
+  steady?: boolean;
+  /** The pointer over the picture, -1…1. */
+  point?(x: number, y: number, on: boolean): void;
+  place?(box: HTMLElement): void;
+  /** Draws itself, when once is not enough. */
+  draw?(renderer: WebGLRenderer): void;
   setStage?(position: number): void;
   show?(index: number): void;
   dispose?(): void;
@@ -51,13 +63,6 @@ function stage({ target, from, width, height, fov = 20, light = 1, sway = 0.07, 
   };
   return { scene, camera, focus, sun, aim };
 }
-
-const single = (build: () => Place, frame: Partial<Frame> = {}) => (): Diorama => {
-  const s = stage({ target: [0.05, 0.92, -0.1], from: [0.72, 0.62, 1.15], width: 8.4, height: 5.2, ...frame });
-  const place = build();
-  s.scene.add(place.root);
-  return { scene: s.scene, camera: s.camera, update(time, _dt, look, progress) { place.update(time); s.aim(time, look, progress); } };
-};
 
 // ------------------------------------------------------------------ the journey: six rooms on one line, one camera
 export const STEP = 9.4;
@@ -207,14 +212,5 @@ function exhibition(items: Exhibit[]): Diorama {
   };
 }
 
-export const SCENES: Record<string, () => Diorama | Promise<Diorama>> = {
-  journey, launch,
-  mentorship: single(mentorship, { width: 7.7, height: 4.75 }),
-  technology: single(technology, { width: 7.7, height: 4.75 }),
-  business: single(business, { width: 7.5, height: 4.7 }),
-  workspace: single(workspace, { width: 9.6, height: 5.1, target: [0, 0.9, -0.1] }),
-  networking: single(networking, { width: 8.1, height: 4.95, target: [0, 1.05, -0.1] }),
-  investment: single(preparation, { width: 8.1, height: 4.95 }),
-};
+export const SCENES: Record<string, (words: AppWords, small: boolean) => Diorama | Promise<Diorama>> = { journey, launch, story, ...JOIN };
 export const createExhibition = exhibition;
-

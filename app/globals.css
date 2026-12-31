@@ -253,47 +253,54 @@ html[data-world] .hero-still { opacity: 0; }
 .world { opacity: 0; transition: opacity 0.6s; }
 html[data-world] .world { opacity: 1; }
 
-/* ---- campus (components/campus): the still below, the living picture above it. In a room the picture rises over the aircraft
-   (z 40), and where it shows the sky through the open front it is transparent, so the aircraft passes outside the building. */
-.campus { position: relative; height: calc(100svh - 56px); min-height: 460px; max-height: 1200px; background: linear-gradient(#5f8fc4, #a9c6e2 45%, #cfdbe4); overflow: clip; }
-.campus-view { position: absolute; inset: 0; opacity: 0; transition: opacity 0.9s; }
-.campus[data-live] > .campus-view { opacity: 1; }
-.campus[data-live] > .campus-still { opacity: 0; transition: opacity 0.1s 0.9s; }
-.campus:is([data-inside], [data-room]) > .campus-view { z-index: 41; }
-.campus[data-inside] > .campus-view canvas { touch-action: none !important; cursor: grab; }
-.campus[data-inside] > .campus-view canvas:active { cursor: grabbing; }
-.campus-back { position: absolute; left: clamp(1rem, 3vw, 2.25rem); top: clamp(1rem, 3vw, 2rem); z-index: 46; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; color: #fff; background: rgb(10 36 80 / 0.55); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35); backdrop-filter: blur(10px); opacity: 0; visibility: hidden; transform: translateX(-10px); transition: opacity 0.4s, transform 0.5s var(--ease), visibility 0.4s, background 0.2s; }
-.campus[data-inside] > .campus-back { opacity: 1; visibility: visible; transform: none; }
-.campus-back:hover { background: var(--brand); }
+/* ---- from an idea to a product (components/landing/story.tsx, components/world/story.ts): --day 0 night … 1 day, --at 0 … 4 */
+.story-panel { --day: 0; --at: 0; position: relative; color: #fff; background: radial-gradient(70% 80% at 66% 46%, #17539f, #0a3270 46%, #051c42); min-height: 38rem; }
+.story-light { position: absolute; inset: 0; background: radial-gradient(62% 78% at 66% 44%, #fff, #e9f1fa 52%, #c9dcf0); opacity: var(--day); }
+.story-view { position: absolute; inset: 0; }
+.story-now { display: none; }
+@media (max-width: 63.99rem) { .story-panel { display: flex; flex-direction: column-reverse; } .story-view { position: relative; inset: auto; aspect-ratio: 1; max-height: 34rem; width: 100%; } .story-words { padding-block: 2.25rem 0; } }
+.story-words { padding-block: 5.5rem 2rem; transition: color 0.35s; }
+.story-panel[data-day="true"] .story-words { color: var(--ink); }
+.story-steps { margin-top: 2rem; max-width: 21rem; }
+.story-step { position: relative; padding-left: 1.4rem; }
+.story-step::before, .story-step::after { content: ""; position: absolute; left: 0; top: 0.2rem; bottom: 0.2rem; width: 2px; border-radius: 2px; background: currentColor; opacity: 0.22; }
+.story-step::after { opacity: 1; background: #7cc4ff; transform: scaleY(clamp(0, calc(var(--at) - var(--i) + 0.5), 1)); transform-origin: 50% 0; }
+.story-panel[data-day="true"] .story-step::after { background: var(--brand); }
+.story-name { display: block; width: 100%; padding-block: 0.4rem; text-align: left; font-size: 1.0625rem; font-weight: 600; transition: opacity 0.3s; }
+.story-text { font-size: 0.9375rem; line-height: 1.55; padding-bottom: 0.6rem; opacity: 0.86; }
 
-/* ---- startups */
+/* ---- startups *//* ---- startups */
 .exhibit-more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.55s var(--ease), opacity 0.4s; }
 .exhibit-more > div { overflow: hidden; }
 [data-on="true"] > .exhibit-more { grid-template-rows: 1fr; opacity: 1; }
 .exhibit-row { transition: border-color 0.3s; }
 .exhibit-row[data-on="true"] { border-color: var(--brand); }
 
-/* ---- opportunities: six rooms of different size on neutral cards */
-.bento { display: grid; gap: 1rem; }
-.bento-card { display: flex; flex-direction: column; justify-content: space-between; overflow: hidden; border-radius: 1.25rem; background: #fff; box-shadow: 0 0 0 1px var(--line); transition: box-shadow 0.4s; }
-.bento-art { aspect-ratio: 1.62; transition: scale 0.8s var(--ease); }
-.bento-state { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.8125rem; font-weight: 600; color: var(--muted); }
-.bento-state::before { content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%; border: 1.5px solid currentColor; }
-.bento-state[data-on="true"] { color: var(--success); }
-.bento-state[data-on="true"]::before { background: currentColor; }
-@media (min-width: 48rem) and (max-width: 63.99rem) { .bento { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 64rem) {
-  .bento { grid-template-columns: repeat(12, 1fr); }
-  .bento-card { grid-column: span 4; }
-  .bento-card:is([data-tone="workspace"], [data-tone="networking"]) { grid-column: span 7; }
-  .bento-card:is([data-tone="business"], [data-tone="investment"]) { grid-column: span 5; }
-  .bento-card:is([data-tone="mentorship"], [data-tone="technology"]) { grid-column: span 6; }
-  .bento-art { aspect-ratio: auto; height: clamp(15rem, 23vw, 19rem); }
-}
+/* ---- four ways in (components/landing/join.tsx) */
+.join { display: grid; gap: 1rem; margin-top: 1.5rem; }
+@media (min-width: 40rem) { .join { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 64rem) { .join { grid-template-columns: repeat(4, 1fr); margin-top: 2rem; } }
+.join > li { display: grid; }
+.join-card { position: relative; z-index: 45; display: flex; flex-direction: column; overflow: hidden; border-radius: 1.5rem; background: #fff; box-shadow: 0 0 0 1px var(--line), 0 18px 40px -34px rgb(6 36 81 / 0.55); }
+.join-card::before { content: ""; position: absolute; inset: 0 0 34%; background: radial-gradient(90% 80% at 50% 30%, #f4f9ff, var(--join-tone, #d5e6f8) 78%, #fff0); mask-image: linear-gradient(#000 62%, transparent); transition: scale 0.8s var(--ease), filter 0.5s; transform-origin: 50% 0; }
+.join-card[data-kind="researcher"] { --join-tone: #cfe4f2; }
+.join-card[data-kind="staff"] { --join-tone: #dbe3ee; }
+.join-card[data-kind="partner"] { --join-tone: #c9dcf4; }
+.join-art { aspect-ratio: 1; margin-bottom: -0.5rem; mask-image: linear-gradient(#000 86%, transparent 99%); }
+.join-body { position: relative; display: flex; flex: 1; flex-direction: column; padding: 0 1.35rem 1.35rem; }
+.join-title { font-size: 1.25rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.015em; text-wrap: balance; }
+.join-text { margin-top: 0.5rem; font-size: 0.9375rem; line-height: 1.5; color: var(--muted); }
+.join-go { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 1.1rem; font-size: 0.875rem; font-weight: 600; color: var(--brand); }
+.join-go > svg { box-sizing: content-box; padding: 0.55rem; border-radius: 999px; background: var(--tint); transition: background 0.3s, color 0.3s; }
+@media (min-width: 40rem) and (max-width: 63.99rem) { .join-art { aspect-ratio: 1.25; } }
+@media (max-width: 39.99rem) { .join-art { aspect-ratio: 1.3; } }
 @media (hover: hover) {
-  .bento-card:hover { box-shadow: 0 0 0 1px rgb(0 93 181 / 0.4), 0 26px 44px -34px rgb(6 36 81 / 0.6); }
-  .bento-card:hover .bento-art { scale: 1.035; }
+  .join-card:hover { box-shadow: 0 0 0 1px rgb(0 93 181 / 0.35), 0 34px 54px -36px rgb(6 36 81 / 0.7); }
+  .join-card:hover::before { scale: 1.12; filter: saturate(1.5) brightness(0.965); }
 }
+.join-card:is(:hover, :focus-visible) .join-go > svg { background: var(--brand); color: #fff; animation: fly-out 0.5s var(--ease); }
+@keyframes fly-out { 45% { clip-path: inset(0 round 99px); transform: translate(5px, -5px); } 46% { transform: translate(-5px, 5px); } }
+
 [data-reveal="unfold"][data-rv="in"] { animation: unfold 1s var(--ease) var(--d, 0ms) backwards; transform-origin: 50% 100%; }
 @keyframes unfold { from { opacity: 0; transform: perspective(1100px) rotateX(-14deg) translateY(36px); } }
 
@@ -358,6 +365,12 @@ html[data-scrolled] .site-header { box-shadow: 0 10px 30px -18px rgb(6 36 81 / 0
 .journey-text { display: grid; grid-template-rows: 1fr; padding-bottom: 0.4rem; }
 .journey-item > button { transition: color 0.3s; }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .story { height: 320svh; }
+  html:not([data-motion="off"]) .story-panel { position: sticky; top: 0; height: 100svh; min-height: 32rem; display: grid; align-items: center; }
+  html:not([data-motion="off"]) .story-text { display: grid; grid-template-rows: 0fr; max-height: 0; padding-bottom: 0; opacity: 0; overflow: hidden; transition: max-height 0.55s var(--ease), opacity 0.4s, padding 0.5s var(--ease); }
+  html:not([data-motion="off"]) [data-on="true"] > .story-text { max-height: 6rem; padding-bottom: 0.6rem; opacity: 0.86; }
+  html:not([data-motion="off"]) .story-step:not([data-on="true"]) > .story-name { opacity: 0.6; }
+  html:not([data-motion="off"]) .story-step:not([data-on="true"]) > .story-name:hover { opacity: 1; }
   html:not([data-motion="off"]) .journey { height: 380svh; }
   html:not([data-motion="off"]) .journey-panel { position: sticky; top: 0; height: 100svh; min-height: 32rem; display: grid; align-items: center; padding-block: 4.75rem 1.25rem; }
   html:not([data-motion="off"]) .journey-text { grid-template-rows: 0fr; padding-bottom: 0; transition: grid-template-rows 0.5s var(--ease), padding 0.5s var(--ease); }
@@ -365,6 +378,26 @@ html[data-scrolled] .site-header { box-shadow: 0 10px 30px -18px rgb(6 36 81 / 0
   html:not([data-motion="off"]) [data-on="true"] > .journey-text { grid-template-rows: 1fr; padding-bottom: 0.4rem; }
   html:not([data-motion="off"]) .journey-item:not([data-on="true"]) > button { color: rgb(255 255 255 / 0.58); }
   html:not([data-motion="off"]) .journey-item > button:hover { color: #fff; }
+}
+/* On phones and tablets the object has the panel to itself: five short lines show the way, the words stand above it */
+@media (max-width: 63.99rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .story-panel { display: block; }
+  html:not([data-motion="off"]) .story-view { position: absolute; inset: 13.25rem 0 0; aspect-ratio: auto; max-height: none; mask-image: linear-gradient(transparent, #000 5rem); }
+  html:not([data-motion="off"]) .story-words { padding-block: 5.25rem 0; }
+  html:not([data-motion="off"]) .story-steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 0.4rem; max-width: 26rem; margin-top: 0.25rem; }
+  html:not([data-motion="off"]) .story-step { padding: 0; height: 2.5rem; }
+  html:not([data-motion="off"]) .story-step::before, html:not([data-motion="off"]) .story-step::after { top: calc(50% - 1px); bottom: auto; right: 0; width: auto; height: 3px; }
+  html:not([data-motion="off"]) .story-step::after { transform: scaleX(clamp(0, calc(var(--at) - var(--i) + 0.5), 1)); transform-origin: 0 50%; }
+  html:not([data-motion="off"]) .story-name { position: absolute; inset: 0; z-index: 1; font-size: 0; }
+  html:not([data-motion="off"]) .story-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  html:not([data-motion="off"]) .story-now { display: block; font-size: 0.9375rem; line-height: 1.45; }
+  html:not([data-motion="off"]) .story-now > b { display: block; font-size: 1.0625rem; font-weight: 600; }
+}
+/* A phone on its side: words on the left, the object on the right */
+@media (max-width: 63.99rem) and (max-height: 35rem) and (orientation: landscape) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  html:not([data-motion="off"]) .story-panel { min-height: 20rem; }
+  html:not([data-motion="off"]) .story-view { inset: 4rem 0 0 44%; width: auto; }
+  html:not([data-motion="off"]) .story-words > * { max-width: 46%; }
 }
 /* On a low phone only the current stage is listed, under its room */
 @media (max-width: 63.99rem) and (max-height: 48.99rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {

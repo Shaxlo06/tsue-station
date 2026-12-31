@@ -1,8 +1,10 @@
-import { BackSide, BoxGeometry, Color, FrontSide, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFShadowMap, Scene, Vector2, WebGLRenderer, type DirectionalLight, type WebGLRenderTarget } from "three";
+import { BackSide, BoxGeometry, Color, FrontSide, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFShadowMap, Scene, Texture, Vector2, WebGLRenderer, type DirectionalLight, type WebGLRenderTarget } from "three";
 import { createAircraft } from "./aircraft";
 import { craftSpot } from "./craft-spot";
 import { breathe } from "./kit";
 import { reflectionsOf, skylight } from "./sky";
+import { gallery } from "./studio";
+import type { AppWords } from "./screens";
 import { SCENES, createExhibition, type Diorama, type Exhibit } from "./scenes";
 
 /**
@@ -47,6 +49,9 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
   const studio = photoStudio(), surroundings = reflectionsOf(renderer, studio, 64);
   studio.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); (o.material as MeshBasicMaterial).dispose(); } });
   await breathe();
+  const hall = gallery(), softboxes = reflectionsOf(renderer, hall, small ? 128 : 256);
+  hall.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); (o.material as MeshBasicMaterial).dispose(); } });
+  await breathe();
   const sky = skylight(renderer, small ? 128 : 256);
   await breathe();
   const aircraft = createAircraft(small, sky.texture);
@@ -59,21 +64,26 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
     const picture = box.querySelector("canvas")!;
     return { name: box.dataset.scene!, box, canvas: picture, pen: picture.getContext("2d")!, diorama: null, near: false, seen: false, ready: false, drawn: 0, w: 0, h: 0 };
   });
-  let shadows: WebGLRenderTarget | null = null, building = false;
+  let shadows: WebGLRenderTarget | null = null, building = false, little: WebGLRenderTarget | null = null;
   const build = async (spot: Spot) => {
     building = true;
-    const made = spot.name === "exhibit" ? createExhibition(JSON.parse(spot.box.dataset.items ?? "[]") as Exhibit[]) : await SCENES[spot.name]?.();
+    const made = spot.name === "exhibit" ? createExhibition(JSON.parse(spot.box.dataset.items ?? "[]") as Exhibit[]) : await SCENES[spot.name]?.(JSON.parse(spot.box.dataset.words ?? '{"steps":[],"cta":""}') as AppWords, small);
     if (!made) return void (building = false);
-    made.scene.environment = surroundings.texture;
-    made.scene.environmentIntensity = 0.45;
+    made.place?.(spot.box);
+    made.scene.environment = made.studio ? softboxes.texture : surroundings.texture;
+    if (!made.studio) made.scene.environmentIntensity = 0.45;
     made.scene.traverse((o) => {
       const sun = o as DirectionalLight;
       // Every scene draws its shadows right before itself, so all of them can use the same map
-      if (sun.isDirectionalLight && sun.castShadow) { sun.shadow.mapSize.setScalar(small ? 1024 : 2048); if (shadows) sun.shadow.map = shadows; }
+      if (sun.isDirectionalLight && sun.castShadow) { const card = spot.name.startsWith("join"); sun.shadow.mapSize.setScalar(small || card ? 1024 : 2048); const map = card ? little : shadows; if (map) sun.shadow.map = map; }
     });
     await breathe();
     if (gone) return;
     await renderer.compileAsync(made.scene, made.camera).catch(() => undefined);
+    // Its pictures go to the graphics card one by one, not all in the frame that shows it first
+    const pictures = new Set<Texture>();
+    made.scene.traverse((o) => { for (const m of [(o as Mesh).material ?? []].flat()) for (const v of Object.values(m)) if (v instanceof Texture && !v.isRenderTargetTexture && v.image) pictures.add(v); });
+    for (const t of pictures) { if (gone) return; renderer.initTexture(t); await breathe(); }
     building = false;
     if (gone) return;
     spot.diorama = made;
@@ -103,8 +113,8 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
     aircraft.measure();
   };
 
-  const look = new Vector2(), aim = new Vector2();
-  const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") { aim.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1); } };
+  const look = new Vector2(), aim = new Vector2(), hand = new Vector2(-1, -1);
+  const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") { aim.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1); hand.set(e.clientX, e.clientY); } };
   window.addEventListener("pointermove", onMove, { passive: true });
   const onStage = (e: Event) => { const { scene, value } = (e as CustomEvent<{ scene: string; value: number }>).detail; wishes.set(scene, value); };
   const wishes = new Map<string, number>();
@@ -115,14 +125,16 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
     const d = s.diorama!, dt = s.drawn ? Math.min(0.1, (now - s.drawn) / 1000) : 0.016;
     const r = s.box.getBoundingClientRect(), wish = wishes.get(s.name);
     if (wish !== undefined) { d.setStage?.(wish); d.show?.(wish); }
+    if (d.point) { const x = ((hand.x - r.left) / r.width) * 2 - 1, y = ((hand.y - r.top) / r.height) * 2 - 1; d.point(x, y, hand.x >= 0 && s.box.parentElement!.matches(":hover")); }
     d.update(time, dt, look, Math.min(1, Math.max(0, 1 - (r.top + r.height / 2) / window.innerHeight)));
     renderer.setScissorTest(true);
     renderer.setViewport(0, 0, s.w, s.h);
     renderer.setScissor(0, 0, s.w, s.h);
     renderer.clear();
-    renderer.render(d.scene, d.camera);
+    if (d.draw) d.draw(renderer); else renderer.render(d.scene, d.camera);
     aircraft.mask(renderer, s.name, s.box, s.canvas.width, s.canvas.height);
-    if (!shadows) d.scene.traverse((o) => { const sun = o as DirectionalLight; if (sun.isDirectionalLight && sun.castShadow) shadows = sun.shadow.map as WebGLRenderTarget; });
+    const card = s.name.startsWith("join");
+    if (!(card ? little : shadows)) d.scene.traverse((o) => { const sun = o as DirectionalLight; if (sun.isDirectionalLight && sun.castShadow) { if (card) little = sun.shadow.map as WebGLRenderTarget; else shadows = sun.shadow.map as WebGLRenderTarget; } });
     const { width, height } = s.canvas;
     s.pen.globalCompositeOperation = "copy";
     s.pen.drawImage(canvas, 0, canvas.height - height, width, height, 0, 0, width, height);
@@ -149,10 +161,13 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
     time += dt;
     look.lerp(aim, Math.min(1, dt * 2.4));
     aircraft.point(look.x, look.y);
-    // One picture a frame, the one that has waited longest. Thirty times a second is enough for them; only the journey,
-    // whose camera follows the scrolling, and the aircraft are drawn in every frame.
-    const next = spots.filter((s) => s.ready && s.seen && s.w && (s.name === "journey" || now - s.drawn > 30)).sort((a, b) => a.drawn - b.drawn)[0];
-    if (next) paint(next, now, time);
+    // The ones that have waited longest, until about a window full of pixels is drawn. Thirty times a second is enough for
+    // them; only a picture whose camera follows the scrolling, and the aircraft, are drawn in every frame.
+    let room = seenW * seenH * 0.62, turns = 2;
+    for (const s of spots.filter((s) => s.ready && s.seen && s.w && (s.name === "journey" || s.diorama!.steady || now - s.drawn > 30)).sort((a, b) => a.drawn - b.drawn)) {
+      paint(s, now, time);
+      if ((room -= s.w * s.h) <= 0 || !--turns) break;
+    }
     if (!building) {
       const spot = spots.find((s) => s.near && !s.ready);
       if (spot) {
@@ -216,6 +231,7 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
         s.diorama?.scene.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose(); });
       }
       surroundings.dispose();
+      softboxes.dispose();
       sky.dispose();
       renderer.dispose();
     },
