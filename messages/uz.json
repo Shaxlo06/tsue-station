@@ -137,8 +137,6 @@
     "featuredEmpty": "Tasdiqlangan va naşr etilgan loyihalar şu yerda paydo bōladi.",
     "programsTitle": "Dasturlar",
     "programsText": "Ḡoyadan Demo Day’gaça — loyihangiz bosqiçiga mos dasturni tanlang.",
-    "lifecycleTitle": "Ḡoyadan investitsiyagaça",
-    "lifecycleText": "Olti bosqiç, bitta yōl. Har birida jamoa keyingi poḡonaga kōtariladi.",
     "partnersEmpty": "Rasmiy hamkorlik şartnomalari tasdiqlangaç, hamkorlar şu yerda kōrsatiladi.",
     "eventsTitle": "Yaqin tadbirlar",
     "eventsEmpty": "Rejalaştirilgan tadbirlar e’lon qilingaç, şu yerda kōrinadi.",
@@ -1093,32 +1091,6 @@
       "other": "Boşqa"
     },
     "partner": "Rasmiy hamkor"
-  },
-  "path": {
-    "idea": {
-      "title": "Ḡoya",
-      "text": "Muammo aniqlanadi va yeçim taklif qilinadi. Ariza onlayn topşiriladi."
-    },
-    "team": {
-      "title": "Jamoa",
-      "text": "Ḡoya atrofida turli kōnikmaga ega odamlar birlaşadi."
-    },
-    "prototype": {
-      "title": "Prototip",
-      "text": "Yeçimning birinçi işlaydigan kōrinişi yaratiladi va sinab kōriladi."
-    },
-    "incubation": {
-      "title": "Inkubatsiya",
-      "text": "Jamoa mentorlar, ekspertlar va markaz resurslari bilan işlaydi."
-    },
-    "pilot": {
-      "title": "Pilot",
-      "text": "Mahsulot hamkor taşkilotda real şaroitda sinovdan ōtadi."
-    },
-    "investment": {
-      "title": "Investitsiya",
-      "text": "Tayyor loyiha investorlarga taqdim etiladi va bozorga çiqadi."
-    }
   },
   "showcase": {
     "previous": "Oldingi startup",

@@ -1,8 +1,7 @@
 import {
-  DirectionalLight, Group, HemisphereLight, MathUtils, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, Texture, TextureLoader, Vector2, Vector3, type WebGLRenderer,
+  DirectionalLight, Group, HemisphereLight, MathUtils, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, Texture, TextureLoader, TorusGeometry, Vector2, Vector3, type WebGLRenderer,
 } from "three";
-import { C, Kit, breathe, laptop, make, phone, picture, plant, type V3 } from "./kit";
-import { Place, idea, incubation, investment, pilot, prototype, ringLight, team } from "./rooms";
+import { C, Kit, LOOKS, laptop, make, person, phone, picture, plant, type V3 } from "./kit";
 import { JOIN } from "./join";
 import type { AppWords } from "./screens";
 import { story } from "./story";
@@ -18,7 +17,7 @@ export interface Diorama {
   update(time: number, dt: number, look: Vector2, progress: number): void;
   /** Named points of the scene, used by the aircraft and by labels. */
   anchors?: Record<string, Vector3>;
-  /** Made for the product studio (studio.ts), which has other reflections than the rooms. */
+  /** Made for the product studio (studio.ts), which has other reflections than the miniatures. */
   studio?: boolean;
   /** Its camera follows the scrolling: drawn in every frame. */
   steady?: boolean;
@@ -64,40 +63,6 @@ function stage({ target, from, width, height, fov = 20, light = 1, sway = 0.07, 
   return { scene, camera, focus, sun, aim };
 }
 
-// ------------------------------------------------------------------ the journey: six rooms on one line, one camera
-export const STEP = 9.4;
-async function journey(): Promise<Diorama> {
-  const s = stage({ target: [0, 1, 0], from: [0.66, 0.6, 1.2], width: 9, height: 5.95, light: 1.06, sway: 0.05 });
-  const places: Place[] = [];
-  for (const build of [idea, team, prototype, incubation, pilot, investment]) {
-    await breathe();
-    const p = build();
-    p.root.position.x = places.length * STEP;
-    s.scene.add(p.root);
-    places.push(p);
-  }
-  const bridge = new Kit();
-  for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) bridge.box(0.4, 0.07, 1, [i * STEP + 3.75 + j * 0.5, -0.1, 0.9], j % 2 ? "#c9d9ea" : "#dbe7f3", { soft: 0.03 });
-  s.scene.add(bridge.build());
-  const anchors = Object.fromEntries(places.map((_, i) => [String(i), new Vector3(i * STEP, 2.4, 0)]));
-  const home = s.focus.clone(), sun = s.sun.position.clone();
-  let wanted = 0, at = 0;
-  return {
-    scene: s.scene, camera: s.camera, anchors,
-    setStage(position) { wanted = position; },
-    update(time, dt, look) {
-      at += (wanted - at) * Math.min(1, dt * 6);
-      const from = Math.floor(at), part = at - from;
-      const x = (from + MathUtils.smootherstep(part, 0.12, 0.88)) * STEP;
-      s.focus.set(home.x + x, home.y, home.z);
-      s.sun.position.set(sun.x + x, sun.y, sun.z);
-      s.sun.target.position.copy(s.focus);
-      places.forEach((p, i) => { p.root.visible = Math.abs(i - x / STEP) < 1.25; if (p.root.visible) p.update(time); });
-      s.aim(time, look, 0.5 + Math.sin(part * Math.PI) * 0.35, 1 + Math.sin(part * Math.PI) * 0.16);
-    },
-  };
-}
-
 // ------------------------------------------------------------------ startups
 /** Nothing is published yet: an empty stage with devices that wait for their first product, and a pad for the aircraft. */
 function launch(): Diorama {
@@ -112,19 +77,19 @@ function launch(): Diorama {
   k.box(0.75, 0.07, 0.16, [-0.95, 2.6, -0.45], C.steel, { skin: "metal" });
   // empty exhibits
   const stand = (x: number, z: number, h: number, w = 1) => k.box(w, h, 0.8, [x, h / 2 + 0.16, z], C.white, { soft: 0.03 }).box(w + 0.06, 0.05, 0.86, [x, h + 0.17, z], C.oakLight, { soft: 0.015 });
-  stand(2.35, -0.35, 0.75, 1.5); laptop(k, "wait", [2.35, 0.94, -0.2], -0.35, 2.9);
-  stand(2.7, 1.55, 0.45); phone(k, "wait", [2.7, 0.65, 1.55], -0.35, 1.25);
-  stand(-2.85, 0.95, 0.5, 1.2); laptop(k, "wait", [-2.85, 0.69, 1.05], 0.4, 2.1);
-  k.box(1.3, 0.05, 0.05, [3.2, 3, -1.5], C.dark).box(0.05, 3, 0.05, [3.75, 1.6, -1.5], C.dark).box(0.05, 3, 0.05, [2.65, 1.6, -1.5], C.dark); picture(k, 1.05, 1.5, "wait", [3.2, 2.15, -1.47]);
+  stand(2.35, -0.35, 0.75, 1.5); laptop(k, [2.35, 0.94, -0.2], -0.35, 2.9);
+  stand(2.7, 1.55, 0.45); phone(k, [2.7, 0.65, 1.55], -0.35, 1.25);
+  stand(-2.85, 0.95, 0.5, 1.2); laptop(k, [-2.85, 0.69, 1.05], 0.4, 2.1);
+  k.box(1.3, 0.05, 0.05, [3.2, 3, -1.5], C.dark).box(0.05, 3, 0.05, [3.75, 1.6, -1.5], C.dark).box(0.05, 3, 0.05, [2.65, 1.6, -1.5], C.dark); picture(k, 1.05, 1.5, [3.2, 2.15, -1.47]);
   plant(k, [-3.55, 0.16, -0.7], 1.15); plant(k, [1.35, 0.16, -1.9], 1);
   s.scene.add(k.build());
-  const p = new Place((_, q) => { q.someone(0, "stand", "point", [-2.1, 0.16, 1.75], 1.9); q.someone(1, "stand", "hold", [1.35, 0.16, 2.05], -2.3); q.someone(5, "stand", "listen", [-1.4, 0.16, 2.4], 2.2); });
-  s.scene.add(p.root);
-  const rings = [0, 1, 2].map(() => { const r = ringLight(1.25, "#2589ff"); r.rotation.x = Math.PI / 2; s.scene.add(r); return r; });
+  const people = [person(LOOKS[0], "point", [-2.1, 0.16, 1.75], 1.9, 0), person(LOOKS[1], "hold", [1.35, 0.16, 2.05], -2.3, 2), person(LOOKS[2], "listen", [-1.4, 0.16, 2.4], 2.2, 7)];
+  for (const p of people) s.scene.add(p.group);
+  const rings = [0, 1, 2].map(() => { const r = new Mesh(new TorusGeometry(1.25, 0.05, 8, 64), new MeshBasicMaterial({ color: "#2589ff", transparent: true })); r.rotation.x = Math.PI / 2; s.scene.add(r); return r; });
   return {
     scene: s.scene, camera: s.camera, anchors: { pad: new Vector3(0, 1.55, 0.2) },
     update(time, _dt, look, progress) {
-      p.update(time);
+      for (const p of people) p.update(time);
       rings.forEach((r, i) => { const u = (time * 0.24 + i / 3) % 1; r.position.set(0, 0.45 + u * 2.3, 0.2); r.scale.setScalar(1 - u * 0.35); r.material.opacity = Math.sin(u * Math.PI) * 0.55; });
       s.aim(time, look, progress);
     },
@@ -177,7 +142,7 @@ function exhibition(items: Exhibit[]): Diorama {
     arm.rotation.y = (i / n) * Math.PI * 2;
     arm.add(make((k) => k.box(2, 0.7, 1, [0, 0.35, R], C.white, { soft: 0.04 }).box(2.08, 0.06, 1.08, [0, 0.72, R], C.oakLight, { soft: 0.02 })));
     devices.position.set(0, 0.75, R);
-    const shell = make((k) => { laptop(k, "wait", [-0.22, 0, 0.05], 0.12, 3.3); phone(k, "wait", [0.72, 0, 0.25], -0.3, 0.98, -0.12); });
+    const shell = make((k) => { laptop(k, [-0.22, 0, 0.05], 0.12, 3.3); phone(k, [0.72, 0, 0.25], -0.3, 0.98, -0.12); });
     devices.add(shell);
     arm.add(devices);
     wheel.add(arm);
@@ -212,5 +177,5 @@ function exhibition(items: Exhibit[]): Diorama {
   };
 }
 
-export const SCENES: Record<string, (words: AppWords, small: boolean) => Diorama | Promise<Diorama>> = { journey, launch, story, ...JOIN };
+export const SCENES: Record<string, (words: AppWords, small: boolean) => Diorama | Promise<Diorama>> = { launch, story, ...JOIN };
 export const createExhibition = exhibition;

@@ -32,15 +32,6 @@ const STORY: P[][] = [
 const LAUNCH: P[] = [[0.16, 0.8, 120], [0.5, 0.82, 380], [0.86, 0.7, 60], [0.72, 0.5, -360], [0.26, 0.42, -330], [0.12, 0.34, 100], [0.5, 0.24, 360], [0.86, 0.12, 60], [0.66, -0.02, -380], [0.1, -0.02, -760], [-0.22, 0.3, -560], [-0.1, 0.66, -160]];
 /** A flyby: long and close along the exhibits, a wide turn, and the way back far behind them. */
 const EXHIBIT: P[] = [[-0.12, 0.22, -100], [0.12, 0.3, 330], [0.5, 0.2, 470], [0.88, 0.1, 330], [1.14, 0.02, -120], [1.0, 0.0, -640], [0.6, 0.06, -900], [0.2, 0.0, -860], [-0.12, 0.06, -540]];
-/** One figure for every stage of the journey, each a little higher than the one before. */
-const JOURNEY: P[][] = [
-  /* idea: circles over the desk */ [[0.24, 0.3, 60], [0.5, 0.36, 330], [0.8, 0.26, 60], [0.78, 0.12, -360], [0.5, 0.06, -520], [0.24, 0.14, -340]],
-  /* team: a figure of eight, two circles that belong together */ [[0.5, 0.2, 0], [0.76, 0.32, 330], [1.0, 0.2, 40], [0.78, 0.08, -380], [0.5, 0.18, -60], [0.24, 0.32, 330], [0.02, 0.2, 40], [0.22, 0.08, -380]],
-  /* prototype: a close look from the front, then behind the wall */ [[0.98, 0.16, 0], [0.8, 0.4, 380], [0.44, 0.46, 460], [0.12, 0.32, 240], [0.0, 0.12, -100], [0.3, 0.02, -480], [0.72, 0.02, -420]],
-  /* incubation: long and calm */ [[0.04, 0.14, 60], [0.3, 0.26, 360], [0.7, 0.24, 360], [1.02, 0.1, 40], [0.98, 0.0, -420], [0.5, -0.05, -700], [0.06, 0.0, -420]],
-  /* pilot: out into the world and back */ [[0.7, 0.08, 120], [0.3, 0.18, 380], [-0.14, 0.12, 200], [-0.4, 0.0, -420], [-0.2, -0.06, -1100], [0.36, -0.1, -1300], [0.86, -0.04, -900], [1.04, 0.02, -300]],
-  /* investment: gathers height */ [[0.14, 0.44, 200], [0.5, 0.46, 460], [0.9, 0.32, 140], [0.82, 0.18, -380], [0.36, 0.14, -400], [0.1, 0.06, 60], [0.46, 0.02, 360], [0.94, -0.04, 0], [0.8, -0.08, -640], [0.2, -0.02, -760], [-0.06, 0.2, -260]],
-];
 /** Low and fast across the call to action, then a high turn back. */
 const CTA: P[] = [[-0.08, 0.6, 60], [0.14, 0.74, 420], [0.34, 0.5, 300], [0.4, 0.14, -260], [0.7, 0.02, -900], [1.02, 0.1, -760], [0.86, 0.2, -1300], [0.4, 0.06, -1200], [0.04, 0.22, -520]];
 /** Glides over the logos, hardly turning. */
@@ -107,16 +98,7 @@ export class Route {
       }
       else if (find("[data-scene=launch]")) add(el, find("[data-scene=launch]")!, "launch", [LAUNCH], LIGHT, { pace: 0.94 });
       else if (find("[data-scene=exhibit]")) add(el, find("[data-scene=exhibit]")!, "exhibit", [EXHIBIT], LIGHT, { pace: 1.12 });
-      else if (el.matches("[data-journey]")) {
-        const panel = find("[data-journey-panel]")!, view = find("[data-scene=journey]")!, from = el.getBoundingClientRect().top + top(), pinned = el.offsetHeight - (panel as HTMLElement).offsetHeight > vh * 0.5;
-        const leg = add(el, view, "journey", JOURNEY, DEEP, { pace: 0.94, reach: pinned ? 0.02 : 0.3 });
-        if (pinned) {
-          // The panel stands still while the stages go by: measured as it stands then
-          const p = panel.getBoundingClientRect(), v = view.getBoundingClientRect(), y0 = v.top - p.top;
-          leg.rest = from;
-          leg.tracks = JOURNEY.map((f) => new Track(f.map(([u, w, z]) => world(across(v.left + u * v.width), Math.max(vh * 0.17, y0 + w * v.height), z * k))));
-        }
-      } else if (el.matches("[data-cta]")) add(el, el, "cta", [CTA], LIGHT, { pace: 1.15 });
+      else if (el.matches("[data-cta]")) add(el, el, "cta", [CTA], LIGHT, { pace: 1.15 });
       else if (el.matches("[data-orgs]")) add(el, el, "orgs", [ORGS], LIGHT, { pace: 0.88 });
       else if (el.matches("footer")) {
         // Away from the visitor, towards the horizon; there it keeps circling, no more than a glint

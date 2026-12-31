@@ -137,8 +137,6 @@
     "featuredEmpty": "通过审核并发布的项目将显示在这里。",
     "programsTitle": "项目计划",
     "programsText": "从创意到 Demo Day，选择适合您项目阶段的计划。",
-    "lifecycleTitle": "从创意到投资",
-    "lifecycleText": "六个阶段，一条道路。每个阶段，团队都更进一步。",
     "partnersEmpty": "正式合作协议确认后，合作伙伴将显示在这里。",
     "eventsTitle": "近期活动",
     "eventsEmpty": "计划中的活动发布后将显示在这里。",
@@ -1093,32 +1091,6 @@
       "other": "其他"
     },
     "partner": "官方合作伙伴"
-  },
-  "path": {
-    "idea": {
-      "title": "创意",
-      "text": "发现问题并提出解决方案，在线提交申请。"
-    },
-    "team": {
-      "title": "团队",
-      "text": "拥有不同技能的人围绕创意聚集在一起。"
-    },
-    "prototype": {
-      "title": "原型",
-      "text": "制作并测试解决方案的首个可用版本。"
-    },
-    "incubation": {
-      "title": "孵化",
-      "text": "团队借助导师、专家和中心资源开展工作。"
-    },
-    "pilot": {
-      "title": "试点",
-      "text": "产品在合作机构的真实环境中接受测试。"
-    },
-    "investment": {
-      "title": "投资",
-      "text": "成熟的项目向投资人展示并走向市场。"
-    }
   },
   "showcase": {
     "previous": "上一个初创企业",

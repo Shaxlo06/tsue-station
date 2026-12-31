@@ -7,7 +7,7 @@ import { RocketGlyph } from "./rocket-glyph";
 /**
  * How a heading appears; the heading gets its plain text back afterwards.
  *   data-split=""       lines rise out of a mask        data-split="type"   typed letter by letter, once per visit
- *   data-split="flip"   letters turn up like a board     data-split="focus"  words light up one after another
+ *   data-split="focus"  words light up one after another
  */
 async function splitIn(el: HTMLElement) {
   try {
@@ -21,8 +21,6 @@ async function splitIn(el: HTMLElement) {
     if (kind === "type") {
       sessionStorage.setItem(once, "1");
       gsap.fromTo(split.chars, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, stagger: Math.min(0.034, 1.7 / split.chars.length), onComplete });
-    } else if (kind === "flip") {
-      gsap.from(split.chars, { yPercent: 60, rotateX: -95, transformPerspective: 500, transformOrigin: "50% 100%", autoAlpha: 0, duration: 0.7, ease: "power3.out", stagger: 0.018, onComplete });
     } else if (kind === "focus") {
       gsap.from(split.words, { opacity: 0.16, letterSpacing: "0.03em", duration: 0.6, ease: "power2.out", stagger: 0.09, onComplete });
     } else {

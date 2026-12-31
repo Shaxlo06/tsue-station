@@ -19,7 +19,7 @@ type Spot = { name: string; box: HTMLElement; canvas: HTMLCanvasElement; pen: Ca
 
 export type World = { play(): void; pause(): void; dispose(): void };
 
-/** What the metal and the glass in the rooms reflect: a bright room with light panels. */
+/** What the metal and the glass of the miniatures reflect: a bright room with light panels. */
 function photoStudio() {
   const scene = new Scene();
   const box = (color: string, power: number, size: [number, number, number], at: [number, number, number], inside = false) => {
@@ -174,7 +174,7 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
     // The ones that have waited longest, until about a window full of pixels is drawn. Thirty times a second is enough for
     // them; only a picture whose camera follows the scrolling, and the aircraft, are drawn in every frame.
     let room = seenW * seenH * 0.62, turns = 2;
-    for (const s of spots.filter((s) => s.ready && s.seen && s.w && (s.name === "journey" || s.diorama!.steady || now - s.drawn > 30)).sort((a, b) => a.drawn - b.drawn)) {
+    for (const s of spots.filter((s) => s.ready && s.seen && s.w && (s.diorama!.steady || now - s.drawn > 30)).sort((a, b) => a.drawn - b.drawn)) {
       paint(s, now, time);
       if ((room -= s.w * s.h) <= 0 || !--turns) break;
     }

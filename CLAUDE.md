@@ -48,7 +48,7 @@ Production: https://tsue-station.uz (fallback host https://tsue-station.vercel.a
 - "From an idea to a real product" (`components/landing/story.tsx`, `components/world/story.ts`): one scene, position 0…4 from the scroll,
   a GSAP timeline is the score; `devices.ts` holds the objects, `screens.ts` what their screens show, `studio.ts` light, materials and the
   dissolving edge. The cards of the join section are `components/world/join.ts`, models and licences are in `public/models`.
-  The campus and the homepage block "Imkoniyatlar" were removed on the owner's request; the admin settings of the latter still exist.
+  The campus, the homepage block "Imkoniyatlar" and the section "Ḡoyadan investitsiyagaça" (six rooms) were removed on the owner's request; the admin settings of the opportunities still exist.
 - After changing a scene take the stills again: `scripts/capture-scenes.mjs` (they replace WebGL where it cannot run);
   after changing the aircraft `scripts/render-aircraft.mjs`.
 - Blurred building photo: `scripts/make-hero-photo.mjs`.

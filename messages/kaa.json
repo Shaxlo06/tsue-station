@@ -137,8 +137,6 @@
     "featuredEmpty": "Maqullanıp, járiyalanǵan joybarlar usı jerde payda boladı.",
     "programsTitle": "Baǵdarlamalar",
     "programsText": "Ideyadan Demo Dayge shekem — joybarıńızdıń basqıshına say baǵdarlamanı tańlań.",
-    "lifecycleTitle": "Ideyadan investiciyaǵa shekem",
-    "lifecycleText": "Altı basqısh, bir jol. Hár birinde komanda keyingi basqıshqa kóteriledi.",
     "partnersEmpty": "Rásmiy sheriklik kelisimleri tastıyıqlanǵannan keyin sherikler usı jerde kórsetiledi.",
     "eventsTitle": "Jaqın ilajlar",
     "eventsEmpty": "Rejelestirilgen ilajlar járiyalanǵannan keyin usı jerde kórinedi.",
@@ -1093,32 +1091,6 @@
       "other": "Basqa"
     },
     "partner": "Rásmiy sherik"
-  },
-  "path": {
-    "idea": {
-      "title": "Ideya",
-      "text": "Mashqala anıqlanıp, sheshim usınıladı. Arza onlayn beriledi."
-    },
-    "team": {
-      "title": "Komanda",
-      "text": "Ideya átirapına hár qıylı kónlikpelerge iye adamlar jıynaladı."
-    },
-    "prototype": {
-      "title": "Prototip",
-      "text": "Sheshimniń dáslepki isleytuǵın nusqası jaratılıp, sınaladı."
-    },
-    "incubation": {
-      "title": "Inkubaciya",
-      "text": "Komanda mentorlar, ekspertler hám oray resursları menen isleydi."
-    },
-    "pilot": {
-      "title": "Pilot",
-      "text": "Ónim sherik shólkemde haqıyqıy sharayatta sınaladı."
-    },
-    "investment": {
-      "title": "Investiciya",
-      "text": "Tayar joybar investorlarǵa usınılıp, bazarǵa shıǵadı."
-    }
   },
   "showcase": {
     "previous": "Aldıńǵı startup",

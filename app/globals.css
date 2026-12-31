@@ -155,7 +155,7 @@ body {
  *   data-split             headings, in four different ways (splitIn in motion-controller.tsx, GSAP SplitText)
  *   data-magnetic / -tilt  follow the pointer (mouse only)
  * On the homepage one aircraft, that of the logo, flies through every section: components/world (world.ts draws
- * everything in WebGL with one renderer, flight.ts and routes.ts fly it, rooms.ts and scenes.ts are the miniatures). [data-scene]
+ * everything in WebGL with one renderer, flight.ts and routes.ts fly it, scenes.ts, story.ts and join.ts are the pictures). [data-scene]
  * marks the places of the 3D pictures; each holds a still from public/scenes until and unless WebGL runs.
  * Lenis smooths the mouse wheel; a thin ring trails the cursor (motion-controller.tsx).
  * html[data-motion="off"] is the visitor's own switch in the footer.
@@ -276,6 +276,9 @@ html[data-world] .world { opacity: 1; }
 .exhibit-row { transition: border-color 0.3s; }
 .exhibit-row[data-on="true"] { border-color: var(--brand); }
 
+/* Neighbours on the same ground share one gap */
+main > section.bg-off-white + section.bg-off-white { padding-top: 0; }
+
 /* ---- four ways in (components/landing/join.tsx) */
 .join { display: grid; gap: 1rem; margin-top: 1.5rem; }
 @media (min-width: 40rem) { .join { grid-template-columns: 1fr 1fr; } }
@@ -356,14 +359,7 @@ html[data-world] .world { opacity: 1; }
 @media (min-width: 64rem) { html[data-scrolled] .site-bar { height: 56px; } }
 html[data-scrolled] .site-header { box-shadow: 0 10px 30px -18px rgb(6 36 81 / 0.7); }
 
-/* ---- journey: tall and sticky only where scrolling can drive it */
-.journey-panel { padding-block: 2.25rem; }
-@media (min-width: 64rem) { .journey-panel { padding-block: 3.5rem; } }
-@media (min-width: 64rem) { .journey-view { margin-right: calc(max(1.5rem, (100vw - 80rem) / 2 + 1.5rem) * -1 + 0.5rem); max-height: calc(100svh - 6rem); } }
-/* The rooms before and after fade out at the edges */
-.journey-view > canvas { mask-image: linear-gradient(90deg, transparent, #000 9%, #000 91%, transparent); }
-.journey-text { display: grid; grid-template-rows: 1fr; padding-bottom: 0.4rem; }
-.journey-item > button { transition: color 0.3s; }
+/* ---- story: tall and sticky only where scrolling can drive it */
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   html:not([data-motion="off"]) .story { height: 320svh; }
   html:not([data-motion="off"]) .story-panel { position: sticky; top: 0; height: 100svh; min-height: 32rem; display: grid; align-items: center; }
@@ -371,13 +367,6 @@ html[data-scrolled] .site-header { box-shadow: 0 10px 30px -18px rgb(6 36 81 / 0
   html:not([data-motion="off"]) [data-on="true"] > .story-text { max-height: 6rem; padding-bottom: 0.6rem; opacity: 0.86; }
   html:not([data-motion="off"]) .story-step:not([data-on="true"]) > .story-name { opacity: 0.6; }
   html:not([data-motion="off"]) .story-step:not([data-on="true"]) > .story-name:hover { opacity: 1; }
-  html:not([data-motion="off"]) .journey { height: 380svh; }
-  html:not([data-motion="off"]) .journey-panel { position: sticky; top: 0; height: 100svh; min-height: 32rem; display: grid; align-items: center; padding-block: 4.75rem 1.25rem; }
-  html:not([data-motion="off"]) .journey-text { grid-template-rows: 0fr; padding-bottom: 0; transition: grid-template-rows 0.5s var(--ease), padding 0.5s var(--ease); }
-  html:not([data-motion="off"]) .journey-text > p { min-height: 0; }
-  html:not([data-motion="off"]) [data-on="true"] > .journey-text { grid-template-rows: 1fr; padding-bottom: 0.4rem; }
-  html:not([data-motion="off"]) .journey-item:not([data-on="true"]) > button { color: rgb(255 255 255 / 0.58); }
-  html:not([data-motion="off"]) .journey-item > button:hover { color: #fff; }
 }
 /* On phones and tablets the object has the panel to itself: five short lines show the way, the words stand above it */
 @media (max-width: 63.99rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
@@ -398,11 +387,6 @@ html[data-scrolled] .site-header { box-shadow: 0 10px 30px -18px rgb(6 36 81 / 0
   html:not([data-motion="off"]) .story-panel { min-height: 20rem; }
   html:not([data-motion="off"]) .story-view { inset: 4rem 0 0 44%; width: auto; }
   html:not([data-motion="off"]) .story-words > * { max-width: 46%; }
-}
-/* On a low phone only the current stage is listed, under its room */
-@media (max-width: 63.99rem) and (max-height: 48.99rem) and (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  html:not([data-motion="off"]) .journey-item:not([data-on="true"]) { display: none; }
-  html:not([data-motion="off"]) .journey-list { min-height: 6.75rem; }
 }
 
 /* ---- cards: a light that follows the cursor and an edge that lights up next to it */

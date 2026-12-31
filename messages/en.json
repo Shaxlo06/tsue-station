@@ -137,8 +137,6 @@
     "featuredEmpty": "Approved and published projects will appear here.",
     "programsTitle": "Programs",
     "programsText": "From first idea to Demo Day: choose the program that fits your stage.",
-    "lifecycleTitle": "From idea to investment",
-    "lifecycleText": "Six stages, one path. At each of them the team climbs to the next level.",
     "partnersEmpty": "Partners will be shown here once official agreements are approved.",
     "eventsTitle": "Upcoming events",
     "eventsEmpty": "Scheduled events will appear here once announced.",
@@ -1093,32 +1091,6 @@
       "other": "Other"
     },
     "partner": "Official partner"
-  },
-  "path": {
-    "idea": {
-      "title": "Idea",
-      "text": "A problem is defined and a solution proposed. The application is sent online."
-    },
-    "team": {
-      "title": "Team",
-      "text": "People with different skills gather around the idea."
-    },
-    "prototype": {
-      "title": "Prototype",
-      "text": "The first working version of the solution is built and tried out."
-    },
-    "incubation": {
-      "title": "Incubation",
-      "text": "The team works with mentors, experts and the resources of the center."
-    },
-    "pilot": {
-      "title": "Pilot",
-      "text": "The product is tested in real conditions at a partner organization."
-    },
-    "investment": {
-      "title": "Investment",
-      "text": "The finished project is presented to investors and enters the market."
-    }
   },
   "showcase": {
     "previous": "Previous startup",

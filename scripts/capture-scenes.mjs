@@ -23,7 +23,7 @@ for (const name of ["launch", "join-student", "join-researcher", "join-staff", "
   await page.waitForTimeout(name.startsWith("join") ? 5000 : 1500);
   await save(await box.locator("canvas").evaluate((c) => c.toDataURL()), name, name === "launch" ? 1200 : 760);
 }
-for (const [scene, count, width] of [["story", 5, 1600], ["journey", 6, 1300]].filter(([n]) => n.startsWith(only))) for (let i = 0; i < count; i++) {
+for (const [scene, count, width] of [["story", 5, 1600]].filter(([n]) => n.startsWith(only))) for (let i = 0; i < count; i++) {
   await page.locator(`[data-${scene}]`).evaluate((e, u) => scrollTo({ top: e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * u, behavior: "instant" }), i / (count - 1));
   await page.waitForSelector(`[data-scene=${scene}][data-live]`);
   await page.waitForTimeout(i ? 2200 : 4000);

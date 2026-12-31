@@ -3,7 +3,6 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Hero } from "@/components/landing/hero";
 import { EcosystemSection } from "@/components/landing/ecosystem-section";
-import { Journey } from "@/components/landing/journey";
 import { Join } from "@/components/landing/join";
 import { Story } from "@/components/landing/story";
 import { Exhibition } from "@/components/landing/exhibition";
@@ -19,7 +18,6 @@ import { getT, tr } from "@/lib/i18n/messages";
 import { isLocale, localePath, type Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
-const STAGES = ["idea", "team", "prototype", "incubation", "pilot", "investment"] as const;
 const STORY = ["idea", "development", "product", "growth", "launch"] as const;
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
@@ -109,13 +107,6 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
           </Marquee>
         ) : null}
       </section>
-
-      <Journey
-        title={t("home.lifecycleTitle")}
-        text={t("home.lifecycleText")}
-        stages={STAGES.map((k) => ({ title: t(`path.${k}.title`), text: t(`path.${k}.text`) }))}
-        action={<Link data-magnetic="" href={L("/apply")} className={buttonVariants({ variant: "white", size: "lg" })}>{t("home.heroCta")}</Link>}
-      />
 
       {programs.length ? (
         <section className="py-9 md:py-12 lg:py-14">
