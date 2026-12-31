@@ -23,10 +23,11 @@ for (const name of ["launch", "join-student", "join-researcher", "join-staff", "
   await page.waitForTimeout(name.startsWith("join") ? 5000 : 1500);
   await save(await box.locator("canvas").evaluate((c) => c.toDataURL()), name, name === "launch" ? 1200 : 760);
 }
-for (const [scene, count, width] of [["story", 5, 1600]].filter(([n]) => n.startsWith(only))) for (let i = 0; i < count; i++) {
-  await page.locator(`[data-${scene}]`).evaluate((e, u) => scrollTo({ top: e.getBoundingClientRect().top + scrollY + (e.offsetHeight - innerHeight) * u, behavior: "instant" }), i / (count - 1));
-  await page.waitForSelector(`[data-scene=${scene}][data-live]`);
-  await page.waitForTimeout(i ? 2200 : 4000);
-  await save(await page.locator(`[data-scene=${scene}] canvas`).evaluate((c) => c.toDataURL()), `${scene}-${i}`, width);
+if ("story".startsWith(only)) for (let i = 0; i < 5; i++) {
+  // Each stage is chosen by hand and photographed before it turns into the next
+  if (!i) { await page.locator("[data-story]").evaluate((e) => scrollTo({ top: e.getBoundingClientRect().top + scrollY, behavior: "instant" })); await page.waitForSelector("[data-scene=story][data-live]"); }
+  await page.click(`.story-step:nth-child(${i + 1}) button`);
+  await page.waitForTimeout(3700);
+  await save(await page.locator("[data-scene=story] canvas").evaluate((c) => c.toDataURL()), `story-${i}`, 1600);
 }
 await browser.close();

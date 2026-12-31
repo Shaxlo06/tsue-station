@@ -13,7 +13,8 @@ import type { Diorama } from "./scenes";
  * and carries the columns of a growing business, and the aircraft of the page flies through. One place, one camera, and
  * nothing is swapped: each object dissolves into the grains from which the next one is made.
  *
- * `at` 0…4 is the position in the story; one GSAP timeline holds every movement of it (story.tsx sends the scrolling).
+ * `at` 0…5 is the position in the story, and 5 is 0 again: the growth falls apart and its light becomes the next lamp. One GSAP
+ * timeline holds every movement (story.tsx keeps the time).
  */
 const SCENES = 5;
 const smooth = (x: number, a: number, b: number) => MathUtils.smoothstep(x, a, b);
@@ -36,8 +37,8 @@ function grains(count: number) {
       vec3 flow(vec3 p) { return vec3(sin(p.y * 1.7 + uTime * 0.6) + cos(p.z * 2.1), sin(p.z * 1.5 - uTime * 0.5) + cos(p.x * 1.9), sin(p.x * 1.6 + uTime * 0.4) + cos(p.y * 2.3)); }
       void main() {
         vec3 to[5]; to[0] = position + 0.16 * flow(position * 0.6 + aRnd.xyz * 6.0); to[1] = (uM[0] * vec4(a0, 1.0)).xyz; to[2] = (uM[1] * vec4(a1, 1.0)).xyz; to[3] = (uM[2] * vec4(a2, 1.0)).xyz; to[4] = (uM[3] * vec4(a3, 1.0)).xyz;
-        float k = clamp(uAt, 0.0, 3.9999), way = fract(k), own = smoothstep(aRnd.x * 0.42, aRnd.x * 0.42 + 0.58, way), mid = sin(own * 3.14159);
-        vec3 a = to[0], b = to[1]; if (k >= 1.0) { a = to[1]; b = to[2]; } if (k >= 2.0) { a = to[2]; b = to[3]; } if (k >= 3.0) { a = to[3]; b = to[4]; }
+        float k = clamp(uAt, 0.0, 4.9999), way = fract(k), own = smoothstep(aRnd.x * 0.42, aRnd.x * 0.42 + 0.58, way), mid = sin(own * 3.14159);
+        vec3 a = to[0], b = to[1]; if (k >= 1.0) { a = to[1]; b = to[2]; } if (k >= 2.0) { a = to[2]; b = to[3]; } if (k >= 3.0) { a = to[3]; b = to[4]; } if (k >= 4.0) { a = to[4]; b = to[1]; }
         vec3 p = mix(a, b, own); float turn = mid * (0.7 + aRnd.y * 1.3), c = cos(turn), s = sin(turn);
         p.xz = mix(p.xz, mat2(c, -s, s, c) * p.xz * (1.0 + mid * 0.35 * aRnd.z), step(1.0, k) * 0.85); p += flow(p * 0.8 + aRnd.xyz * 3.0) * mid * 0.24;
         // dust that never becomes anything, and the wind of the start
@@ -88,16 +89,16 @@ export async function story(words: AppWords, small: boolean): Promise<Diorama> {
 
   // ---- the score
   const s = {
-    bulbY: 2.62, bulbTurn: 0, bulbCut: 5, power: 1, note: -1, noteY: 1.0, noteTurn: -0.75, noteTilt: 0.1, open: 0.02, write: 0, phone: -1, phoneY: 2.05, phoneTurn: 1.25, tip: 0, roll: 0, apart: 1, pieces: 0, plate: 0, size: 1,
-    grow: 0, rise: 0, coins: 0, candle: 0, grain: 1, show: 0, up: 0, day: 0, camA: 0.0, camY: 2.25, look: 2.05, far: 1, env: 0.9,
+    bulbY: 2.62, bulbTurn: 0, bulbCut: 5, power: 1, note: -1, noteY: 1.0, noteTurn: -0.75, noteTilt: 0.1, open: 0.02, phone: -1, phoneY: 2.05, phoneTurn: 1.25, tip: 0, roll: 0, apart: 1, pieces: 0, plate: 0, size: 1,
+    grow: 0, growCut: 99, rise: 0, coins: 0, candle: 0, grain: 1, show: 0, up: 0, day: 0, camA: 0.0, camY: 2.25, look: 2.05, far: 1, env: 0.9,
   };
   const score = gsap.timeline({ paused: true, defaults: { ease: "sine.inOut" } });
-  score.addLabel("end", SCENES - 1).set({}, {}, SCENES - 1)
+  score.set({}, {}, SCENES)
     // 1 → 2: the lamp comes down and falls apart; the notebook is laid out of its light and opens
     .to(s, { bulbY: 2.2, bulbTurn: 0.7, duration: 0.45 }, 0.2).to(s, { bulbCut: -0.6, duration: 0.4, ease: "power1.in" }, 0.26).to(s, { power: 0.2, duration: 0.3 }, 0.4)
     .to(s, { show: 1, duration: 0.14 }, 0.24).to(s, { grain: 2, duration: 0.56, ease: "none" }, 0.27).to(s, { note: 5, duration: 0.34, ease: "power1.out" }, 0.62).to(s, { show: 0, duration: 0.16 }, 0.82)
     .to(s, { open: 1, duration: 0.36, ease: "power2.out" }, 0.66).to(s, { noteTurn: -0.34, noteY: 0.72, duration: 0.5, ease: "power2.out" }, 0.6).to(s, { camA: 0.16, camY: 2.7, look: 1.55, duration: 0.7 }, 0.3)
-    .to(s, { write: 2, duration: 0.72, ease: "none" }, 0.78).to(s, { day: 0.14, duration: 0.6 }, 0.4)
+    .to(s, { day: 0.14, duration: 0.6 }, 0.4)
     // 2 → 3: the display leaves the notebook as a phone that is still in its layers
     .to(s, { noteTurn: 0.3, noteY: 1.0, duration: 0.7 }, 1.12).to(s, { note: -0.6, duration: 0.42, ease: "power1.in" }, 1.28).to(s, { show: 1, duration: 0.12 }, 1.26).to(s, { grain: 3, duration: 0.54, ease: "none" }, 1.3)
     .to(s, { phone: 5, duration: 0.36, ease: "power1.out" }, 1.56).to(s, { show: 0, duration: 0.16 }, 1.82).to(s, { apart: 0, duration: 0.44, ease: "power3.inOut" }, 1.62).to(s, { phoneTurn: 0.36, duration: 0.6, ease: "power2.out" }, 1.56)
@@ -107,7 +108,12 @@ export async function story(words: AppWords, small: boolean): Promise<Diorama> {
     .to(s, { grow: 1, duration: 0.4, ease: "none" }, 2.52).to(s, { rise: 1, duration: 0.34, ease: "power1.inOut" }, 2.62).to(s, { coins: 1, duration: 0.36, ease: "none" }, 2.6).to(s, { candle: 1, duration: 0.3, ease: "power2.out" }, 2.6)
     .to(s, { camA: 0.1, camY: 2.35, look: 1.5, far: 1.02, duration: 0.7 }, 2.35)
     // 4 → 5: the wind of the start
-    .to(s, { up: 1, duration: 0.4 }, 3.4).to(s, { camA: -0.2, camY: 1.2, look: 1.95, far: 1.1, duration: 0.75 }, 3.25).to(s, { phoneTurn: 0.68, duration: 0.75 }, 3.25).to(s, { grain: 4, duration: 0.3, ease: "none" }, 3.2);
+    .to(s, { up: 1, duration: 0.4 }, 3.4).to(s, { camA: -0.2, camY: 1.2, look: 1.95, far: 1.1, duration: 0.75 }, 3.25).to(s, { phoneTurn: 0.68, duration: 0.75 }, 3.25).to(s, { grain: 4, duration: 0.3, ease: "none" }, 3.2)
+    // 5 → 1: the growth falls apart from the top, night comes back, and the light gathers to the next idea
+    .set(s, { growCut: 3.6, bulbY: 2.62, bulbTurn: 0 }, 4.12).to(s, { growCut: -0.6, duration: 0.42, ease: "power1.in" }, 4.14).to(s, { candle: 0, duration: 0.3 }, 4.12).to(s, { up: 0, duration: 0.4 }, 4.1)
+    .set(s, { phone: 1.4 }, 4.38).to(s, { phone: -0.6, duration: 0.26, ease: "power1.in" }, 4.4).to(s, { show: 1, duration: 0.14 }, 4.18).to(s, { grain: 5, duration: 0.58, ease: "none" }, 4.24)
+    .to(s, { bulbCut: 5, duration: 0.34, ease: "power1.out" }, 4.6).to(s, { power: 1, duration: 0.24 }, 4.74).to(s, { show: 0, duration: 0.16 }, 4.82)
+    .to(s, { camA: 0, camY: 2.25, look: 2.05, far: 1, duration: 0.72 }, 4.24).to(s, { day: 0, duration: 0.55 }, 4.25);
 
   /** Puts every object where the score says. */
   const pose = (time: number) => {
@@ -121,9 +127,9 @@ export async function story(words: AppWords, small: boolean): Promise<Diorama> {
       g.position.set(p.at[0] + side * away * (0.75 + i * 0.12), p.at[1] + away * (0.25 - i * 0.14) + Math.sin(time * 1.1 + i) * 0.05 * away, 0.095 + away * (0.75 + i * 0.16));
       g.rotation.set(0.12 * away * side, -0.5 * away * side, 0.06 * away); g.visible = s.phone > 2.5 && s.plate < 0.96; g.scale.setScalar((1 - s.plate * 0.96) * smooth(s.phone, 2.5, 4));
     });
-    growth.root.position.set(0, s.phoneY + 0.09 * s.size + bob * 0.25, 0); growth.root.rotation.y = phone.root.visible ? s.phoneTurn + 0.05 * slow * 0.4 : 0; growth.root.scale.setScalar(s.size); growth.set(s.grow, s.rise, time); growth.root.visible = s.grow > 0.001;
+    growth.root.position.set(0, s.phoneY + 0.09 * s.size + bob * 0.25, 0); growth.root.rotation.y = s.phoneTurn + 0.02 * slow; byGrow.uCut.value = s.growCut; growth.root.scale.setScalar(s.size); growth.set(s.grow, s.rise, time, 0.03); growth.root.visible = s.grow > 0.001 && s.growCut > 0;
     const a = growth.root.rotation.y, spot = (x: number, z: number) => [Math.cos(a) * x + Math.sin(a) * z, Math.cos(a) * z - Math.sin(a) * x] as const;
-    piles.forEach((p, i) => { const [x, z] = spot([-1.36, -0.88, -0.4][i], [1.16, 1.3, 1.12][i]); p.root.position.set(x, 0, z); p.set(s.coins); p.root.visible = s.coins > 0; });
+    piles.forEach((p, i) => { const [x, z] = spot([-1.36, -0.88, -0.4][i], [1.16, 1.3, 1.12][i]); p.root.position.set(x, 0, z); p.set(s.coins); p.root.visible = s.coins > 0 && s.growCut > 0; });
     const [gx, gz] = spot(-0.55, -0.85); glass[0].position.set(gx, 1.35 + s.candle * 0.75 + bob, gz); glass[0].rotation.y = a + 0.12; glass[0].material.opacity = s.candle * 0.95; glass[0].visible = s.candle > 0.01;
   };
 
@@ -135,29 +141,36 @@ export async function story(words: AppWords, small: boolean): Promise<Diorama> {
   sampled(3, 3, growth.root); await breathe();
   score.time(0);
 
-  let wanted = 0, at = 0, born = 0, seen = 0.5; const wake = new Vector3(), ray = new Vector3(), sway = new Vector3();
+  let wanted = 0, at = 0, write = 0, born = -1, seen = 0.5; const wake = new Vector3(), ray = new Vector3(), sway = new Vector3();
   const mirror = small ? null : veil(0.3), over = new Scene(); if (mirror) over.add(mirror);
   const eye = new Vector3(), home = new Vector3();
   scene.environmentIntensity = 0.9;
   return {
     scene, camera, studio: true, steady: true,
-    setStage(position) { wanted = MathUtils.clamp(position, 0, SCENES - 1); },
+    setStage(position) { wanted = position; },
     update(time, dt, look, progress) {
-      seen = progress; at += (wanted - at) * (1 - Math.exp(-dt * 5.5));
+      seen = progress;
+      // The shorter way round: 5 is 0 again
+      const gap = MathUtils.euclideanModulo(wanted - at + SCENES / 2, SCENES) - SCENES / 2; at = MathUtils.euclideanModulo(at + gap * (1 - Math.exp(-dt * 5.5)), SCENES);
+      // Already in view: the still shows a finished lamp, so it stays one
+      if (born < 0) born = seen > 0.3 && seen < 0.9 ? 1 : 0;
       // The lamp gathers while the section comes into view, never faster than the eye can follow
       const wish = at > 0.15 || seen > 0.3 ? 1 : 0; born = MathUtils.clamp(born + Math.sign(wish - born) * dt * 0.42, 0, 1);
-      if (at > 0.3) born = 1;
+      if (at > 0.3) born = 1; // also after a full round: the lamp is already lit
       score.time(at);
       const early = at < 0.24;
       if (early) { s.grain = smooth(born, 0, 0.72); s.show = 1 - smooth(born, 0.66, 1); s.bulbCut = -0.6 + 5.6 * smooth(born, 0.34, 0.86); s.power = smooth(born, 0.72, 1); }
       pose(time);
-      lamp.update(time, s.power, camera); bench.draw(MathUtils.clamp(s.write + (at > 0.8 && at < 1.4 ? 0.04 * Math.sin(time * 0.8) : 0), 0, 2));
+      lamp.update(time, s.power, camera); 
+      // Somebody works on the notebook: first the code, then the design
+      if (at < 0.6 || at > 1.75) write = 0; else if (at > 0.72) write = Math.min(2, write + dt * 0.5);
+      bench.draw(write);
       const day = s.day; light.sun.intensity = 1.1 + day * 1.25; light.fill.intensity = 0.22 + day * 0.5; light.rim.intensity = 2.3 - day * 0.8; light.floor.material.opacity = 0.42 - day * 0.18; scene.environmentIntensity = 0.7 + day * 0.35;
       light.sun.position.set(-4 + look.x * 2.2, 9, 6 + look.y * 1.5);
       // Camera: keeps the object in its part of the picture, whatever the shape
       const wide = camera.aspect > 1.12, half = Math.tan(MathUtils.degToRad(camera.fov / 2)), far = Math.max(4.7 / 2 / half, (wide ? 7.3 : 4.35) / 2 / (half * camera.aspect)) * s.far;
       const angle = s.camA + Math.sin(time * 0.21) * 0.035 + look.x * 0.13; home.set(0, s.look, 0); eye.set(Math.sin(angle) * far, s.camY + look.y * -0.45 + Math.sin(time * 0.33) * 0.04, Math.cos(angle) * far);
-      camera.position.copy(eye); camera.lookAt(home); if (at > 3.3) camera.rotateZ(-0.03 * smooth(at, 3.3, 3.9));
+      camera.position.copy(eye); camera.lookAt(home); if (at > 3.3) camera.rotateZ(-0.03 * smooth(at, 3.3, 3.9) * (1 - smooth(at, 4.2, 4.8)));
       const a = camera.aspect * 1000; if (wide) camera.setViewOffset(a, 1000, -a * 0.155, 10, a, 1000); else camera.setViewOffset(a, 1000, 0, -30, a, 1000);
       camera.updateMatrixWorld();
       // Grains

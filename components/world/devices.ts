@@ -117,8 +117,8 @@ export function columns(heights: number[], step = 0.42, w = 0.27, by?: Cut) {
   const beads = heights.map((h, i) => part(root, new SphereGeometry(0.05, 20, 14), shine, [(i - (n - 1) / 2) * step, h + 0.34, 0.02]));
   return {
     root, bars, path,
-    set(grow: number, rise: number, time = 0) {
-      bars.forEach((b, i) => { const t = Math.min(1, Math.max(0, grow * (1 + (n - 1) * 0.16) - i * 0.16)), e = 1 - (1 - t) ** 3, over = 1 + Math.sin(Math.min(1, t) * Math.PI) * 0.06; b.scale.y = Math.max(0.001, b.userData.h * e * over * (1 + Math.sin(time * 0.9 + i) * 0.008)); b.visible = e > 0.004; });
+    set(grow: number, rise: number, time = 0, wave = 0.008) {
+      bars.forEach((b, i) => { const t = Math.min(1, Math.max(0, grow * (1 + (n - 1) * 0.16) - i * 0.16)), e = 1 - (1 - t) ** 3, over = 1 + Math.sin(Math.min(1, t) * Math.PI) * 0.06; b.scale.y = Math.max(0.001, b.userData.h * e * over * (1 + Math.sin(time * (wave > 0.01 ? 1.5 : 0.9) + i) * wave)); b.visible = e > 0.004; });
       const u = Math.min(1, Math.max(0, rise)); line.visible = tip.visible = u > 0.01;
       tube.setDrawRange(0, Math.floor((total * u) / 72) * 72); path.getPointAt(u, tip.position); path.getTangentAt(u, dir); tip.quaternion.setFromUnitVectors(up, dir); tip.position.addScaledVector(dir, 0.08);
       beads.forEach((b, i) => { b.scale.setScalar(Math.max(0.001, Math.min(1, (u * (n - 1) - i + 0.05) * 5))); });

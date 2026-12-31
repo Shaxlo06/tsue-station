@@ -1,4 +1,4 @@
-import type { Texture } from "three";
+import { LinearFilter, type Texture } from "three";
 import { sheet, type Pen } from "./studio";
 
 /** What the displays of the product scenes show: working surfaces without invented figures. */
@@ -36,7 +36,8 @@ const LENGTH = CODE.reduce((n, [, l]) => n + l.reduce((a, [, s]) => a + s.length
 
 /** The display of the notebook, 1160 × 700: code is typed, then it becomes a design, then a working screen. `stage` 0…3. */
 export function workbench() {
-  const W = 1160, H = 700, s = sheet(W, H, () => undefined), c = s.pen;
+  const W = 1160, H = 700, s = sheet(W * 0.75, H * 0.75, (p) => p.scale(0.75, 0.75), true), c = s.pen;
+  s.map.generateMipmaps = false; s.map.minFilter = LinearFilter; // it changes many times a second
   const chrome = (dark: boolean, tab: string) => {
     c.fillStyle = dark ? "#0d1524" : "#eef2f7"; c.fillRect(0, 0, W, H);
     c.fillStyle = dark ? "#141f33" : "#ffffff"; c.fillRect(0, 0, W, 50);
@@ -82,7 +83,7 @@ export function workbench() {
     map: s.map,
     /** `write` 0…1 code, 1…2 design. */
     draw(write: number) {
-      const step = Math.round(write * 150); if (step === shown) return; shown = step;
+      const step = Math.round(write * 32); if (step === shown) return; shown = step;
       if (write < 1) editor(write); else studio(Math.min(1, write - 1));
       if (write > 0.94 && write < 1.06) { c.fillStyle = `rgba(255,255,255,${0.5 * (1 - Math.abs(write - 1) / 0.06)})`; c.fillRect(0, 0, W, H); }
       s.map.needsUpdate = true;

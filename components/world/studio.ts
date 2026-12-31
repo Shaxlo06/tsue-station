@@ -108,9 +108,10 @@ export function part<G extends BufferGeometry, M extends Material>(parent: Objec
 }
 
 export type Pen = CanvasRenderingContext2D;
-export function sheet(w: number, h: number, draw: (c: Pen) => void) {
+/** `live`: drawn again and again; kept in main memory, because fetching it back from the graphics card costs a frame each time. */
+export function sheet(w: number, h: number, draw: (c: Pen) => void, live = false) {
   const canvas = document.createElement("canvas"); canvas.width = w; canvas.height = h;
-  const pen = canvas.getContext("2d")!; draw(pen);
+  const pen = canvas.getContext("2d", { willReadFrequently: live })!; draw(pen);
   const map = new CanvasTexture(canvas); map.colorSpace = SRGBColorSpace; map.anisotropy = 8;
   return { map, pen, canvas };
 }

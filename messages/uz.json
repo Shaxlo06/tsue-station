@@ -1117,6 +1117,8 @@
     "launch": {
       "title": "Parvoz",
       "text": "Startup keyingi bosqiçga yōl oladi."
-    }
+    },
+    "pause": "Tōxtatiş",
+    "play": "Davom ettiriş"
   }
 }

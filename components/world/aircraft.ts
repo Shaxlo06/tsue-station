@@ -218,6 +218,7 @@ export function createAircraft(small: boolean, sky: Texture) {
     /** Where it is, in pixels of the window. */
     get position() { seen(pilot.position, spot); return { x: spot.x + vw / 2, y: vh / 2 - spot.y }; },
     point(x: number, y: number) { look.set(x, y); },
+    turn(position: number) { route.turn(position); },
 
     /** Lets a 3D picture hide the aircraft: copies what the renderer has just drawn, on the graphics card. */
     mask(renderer: WebGLRenderer, name: string, box: HTMLElement, w: number, h: number) {
@@ -240,12 +241,12 @@ export function createAircraft(small: boolean, sky: Texture) {
       time += dt;
       const top = window.scrollY, moved = top - last;
       last = top;
-      const { leg, mood } = route, ease = (rate: number) => 1 - Math.exp(-dt * rate);
+      const { mood } = route, ease = (rate: number) => 1 - Math.exp(-dt * rate);
       // The section carries its track along; the pilot sees that as a target that moves
       shift += (route.offset(vh) - shift) * ease(7);
       pilot.shift.y = shift;
       pilot.boost += (MathUtils.clamp(Math.abs(route.velocity) / 2600, 0, 1) - pilot.boost) * ease(3);
-      pilot.follow(route.track, leg.pace);
+      pilot.follow(route.track, route.pace);
       pilot.update(dt);
 
       // The eye drifts a little, follows the pointer and gives way when the page is scrolled

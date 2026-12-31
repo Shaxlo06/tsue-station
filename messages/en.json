@@ -1117,6 +1117,8 @@
     "launch": {
       "title": "Launch",
       "text": "The startup sets off for its next stage."
-    }
+    },
+    "pause": "Pause",
+    "play": "Play"
   }
 }

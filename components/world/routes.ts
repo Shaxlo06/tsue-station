@@ -16,7 +16,7 @@ export const DISTANCE = 1500;
 type P = [u: number, v: number, z: number];
 /** What the section looks like to the aircraft: `air` is the colour things take on far away, `dark` 0…1, `shadow` 0…1 on the page below. */
 export type Mood = { air: string; dark: number; shadow: number };
-export type Leg = Mood & { name: string; tracks: Track[]; pace: number; rest: number; reach: number; /** Where the visitor is in a section with several figures. */ stage: number; moods?: Mood[] };
+export type Leg = Mood & { name: string; tracks: Track[]; pace: number; rest: number; reach: number; /** Where the visitor is in a section with several figures. */ stage: number; moods?: Mood[]; paces?: number[] };
 
 const LIGHT: Mood = { air: "#e8f0f9", dark: 0, shadow: 1 }, DEEP: Mood = { air: "#0a2a5e", dark: 1, shadow: 0 }, NIGHT: Mood = { air: "#0d3a7c", dark: 1, shadow: 0 };
 
@@ -52,6 +52,7 @@ export class Route {
 
   get leg() { return this.legs[this.index]; }
   get track() { return this.leg?.tracks[Math.min(this.leg.stage, this.leg.tracks.length - 1)]; }
+  get pace() { return this.leg.paces?.[this.leg.stage] ?? this.leg.pace; }
   get mood(): Mood { return this.leg.moods?.[this.leg.stage] ?? this.leg; }
   /** Pixels a second the visitor scrolls. */
   get velocity() { return this.triggers[0]?.getVelocity() ?? 0; }
@@ -61,6 +62,8 @@ export class Route {
     const { rest, reach } = this.leg, d = top() - rest;
     return vh * reach * Math.tanh(d / (vh * Math.max(0.01, reach)));
   }
+
+  private stage = 0;
 
   read(vw: number, vh: number) {
     this.dispose();
@@ -89,12 +92,10 @@ export class Route {
         const leg = add(el, el, "hero", [], { air: "#5b86b8", dark: 1, shadow: 0 }, { rest: 0, reach: 0.42 });
         leg.tracks = [this.hero(vw, vh, k, small, world)];
       } else if (el.matches("[data-story]")) {
-        const panel = find("[data-story-panel]") as HTMLElement, pinned = el.offsetHeight - panel.offsetHeight > vh * 0.5;
-        const leg = add(el, panel, "story", STORY, NIGHT, { pace: 1.02, reach: pinned ? 0.02 : 0.3, moods: [NIGHT, NIGHT, LIGHT, LIGHT, { ...LIGHT, shadow: 0.5 }] });
-        if (pinned) {
-          const p = panel.getBoundingClientRect(); leg.rest = el.getBoundingClientRect().top + top();
-          leg.tracks = STORY.map((f) => new Track(f.map(([u, w, z]) => world(across(p.left + u * p.width), Math.max(vh * 0.14, (vw < 1024 ? 0.26 + w * 0.74 : w) * p.height), z * k))));
-        }
+        const leg = add(el, el, "story", STORY, NIGHT, { reach: 0.3, moods: [NIGHT, NIGHT, LIGHT, LIGHT, { ...LIGHT, shadow: 0.5 }], paces: [1, 1, 1.05, 1.1, 1.5] });
+        const p = el.getBoundingClientRect(); leg.rest = p.top + top();
+        leg.tracks = STORY.map((f) => new Track(f.map(([u, w, z]) => world(across(p.left + u * p.width), Math.max(vh * 0.14, (vw < 1024 ? 0.26 + w * 0.74 : w) * p.height), z * k))));
+        leg.stage = this.stage;
       }
       else if (find("[data-scene=launch]")) add(el, find("[data-scene=launch]")!, "launch", [LAUNCH], LIGHT, { pace: 0.94 });
       else if (find("[data-scene=exhibit]")) add(el, find("[data-scene=exhibit]")!, "exhibit", [EXHIBIT], LIGHT, { pace: 1.12 });
@@ -113,14 +114,15 @@ export class Route {
       if (!i) { this.triggers.push(ScrollTrigger.create({ trigger: document.documentElement, start: 0, end: "max" })); return; }
       const start = leg.name === "footer" ? "top 84%" : leg.tracks.length > 1 ? "top 46%" : "top 58%";
       this.triggers.push(ScrollTrigger.create({ trigger: el, start, end: "max", onEnter: () => this.go(i), onLeaveBack: () => this.go(i - 1) }));
-      if (leg.tracks.length > 1) this.triggers.push(ScrollTrigger.create({ trigger: el, start: "top top", end: "bottom bottom", onUpdate: (t) => { leg.stage = Math.round(t.progress * (leg.tracks.length - 1)); } }));
     });
     this.index = 0;
-    for (let i = 1, t = 1; i < this.sections.length; i++, t++) {
-      if (this.triggers[t].start <= top()) this.index = i;
-      const { leg } = this.sections[i];
-      if (leg.tracks.length > 1) leg.stage = Math.round(this.triggers[++t].progress * (leg.tracks.length - 1));
-    }
+    for (let i = 1; i < this.sections.length; i++) if (this.triggers[i].start <= top()) this.index = i;
+  }
+
+  /** The story has reached another stage (landing/story.tsx keeps its time): the aircraft goes over to that figure. */
+  turn(position: number) {
+    this.stage = Math.round(position) % STORY.length;
+    for (const l of this.legs) if (l.name === "story") l.stage = this.stage;
   }
 
   private go(i: number) { this.index = i; }

@@ -1117,6 +1117,8 @@
     "launch": {
       "title": "Ushıw",
       "text": "Startup keyingi basqıshqa jol aladı."
-    }
+    },
+    "pause": "Toqtatıw",
+    "play": "Dawam etiw"
   }
 }

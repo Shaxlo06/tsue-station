@@ -68,7 +68,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       />
 
       <section id="intro" className="scroll-mt-14">
-        <Story title={t("story.title")} steps={story} cta={t("home.heroCta")} />
+        <Story title={t("story.title")} steps={story} cta={t("home.heroCta")} labels={{ pause: t("story.pause"), play: t("story.play") }} />
         {introImage ? (
           <Container className="py-9 md:py-12">
             {introTitle || introText ? <SectionHeading title={introTitle} text={introText || undefined} /> : null}

@@ -126,7 +126,7 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
   const look = new Vector2(), aim = new Vector2(), hand = new Vector2(-1, -1);
   const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") { aim.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1); hand.set(e.clientX, e.clientY); } };
   window.addEventListener("pointermove", onMove, { passive: true });
-  const onStage = (e: Event) => { const { scene, value } = (e as CustomEvent<{ scene: string; value: number }>).detail; wishes.set(scene, value); };
+  const onStage = (e: Event) => { const { scene, value } = (e as CustomEvent<{ scene: string; value: number }>).detail; wishes.set(scene, value); if (scene === "story") aircraft.turn(value); };
   const wishes = new Map<string, number>();
   for (const s of spots) if (s.box.dataset.value) wishes.set(s.name, Number(s.box.dataset.value));
   window.addEventListener("ts-scene", onStage);
