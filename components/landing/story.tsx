@@ -5,7 +5,6 @@ import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 const clamp = (v: number) => Math.min(1, Math.max(0, v));
-const smooth = (v: number, a: number, b: number) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 /** Seconds a stage lasts, how long before its end the next object begins to form, and how long that takes. */
 const STAGE = 5, LEAD = 1, MORPH = 3.4;
@@ -59,10 +58,7 @@ export function Story({ title, steps, cta, labels }: { title: string; steps: { t
     const show = () => {
       window.dispatchEvent(new CustomEvent("ts-scene", { detail: { scene: "story", value: position } }));
       view.dataset.value = String(position); // for a 3D world that starts later
-      const day = smooth(position, 1.3, 1.85) * (1 - smooth(position, count - 0.75, count - 0.2));
-      el.style.setProperty("--day", day.toFixed(3));
       el.style.setProperty("--fill", clamp(t / STAGE).toFixed(4));
-      if (el.dataset.day !== String(day > 0.5)) el.dataset.day = String(day > 0.5);
     };
     const enter = (i: number) => { stage = i; t = 0; launched = false; setActive(i); setTurn((v) => v + 1); };
     const tick = (now: number) => {
@@ -118,9 +114,8 @@ export function Story({ title, steps, cta, labels }: { title: string; steps: { t
   const text = (i: number) => (auto && i === active ? <Typing key={turn} text={steps[i].text} run={started} /> : steps[i].text);
 
   return (
-    <section data-story="" className="story relative" aria-labelledby="story-title">
-      <div ref={panel} data-story-panel="" data-day="false" className="story-panel overflow-hidden">
-        <div className="story-light" aria-hidden />
+    <section data-story="" className="story ground bg-white" aria-labelledby="story-title">
+      <div ref={panel} data-story-panel="" className="story-panel overflow-hidden">
         <div data-scene="story" data-words={JSON.stringify({ steps: steps.map((s) => s.title), cta })} className="story-view scene">
           {steps.map((s, i) => <Image key={s.title} src={`/scenes/story-${i}.webp`} alt="" fill sizes="100vw" className="scene-still object-contain object-right max-lg:object-cover max-lg:object-[72%_50%]" style={{ opacity: i === active ? undefined : 0 }} />)}
           <canvas className="absolute inset-0 h-full w-full" aria-hidden />

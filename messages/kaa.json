@@ -154,8 +154,7 @@
     "firstText": "Joybarlar kórip shıǵılıp, maqullanǵannan keyin usı jerde járiyalanadı.",
     "networkTitle": "Startup jalǵız óspeydi",
     "orgsTitle": "Ózbekstannıń startup ekosisteması",
-    "orgsText": "Mámlekette innovaciyanı, isbilermenlikti hám startuplardı qollap-quwatlaytuǵın shólkemler.",
-    "orgsNote": "Dizim maǵlıwmat ushın berilgen hám TSUE STATION menen sheriklikti ańlatpaydı."
+    "orgsText": "Mámlekette innovaciyanı, isbilermenlikti hám startuplardı qollap-quwatlaytuǵın shólkemler."
   },
   "streams": {
     "student": {
@@ -1097,7 +1096,7 @@
     "next": "Keyingi startup"
   },
   "story": {
-    "title": "Ideyadan haqıyqıy ónimge shekem",
+    "title": "Biz benen birge:",
     "idea": {
       "title": "Ideya",
       "text": "Hár bir startup bir jarqın oydan baslanadı."

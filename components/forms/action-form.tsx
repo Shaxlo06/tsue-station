@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 type Action = (state: unknown, form: FormData) => Promise<ActionResult<unknown>>;
 
 /** Progressive-enhancement form bound to a server action with translated feedback. */
-export function ActionForm({ action, children, className, resetOnSuccess = true, successClassName }: { action: Action; children: (state: { pending: boolean; fieldError: (name: string) => string | undefined }) => React.ReactNode; className?: string; resetOnSuccess?: boolean; successClassName?: string }) {
+export function ActionForm({ action, children, className, resetOnSuccess = true, successClassName, compact }: { action: Action; children: (state: { pending: boolean; fieldError: (name: string) => string | undefined }) => React.ReactNode; className?: string; resetOnSuccess?: boolean; successClassName?: string; /** Keeps no empty line for the answer. */ compact?: boolean }) {
   const { t } = useI18n();
   const [state, formAction, pending] = useActionState(action, null);
   const ref = useRef<HTMLFormElement>(null);
@@ -26,7 +26,7 @@ export function ActionForm({ action, children, className, resetOnSuccess = true,
       {/* honeypot */}
       <input type="text" name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
       {children({ pending, fieldError })}
-      <div aria-live="polite" className="mt-3 min-h-5 text-sm">
+      <div aria-live="polite" className={cn("text-sm", compact ? "[&>p]:mt-3" : "mt-3 min-h-5")}>
         {state?.ok && state.message ? <p className={cn("text-success", successClassName)}>{t(state.message)}</p> : null}
         {state && !state.ok ? <p className="text-danger">{t(state.error)}</p> : null}
       </div>

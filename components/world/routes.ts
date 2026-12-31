@@ -18,7 +18,7 @@ type P = [u: number, v: number, z: number];
 export type Mood = { air: string; dark: number; shadow: number };
 export type Leg = Mood & { name: string; tracks: Track[]; pace: number; rest: number; reach: number; /** Where the visitor is in a section with several figures. */ stage: number; moods?: Mood[]; paces?: number[] };
 
-const LIGHT: Mood = { air: "#e8f0f9", dark: 0, shadow: 1 }, DEEP: Mood = { air: "#0a2a5e", dark: 1, shadow: 0 }, NIGHT: Mood = { air: "#0d3a7c", dark: 1, shadow: 0 };
+const LIGHT: Mood = { air: "#e8f0f9", dark: 0, shadow: 1 }, BLUE: Mood = { air: "#1f5ea6", dark: 1, shadow: 0.7 }, DEEP: Mood = { air: "#0a2a5e", dark: 1, shadow: 0 };
 
 /** While an idea becomes a product the aircraft is far away and small; then it comes through the picture and is gone. */
 const STORY: P[][] = [
@@ -87,27 +87,27 @@ export class Route {
 
     let cruise = 0;
     for (const el of document.querySelectorAll<HTMLElement>("main section, footer")) {
-      const find = (s: string) => el.querySelector(s), dark = el.classList.contains("on-dark");
+      const find = (s: string) => el.querySelector(s), ground = el.classList.contains("on-dark") ? BLUE : LIGHT;
       if (el.matches("[data-hero]")) {
         const leg = add(el, el, "hero", [], { air: "#5b86b8", dark: 1, shadow: 0 }, { rest: 0, reach: 0.42 });
         leg.tracks = [this.hero(vw, vh, k, small, world)];
       } else if (el.matches("[data-story]")) {
-        const leg = add(el, el, "story", STORY, NIGHT, { reach: 0.3, moods: [NIGHT, NIGHT, LIGHT, LIGHT, { ...LIGHT, shadow: 0.5 }], paces: [1, 1, 1.05, 1.1, 1.5] });
+        const leg = add(el, el, "story", STORY, LIGHT, { reach: 0.3, moods: [LIGHT, LIGHT, LIGHT, LIGHT, { ...LIGHT, shadow: 0.5 }], paces: [1, 1, 1.05, 1.1, 1.5] });
         const p = el.getBoundingClientRect(); leg.rest = p.top + top();
         leg.tracks = STORY.map((f) => new Track(f.map(([u, w, z]) => world(across(p.left + u * p.width), Math.max(vh * 0.14, (vw < 1024 ? 0.26 + w * 0.74 : w) * p.height), z * k))));
         leg.stage = this.stage;
       }
-      else if (find("[data-scene=launch]")) add(el, find("[data-scene=launch]")!, "launch", [LAUNCH], LIGHT, { pace: 0.94 });
-      else if (find("[data-scene=exhibit]")) add(el, find("[data-scene=exhibit]")!, "exhibit", [EXHIBIT], LIGHT, { pace: 1.12 });
-      else if (el.matches("[data-cta]")) add(el, el, "cta", [CTA], LIGHT, { pace: 1.15 });
-      else if (el.matches("[data-orgs]")) add(el, el, "orgs", [ORGS], LIGHT, { pace: 0.88 });
+      else if (find("[data-scene=launch]")) add(el, find("[data-scene=launch]")!, "launch", [LAUNCH], ground, { pace: 0.94 });
+      else if (find("[data-scene=exhibit]")) add(el, find("[data-scene=exhibit]")!, "exhibit", [EXHIBIT], ground, { pace: 1.12 });
+      else if (el.matches("[data-cta]")) add(el, el, "cta", [CTA], ground, { pace: 1.15 });
+      else if (el.matches("[data-orgs]")) add(el, el, "orgs", [ORGS], ground, { pace: 0.88 });
       else if (el.matches("footer")) {
         // Away from the visitor, towards the horizon; there it keeps circling, no more than a glint
         const leg = add(el, el, "footer", [], DEEP, { pace: 1.25, rest: last, reach: 0.12 });
         const low = Math.max(vh * 0.5, vh - (el as HTMLElement).offsetHeight * (small ? 0.9 : 0.26)), x = small ? 0.72 : 0.2;
         const far = [[-0.1, 0.02, -4700], [0.0, -0.03, -5500], [0.12, 0.0, -5100], [0.03, 0.04, -4300]].map(([u, v, z]) => world(vw * (x + u), low + vh * v, z * Math.max(0.8, k)));
         leg.tracks = [new Track(far)];
-      } else add(el, el, `cruise-${cruise}`, [CRUISE[cruise++ % CRUISE.length]], dark ? DEEP : LIGHT);
+      } else add(el, el, `cruise-${cruise}`, [CRUISE[cruise++ % CRUISE.length]], ground);
     }
     this.legs = legs;
     this.sections.forEach(({ el, leg }, i) => {

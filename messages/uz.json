@@ -154,8 +154,7 @@
     "firstText": "Loyihalar kōrib çiqilib, tasdiqlangaç şu yerda e’lon qilinadi.",
     "networkTitle": "Startup yolḡiz ōsmaydi",
     "orgsTitle": "Ōzbekiston startup ekotizimi",
-    "orgsText": "Mamlakatda innovatsiya, tadbirkorlik va startuplarni qōllab-quvvatlaydigan taşkilotlar.",
-    "orgsNote": "Rōyxat ma’lumot uçun berilgan va TSUE STATION bilan hamkorlikni anglatmaydi."
+    "orgsText": "Mamlakatda innovatsiya, tadbirkorlik va startuplarni qōllab-quvvatlaydigan taşkilotlar."
   },
   "streams": {
     "student": {
@@ -1097,14 +1096,14 @@
     "next": "Keyingi startup"
   },
   "story": {
-    "title": "Ḡoyadan real mahsulot sari",
+    "title": "Biz bilan birga:",
     "idea": {
       "title": "Ḡoya",
       "text": "Har bir startup bitta yorqin fikrdan boşlanadi."
     },
     "development": {
       "title": "Işlab çiqiş",
-      "text": "Fikr kod, dizayn va prototipga aylanadi."
+      "text": "Fikr kodga, dizaynga va prototipga aylanadi."
     },
     "product": {
       "title": "Mahsulot",

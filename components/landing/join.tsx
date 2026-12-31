@@ -2,14 +2,15 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { Scene } from "@/components/world/scene";
 import { Container } from "@/components/ui/misc";
+import { cn } from "@/lib/utils";
 
 const ORDER = ["student", "researcher", "staff", "partner"] as const;
 export type JoinKind = (typeof ORDER)[number];
 
 /** Four ways in. The whole card is one link; its picture (components/world/join.ts) answers to the pointer. */
-export function Join({ title, action, cards, words }: { title: string; action: string; cards: Record<JoinKind, { title: string; text: string; href: string }>; words: { steps: string[]; cta: string } }) {
+export function Join({ title, action, ground, cards, words }: { title: string; action: string; ground: string; cards: Record<JoinKind, { title: string; text: string; href: string }>; words: { steps: string[]; cta: string } }) {
   return (
-    <section data-cta="" className="overflow-hidden bg-off-white py-10 md:py-12 lg:py-14" aria-labelledby="join-title">
+    <section data-cta="" className={cn("overflow-x-clip py-10 md:py-12 lg:py-14", ground)} aria-labelledby="join-title">
       <Container>
         <h2 id="join-title" data-split="" className="display-lg above">{title}</h2>
         <ul className="join">

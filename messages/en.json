@@ -154,8 +154,7 @@
     "firstText": "Projects are published here once they have been reviewed and approved.",
     "networkTitle": "No startup grows alone",
     "orgsTitle": "Uzbekistan startup ecosystem",
-    "orgsText": "Organizations that support innovation, entrepreneurship and startups across the country.",
-    "orgsNote": "This list is for information and does not imply a partnership with TSUE STATION."
+    "orgsText": "Organizations that support innovation, entrepreneurship and startups across the country."
   },
   "streams": {
     "student": {
@@ -1097,7 +1096,7 @@
     "next": "Next startup"
   },
   "story": {
-    "title": "From an idea to a real product",
+    "title": "Together with us:",
     "idea": {
       "title": "Idea",
       "text": "Every startup begins with one bright thought."

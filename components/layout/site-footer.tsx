@@ -107,8 +107,8 @@ export async function SiteFooter({ locale, account }: { locale: Locale; account:
         </div>
       </div>
 
-      <div className="above mx-auto mt-8 max-w-7xl px-4 pb-5 md:mt-10 md:px-6">
-        <div className="flex flex-col gap-4 border-t border-white/15 pt-5 text-[13px] text-white/70 lg:flex-row lg:items-center lg:justify-between">
+      <div className="above mx-auto mt-7 max-w-7xl px-4 pb-6 md:px-6">
+        <div className="flex flex-col gap-3 border-t border-white/15 pt-4 text-[13px] text-white/70 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link href={L("/privacy")} className="draw">{t("nav.privacy")}</Link>
             <Link href={L("/terms")} className="draw">{t("nav.terms")}</Link>

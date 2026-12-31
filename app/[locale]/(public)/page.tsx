@@ -46,6 +46,10 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const introImage = intro?.images?.[0], introTitle = tr(intro?.title, locale), introText = tr(intro?.text, locale);
   const story = STORY.map((k) => ({ title: t(`story.${k}.title`), text: t(`story.${k}.text`) }));
   const entry = (k: string) => ({ title: t(`join.${k}.title`), text: t(`join.${k}.text`), href: L(`/apply?category=${k}`) });
+  // White and TSUE blue take turns below the hero, whatever is published: the story is white, the next section blue, and so on
+  const shown = ["story", "startups", programs.length && "programs", currentCompetitions.length && "competitions", events.length && "events", mentors.length && "mentors", news.items.length && "news", "join", "ecosystem"].filter(Boolean);
+  const isBlue = (section: string) => shown.indexOf(section) % 2 === 1;
+  const ground = (section: string) => (isBlue(section) ? "ground ground-blue on-dark" : "ground bg-white");
   const more = (href: string) => (
     <Link href={L(href)} className="draw pb-1 text-sm font-semibold text-brand">
       {t("common.viewAll")}
@@ -79,7 +83,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         ) : null}
       </section>
 
-      <section className="overflow-hidden bg-off-white py-9 md:py-12 lg:py-14">
+      <section className={cn("overflow-x-clip py-9 md:py-12 lg:py-14", ground("startups"))}>
         <Container>
           {showcase.length ? (
             <>
@@ -91,7 +95,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
               <div className="above">
                 <h2 data-split="focus" className="display-lg">{t("home.firstTitle")}</h2>
                 <p data-reveal="" style={d(100)} className="mt-3 max-w-lg text-[15px] leading-relaxed text-muted md:text-base">{t("home.firstText")}</p>
-                <Link data-magnetic="" href={L("/apply")} className={cn(buttonVariants({ size: "lg" }), "mt-6")}>{t("home.heroCta")}</Link>
+                <Link data-magnetic="" href={L("/apply")} className={cn(buttonVariants({ size: "lg", variant: isBlue("startups") ? "white" : "primary" }), "mt-6")}>{t("home.heroCta")}</Link>
               </div>
               <Scene name="launch" sizes="(min-width: 1024px) 56vw, 100vw" className="-mx-4 aspect-[1.66] sm:mx-0" />
             </div>
@@ -100,7 +104,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         {logos.length >= 4 ? (
           <Marquee hold seconds={logos.length * 6} className="marquee-fade mt-8">
             {logos.map((p) => (
-              <Link key={p.id} href={L(`/startups/${p.slug}`)} className="shrink-0 px-8">
+              <Link key={p.id} href={L(`/startups/${p.slug}`)} className="mx-3 shrink-0 rounded-xl bg-white px-5 py-3">
                 <Image src={p.logo_url!} alt={p.name} width={180} height={72} className="h-12 w-auto max-w-44 object-contain transition-transform duration-300 hover:scale-110" unoptimized={p.logo_url!.startsWith("/api/")} />
               </Link>
             ))}
@@ -109,7 +113,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       </section>
 
       {programs.length ? (
-        <section className="py-9 md:py-12 lg:py-14">
+        <section className={cn("overflow-x-clip py-9 md:py-12 lg:py-14", ground("programs"))}>
           <Container>
             <SectionHeading title={t("home.programsTitle")} text={t("home.programsText")} action={more("/programs")} />
             <ul className="border-t border-brand/25">
@@ -132,7 +136,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       ) : null}
 
       {currentCompetitions.length ? (
-        <section className="bg-off-white py-9 md:py-12 lg:py-14">
+        <section className={cn("overflow-x-clip py-9 md:py-12 lg:py-14", ground("competitions"))}>
           <Container>
             <SectionHeading title={t("home.challengesTitle")} text={t("home.challengesText")} action={more("/competitions")} />
             <div className="grid gap-5">
@@ -143,7 +147,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       ) : null}
 
       {events.length ? (
-        <section className="py-9 md:py-12 lg:py-14">
+        <section className={cn("overflow-x-clip py-9 md:py-12 lg:py-14", ground("events"))}>
           <Container>
             <SectionHeading title={t("home.eventsTitle")} action={more("/events")} />
             {events.map((e) => <div key={e.id} data-reveal=""><EventCard event={e} locale={locale} /></div>)}
@@ -152,7 +156,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       ) : null}
 
       {mentors.length ? (
-        <section className="border-t border-line py-9 md:py-12 lg:py-14">
+        <section className={cn("overflow-x-clip py-9 md:py-12 lg:py-14", ground("mentors"))}>
           <Container>
             <SectionHeading title={t("home.mentorsTitle")} text={t("home.mentorsText")} action={more("/mentors")} />
             <ScrollRow label={t("home.mentorsTitle")}>
@@ -165,7 +169,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       ) : null}
 
       {news.items.length ? (
-        <section className="bg-off-white py-9 md:py-12 lg:py-14">
+        <section className={cn("overflow-x-clip py-9 md:py-12 lg:py-14", ground("news"))}>
           <Container>
             <SectionHeading title={t("home.newsTitle")} action={more("/news")} />
             <ScrollRow label={t("home.newsTitle")}>
@@ -180,11 +184,12 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
       <Join
         title={t("home.ctaTitle")}
         action={t("nav.apply")}
+        ground={ground("join")}
         cards={{ student: entry("student"), researcher: entry("researcher"), staff: entry("staff"), partner: entry("partner") }}
         words={{ steps: story.map((x) => x.title), cta: t("home.heroCta") }}
       />
 
-      <EcosystemSection locale={locale} />
+      <EcosystemSection locale={locale} blue={isBlue("ecosystem")} ground={ground("ecosystem")} />
       <WorldStage />
     </>
   );

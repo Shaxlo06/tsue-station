@@ -30,7 +30,7 @@ export function bulb() {
   const root = new Group(), by = cut(), time = { value: 0 }, power = { value: 0.6 };
   const outline = [[0.02, 1.02], [0.2, 1.0], [0.42, 0.93], [0.63, 0.8], [0.81, 0.62], [0.95, 0.38], [1.02, 0.1], [1.02, -0.18], [0.94, -0.48], [0.8, -0.76], [0.65, -1.02], [0.54, -1.26], [0.48, -1.48], [0.455, -1.62]].map(([x, y]) => new Vector3(x, y, 0));
   const glass = new LatheGeometry(new CatmullRomCurve3(outline).getPoints(60).reverse().map((p) => new Vector2(Math.max(0.001, p.x), p.y)), 72);
-  const shell = clear("#e8f3ff", by, 0.045), back = clear("#bfdcff", by, 0.03); back.side = 1;
+  const shell = clear("#a9c8ec", by, 0.045), back = clear("#bfdcff", by, 0.03); back.side = 1;
   part(root, glass, back, [0, 0, 0], [0, 0, 0], false).renderOrder = 2;
   part(root, glass, shell, [0, 0, 0], [0, 0, 0], false).renderOrder = 8;
   // Cap: the thread runs around in one line
@@ -45,12 +45,13 @@ export function bulb() {
   // Inside
   const stem = clear("#d5e8ff", by, 0.1);
   part(root, new LatheGeometry([[0.4, -1.6], [0.2, -1.42], [0.11, -1.15], [0.085, -0.72], [0.13, -0.62], [0.001, -0.56]].map(([x, y]) => new Vector2(x, y)), 32), stem, [0, 0, 0], [0, 0, 0], false).renderOrder = 4;
-  const wire = pulse(time, power, by, "#a9d4ff", "#8b8f96", 1.5), glowing = pulse(time, power, by, "#ffd58e", "#8a5a2c", 3);
+  const wire = pulse(time, power, by, "#a9d4ff", "#8b8f96", 1.5), glowing = pulse(time, power, by, "#ffc25a", "#8a5a2c", 3);
   for (const s of [-1, 1]) part(root, new TubeGeometry(new CatmullRomCurve3([new Vector3(s * 0.06, -1.5, 0), new Vector3(s * 0.07, -0.7, 0), new Vector3(s * 0.26, -0.2, 0.02), new Vector3(s * 0.46, 0.2, 0)]), 48, 0.014, 6), wire, [0, 0, 0], [0, 0, 0], false);
   for (const s of [-0.5, 0.5]) part(root, new TubeGeometry(new CatmullRomCurve3([new Vector3(0, -0.6, 0), new Vector3(s * 0.2, -0.1, 0.06), new Vector3(s * 0.42, 0.3, 0.03)]), 20, 0.007, 5), metal("#9aa3ad", 0.3, by), [0, 0, 0], [0, 0, 0], false);
   const loop = new CatmullRomCurve3([[-0.46, 0.2], [-0.33, 0.42], [-0.2, 0.34], [0, 0.5], [0.2, 0.34], [0.33, 0.42], [0.46, 0.2]].map(([x, y]) => new Vector3(x, y, Math.sin(x * 5) * 0.05)));
   part(root, new TubeGeometry(new Coil(loop, 74, 0.016), 900, 0.0058, 5), glowing, [0, 0, 0], [0, 0, 0], false);
-  const light = halo("#ffc873", 5.8); light.position.y = 0.34; light.renderOrder = 6; root.add(light);
+  const light = halo("#ffcf70", 3); light.position.y = 0.3; // stays inside the glass: the page around it is white
+   light.renderOrder = 6; root.add(light);
   return {
     root, by, light, glass,
     update(t: number, strength: number, camera: Object3D) {

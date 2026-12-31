@@ -66,7 +66,7 @@ function stage({ target, from, width, height, fov = 20, light = 1, sway = 0.07, 
 // ------------------------------------------------------------------ startups
 /** Nothing is published yet: an empty stage with devices that wait for their first product, and a pad for the aircraft. */
 function launch(): Diorama {
-  const s = stage({ target: [0, 1.25, 0], from: [0.15, 0.42, 1], width: 9.4, height: 5.3, sway: 0.12 });
+  const s = stage({ target: [0, 0.75, 0], from: [0.15, 0.42, 1], width: 9.9, height: 6.5, sway: 0.12 });
   const k = new Kit();
   k.tube(4.5, 4.6, 0.22, [0, -0.11, 0], "#dbe5ee", { sides: 72 }).tube(3.9, 4, 0.16, [0, 0.08, 0], "#f3f6f9", { sides: 72 });
   k.tube(1.3, 1.45, 0.24, [0, 0.28, 0.2], "#2d3b4b", { sides: 48 }).tube(1.18, 1.18, 0.02, [0, 0.41, 0.2], "#e9eef3", { sides: 48 });

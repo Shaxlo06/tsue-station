@@ -50,7 +50,7 @@ export function Exhibition({ items, labels }: { items: ExhibitItem[]; labels: { 
                 <Icon className="h-5 w-5" aria-hidden />
               </button>
             ))}
-            <p className="min-w-12 text-center text-sm font-semibold tabular-nums text-brand" aria-live="polite">{active + 1} / {n}</p>
+            <p className="min-w-12 rounded-full bg-white px-3 py-1 text-center text-sm font-semibold tabular-nums text-brand" aria-live="polite">{active + 1} / {n}</p>
           </div>
         ) : null}
       </div>
@@ -60,8 +60,8 @@ export function Exhibition({ items, labels }: { items: ExhibitItem[]; labels: { 
           return (
             <li key={s.href ?? s.name} data-on={on} className="exhibit-row border-b border-line">
               <div className="relative flex items-center gap-4 py-3">
-                <span className="grid h-11 w-14 shrink-0 place-items-center">
-                  {s.logo ? <Image src={s.logo} alt="" width={112} height={88} className="max-h-11 w-auto max-w-14 object-contain" unoptimized={s.logo.startsWith("/api/")} /> : <span className="text-lg font-semibold text-brand" aria-hidden>{initials(s.name) || "—"}</span>}
+                <span className="grid h-12 w-16 shrink-0 place-items-center rounded-lg bg-white p-1.5">
+                  {s.logo ? <Image src={s.logo} alt="" width={112} height={88} className="max-h-9 w-auto max-w-[3.25rem] object-contain" unoptimized={s.logo.startsWith("/api/")} /> : <span className="text-lg font-semibold text-brand" aria-hidden>{initials(s.name) || "—"}</span>}
                 </span>
                 <div className="min-w-0 flex-1">
                   <h3 className="text-lg font-semibold leading-snug text-ink">

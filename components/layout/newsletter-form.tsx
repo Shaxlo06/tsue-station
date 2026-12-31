@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 export function NewsletterForm() {
   const { t, locale } = useI18n();
   return (
-    <ActionForm action={subscribeNewsletter} successClassName="text-accent">
+    <ActionForm action={subscribeNewsletter} successClassName="text-accent" compact>
       {({ pending, fieldError }) => (
         <>
           <input type="hidden" name="locale" value={locale} />
