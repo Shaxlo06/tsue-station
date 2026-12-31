@@ -124,11 +124,16 @@ class Campus {
     sun.shadow.normalBias = where === "all" ? 0.28 : 0.04; sun.target.updateMatrixWorld(); sun.shadow.needsUpdate = true;
   }
 
-  prepare(zone: Zone, renderer: WebGLRenderer) {
+  /** Once somebody points at the campus the furniture is fetched quietly, one file after the other, so that the rooms open without a wait. */
+  async fetchAhead(signal: AbortSignal) {
+    for (const file of FURNITURE) { if (signal.aborted) return; await fetch(`/campus/${file}.glb`, { priority: "low", signal }).then((f) => f.arrayBuffer()).catch(() => undefined); }
+  }
+  isReady(zone: Zone) { return !zone.room || this.ready.has(zone.key); }
+  prepare(zone: Zone, renderer: WebGLRenderer, done?: () => void) {
     if (!zone.room) return;
     let room = this.rooms.get(zone.key);
     if (!room) this.rooms.set(zone.key, (room = this.furnish(zone, renderer).catch((e) => { this.rooms.delete(zone.key); throw e; })));
-    room.catch(() => undefined);
+    room.then(done, () => undefined);
   }
   private async furnish(zone: Zone, renderer: WebGLRenderer): Promise<Room> {
     const inner = INTERIORS[zone.key as keyof typeof INTERIORS], kit = new Kit(...zone.room!), root = new Group();
@@ -242,6 +247,8 @@ class Campus {
   }
 }
 
+const FURNITURE = ["modern-arm-chair-01", "modern-coffee-table-01", "sofa-02", "potted-plant-01", "potted-plant-02", "modern-wooden-cabinet", "dining-chair-02", "schoolchair-01", "mid-century-lounge-chair", "desk-lamp-arm-01", "drawer-cabinet", "circuit-board", "retro-multimeter", "industrial-microscope"].map((f) => `props/${f}`).concat("people/medical-female-02", "people/medical-male-03");
+
 type Handlers = Pick<Props, "onReady" | "onWeak" | "onMode" | "remote">;
 /** The visit: where the camera is, what the pointer means, how much quality the device can carry. */
 class Visit {
@@ -252,7 +259,7 @@ class Visit {
   private clock = 0; private since = 0; private away = 0; private close = 0; private fov = 36;
   private over: Zone | null = null; private overSince = 0;
   private x = 0; private y = 0; private px = 0; private py = 0; private inside = false; private keep = false;
-  private slow = 0; private warm = 0; private lag = 0; private moved = 0; private dpr = Math.min(window.devicePixelRatio, 1.5);
+  private slow = 0; private warm = 0; private lag = 0; private moved = 0; private arrived = true; private ahead = false; private dpr = Math.min(window.devicePixelRatio, 1.5);
   private down: { x: number; y: number; t: number } | null = null;
   private readonly goal = new Vector3(); private readonly from = new Vector3(); private readonly to = new Vector3(); private readonly local = new Vector3();
   private readonly quit = new AbortController();
@@ -267,7 +274,7 @@ class Visit {
     });
     const el = gl.domElement, o = { signal: this.quit.signal };
     const at = (e: PointerEvent) => { const r = el.getBoundingClientRect(); this.x = ((e.clientX - r.left) / r.width) * 2 - 1; this.y = 1 - ((e.clientY - r.top) / r.height) * 2; };
-    el.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { at(e); this.inside = true; this.keep = false; this.moved = 0; } }, o);
+    el.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { at(e); this.inside = true; this.keep = false; this.moved = 0; if (!this.ahead && this.loaded) { this.ahead = true; void this.campus.fetchAhead(this.quit.signal); } } }, o);
     el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") this.inside = false; }, o);
     el.addEventListener("pointerdown", (e) => { at(e); this.down = { x: e.clientX, y: e.clientY, t: e.timeStamp }; }, o);
     el.addEventListener("pointerup", (e) => {
@@ -281,17 +288,19 @@ class Visit {
   fly(smooth: boolean) {
     const c = this.controls(); if (!c) return;
     const { zone, tour } = this, shot = zone && (tour ? zone.tour : zone.near), wide = this.aspect < 0.9 ? { eye: [4, 116, -400] as V3, look: [-28, 22, -190] as V3 } : OVERVIEW;
-    const eye = shot ? place(zone, shot.eye) : wide.eye, look = shot ? place(zone, shot.look) : wide.look;
-    this.goal.set(...eye);
-    c.enabled = tour; c.smoothTime = tour ? 0.55 : zone ? 0.62 : 0.72; c.draggingSmoothTime = 0.12;
-    c.minDistance = tour ? 1.1 : 0; c.maxDistance = tour ? (zone!.room ? zone!.room[2] * 0.95 : 26) : Infinity; c.minPolarAngle = tour ? 0.9 : 0; c.maxPolarAngle = tour ? 1.72 : Math.PI;
+    const goal = shot ? place(zone, shot.eye) : wide.eye, look = shot ? place(zone, shot.look) : wide.look;
+    // While a room is still being furnished the camera waits in front of the building, not in front of a closed wall
+    const ready = !zone || this.campus.isReady(zone), eye = ready ? goal : place(zone, [shot!.eye[0] * 4, 9, 34]);
+    this.goal.set(...goal); this.arrived = ready;
+    c.enabled = tour && ready; c.smoothTime = tour ? 0.55 : zone ? 0.62 : 0.72; c.draggingSmoothTime = 0.12;
+    c.minDistance = tour ? 1.1 : 0; c.maxDistance = tour && ready ? (zone!.room ? zone!.room[2] * 0.95 : 26) : Infinity; c.minPolarAngle = tour ? 0.9 : 0; c.maxPolarAngle = tour ? 1.72 : Math.PI;
     void c.setLookAt(...eye, ...look, smooth && !this.still);
   }
   private go(zone: Zone | null, tour: boolean) {
     if (this.zone === zone && this.tour === tour) return;
     this.zone = zone; this.tour = tour; this.away = this.moved = 0; this.since = this.clock; this.keep = false;
-    if (zone) this.campus.prepare(zone, this.gl);
-    this.fly(true); this.on().onMode({ zone: zone?.key ?? null, tour });
+    this.fly(true);
+    if (zone && !this.arrived) this.campus.prepare(zone, this.gl, () => { if (this.zone === zone && !this.arrived && !this.quit.signal.aborted) { this.since = this.clock; this.fly(true); } }); this.on().onMode({ zone: zone?.key ?? null, tour });
   }
   frame(delta: number, width: number, height: number) {
     const { campus, gl, still, small } = this, c = this.controls(); if (!this.loaded || !c) return;
@@ -322,7 +331,7 @@ class Visit {
       // Never through a wall
       const m = new Matrix4().makeRotationY(facing(zone.out)).setPosition(...zone.at); local.copy(from).applyMatrix4(m.clone().invert());
       if (!zone.room) local.set(MathUtils.clamp(local.x, -17, 17), Math.max(1.1, local.y), MathUtils.clamp(local.z, 17.5, 40));
-      else if (this.clock - this.since > 1.6) { const [w, h, d] = zone.room; local.set(MathUtils.clamp(local.x, -w / 2 + 0.45, w / 2 - 0.45), MathUtils.clamp(local.y, 0.5, h - 0.35), MathUtils.clamp(local.z, -d + 0.6, 1.1)); }
+      else if (this.arrived && this.clock - this.since > 1.6) { const [w, h, d] = zone.room; local.set(MathUtils.clamp(local.x, -w / 2 + 0.45, w / 2 - 0.45), MathUtils.clamp(local.y, 0.5, h - 0.35), MathUtils.clamp(local.z, -d + 0.6, 1.1)); }
       v.position.copy(local.applyMatrix4(m));
     } else if (!still) {
       // The hand that holds the camera, and a little parallax with the pointer

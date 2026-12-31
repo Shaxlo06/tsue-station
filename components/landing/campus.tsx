@@ -24,7 +24,7 @@ const drawable = () => { try { const gl = document.createElement("canvas").getCo
  * to screen readers and the keyboard is in the list, which shows nothing. The still stays where WebGL cannot run.
  */
 export function Campus({ labels }: { labels: CampusLabels }) {
-  const root = useRef<HTMLDivElement>(null), remote = useRef<Remote | null>(null), last = useRef<HTMLButtonElement | null>(null);
+  const root = useRef<HTMLDivElement>(null), remote = useRef<Remote | null>(null), last = useRef<HTMLButtonElement | null>(null), returning = useRef(false);
   const [state, setState] = useState<{ load: boolean; small: boolean; still: boolean }>({ load: false, small: false, still: false });
   const [live, setLive] = useState(false), [seen, setSeen] = useState(false), [mode, setMode] = useState<Mode>({ zone: null, tour: false });
 
@@ -44,7 +44,7 @@ export function Campus({ labels }: { labels: CampusLabels }) {
 
   const ready = useCallback(() => setLive(true), []), weak = useCallback(() => { setLive(false); setMode({ zone: null, tour: false }); setState((s) => ({ ...s, load: false })); }, []);
   const onMode = useCallback((m: Mode) => setMode(m), []), onRemote = useCallback((r: Remote) => { remote.current = r; }, []);
-  const back = useCallback(() => { remote.current?.leave(); last.current?.focus({ preventScroll: true }); }, []);
+  const back = useCallback(() => { remote.current?.leave(); returning.current = true; last.current?.focus({ preventScroll: true }); returning.current = false; }, []);
 
   useEffect(() => {
     const html = document.documentElement;
@@ -70,7 +70,7 @@ export function Campus({ labels }: { labels: CampusLabels }) {
           <p id="campus-hint" className="sr-only">{labels.hint}</p>
           <ul className="sr-only" aria-describedby="campus-hint">
             {ZONES.map((z) => (
-              <li key={z.key}><button type="button" data-zone={z.key} aria-pressed={mode.tour && mode.zone === z.key} onFocus={(e) => { if (e.currentTarget.matches(":focus-visible")) remote.current?.hover(z.key); }} onBlur={() => remote.current?.hover(null)} onClick={(e) => { last.current = e.currentTarget; remote.current?.enter(z.key); }}>{labels.zones[z.key]}</button></li>
+              <li key={z.key}><button type="button" data-zone={z.key} aria-pressed={mode.tour && mode.zone === z.key} onFocus={(e) => { if (!returning.current && e.currentTarget.matches(":focus-visible")) remote.current?.hover(z.key); }} onBlur={() => remote.current?.hover(null)} onClick={(e) => { last.current = e.currentTarget; remote.current?.enter(z.key); }}>{labels.zones[z.key]}</button></li>
             ))}
           </ul>
           <p aria-live="polite" className="sr-only">{mode.tour && mode.zone ? labels.zones[mode.zone] : ""}</p>
