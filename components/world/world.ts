@@ -49,9 +49,6 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
   const studio = photoStudio(), surroundings = reflectionsOf(renderer, studio, 64);
   studio.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); (o.material as MeshBasicMaterial).dispose(); } });
   await breathe();
-  const hall = gallery(), softboxes = reflectionsOf(renderer, hall, small ? 128 : 256);
-  hall.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); (o.material as MeshBasicMaterial).dispose(); } });
-  await breathe();
   const sky = skylight(renderer, small ? 128 : 256);
   await breathe();
   const aircraft = createAircraft(small, sky.texture);
@@ -65,12 +62,25 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
     return { name: box.dataset.scene!, box, canvas: picture, pen: picture.getContext("2d")!, diorama: null, near: false, seen: false, ready: false, drawn: 0, w: 0, h: 0 };
   });
   let shadows: WebGLRenderTarget | null = null, building = false, little: WebGLRenderTarget | null = null;
+  let softboxes: WebGLRenderTarget | null = null;
+  const softbox = () => {
+    if (softboxes) return softboxes;
+    const hall = gallery();
+    softboxes = reflectionsOf(renderer, hall, small ? 128 : 256);
+    hall.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); (o.material as MeshBasicMaterial).dispose(); } });
+    return softboxes;
+  };
+  // Below the hero nothing is built until the visitor moves: the stills are there, and the page has better things to do while it loads
+  let awake = window.scrollY > 0;
+  const wake = () => { awake = true; };
+  const signs = ["scroll", "pointermove", "touchstart", "keydown"];
+  for (const e of signs) window.addEventListener(e, wake, { once: true, passive: true });
   const build = async (spot: Spot) => {
     building = true;
     const made = spot.name === "exhibit" ? createExhibition(JSON.parse(spot.box.dataset.items ?? "[]") as Exhibit[]) : await SCENES[spot.name]?.(JSON.parse(spot.box.dataset.words ?? '{"steps":[],"cta":""}') as AppWords, small);
     if (!made) return void (building = false);
     made.place?.(spot.box);
-    made.scene.environment = made.studio ? softboxes.texture : surroundings.texture;
+    made.scene.environment = made.studio ? softbox().texture : surroundings.texture;
     if (!made.studio) made.scene.environmentIntensity = 0.45;
     made.scene.traverse((o) => {
       const sun = o as DirectionalLight;
@@ -168,7 +178,7 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
       paint(s, now, time);
       if ((room -= s.w * s.h) <= 0 || !--turns) break;
     }
-    if (!building) {
+    if (!building && awake) {
       const spot = spots.find((s) => s.near && !s.ready);
       if (spot) {
         frames = 0;
@@ -231,7 +241,8 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
         s.diorama?.scene.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose(); });
       }
       surroundings.dispose();
-      softboxes.dispose();
+      softboxes?.dispose();
+      for (const e of signs) window.removeEventListener(e, wake);
       sky.dispose();
       renderer.dispose();
     },
