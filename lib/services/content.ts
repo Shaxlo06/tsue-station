@@ -4,6 +4,7 @@ import { publicDb } from "@/lib/db";
 import { ecosystemFallback } from "@/lib/ecosystem";
 import type { Locale } from "@/lib/i18n/config";
 import { getT, tr } from "@/lib/i18n/messages";
+import { modernIfUzbek, modernUzbek, spellings } from "@/lib/i18n/uzbek";
 import type { Category, Competition, CompetitionCriterion, CompetitionJuror, EcosystemOrganization, EventItem, Investor, Mentor, NewsItem, Partner, Program, Project } from "@/lib/types";
 
 /**
@@ -27,6 +28,19 @@ async function safe<T>(fn: () => Promise<T>, fallback: T): Promise<T> {
   }
 }
 
+/** Columns that hold plain text without a language: Uzbek ones are shown in the alphabet of the site. */
+function respelled<T>(row: T, columns: string[]): T {
+  const out = { ...row } as Record<string, unknown>;
+  for (const c of columns) {
+    const v = out[c];
+    if (typeof v === "string") out[c] = modernIfUzbek(v);
+    else if (Array.isArray(v)) out[c] = v.map((x) => (typeof x === "string" ? modernIfUzbek(x) : x));
+  }
+  return out as T;
+}
+const PROJECT_TEXT = ["tagline", "description", "problem", "solution", "technology_direction", "faculty", "achievements"];
+const PERSON_TEXT = ["position", "organization", "availability", "expertise"];
+
 // Columns readable by anon (see column grants in the security migration)
 const MENTOR_PUBLIC = "id,slug,full_name,photo_url,position,organization,expertise,experience,languages,availability,bio,status,publish_at,is_demo,created_at,updated_at";
 const INVESTOR_PUBLIC = "id,slug,name,investor_type,logo_url,description,industries,stages,website,status,publish_at,is_demo,created_at,updated_at";
@@ -44,7 +58,8 @@ async function projectQuery(build: (columns: string, extended: boolean) => Promi
   const res = await build(PROJECT_EXTENDED, true);
   const final = res.error?.code === "42703" ? await build(PROJECT_PUBLIC, false) : res;
   if (final.error) throw new Error(final.error.message);
-  return final;
+  const one = (r: unknown) => (r && typeof r === "object" ? respelled(r, PROJECT_TEXT) : r);
+  return { ...final, data: Array.isArray(final.data) ? final.data.map(one) : one(final.data) };
 }
 
 export const getCategories = cache(async () =>
@@ -60,7 +75,7 @@ export function categoryName(categories: Category[], code: string | null, locale
   // The table has names in three languages; the standard categories are translated in the dictionaries.
   const t = getT(locale);
   const own = (c as unknown as Record<string, string | undefined>)[`name_${locale}`];
-  return own || (t.has(`industries.${code}`) ? t(`industries.${code}`) : tr({ uz: c.name_uz, en: c.name_en, ru: c.name_ru }, locale));
+  return (locale === "uz" ? own && modernUzbek(own) : own) || (t.has(`industries.${code}`) ? t(`industries.${code}`) : tr({ uz: c.name_uz, en: c.name_en, ru: c.name_ru }, locale));
 }
 
 export type ProjectFilters = {
@@ -90,8 +105,7 @@ export async function listProjects(filters: ProjectFilters = {}) {
         if (filters.year && /^\d{4}$/.test(filters.year)) query = query.eq("year", Number(filters.year));
         if (filters.tech) query = query.ilike("technology_direction", `%${sanitizeLike(filters.tech)}%`);
         if (filters.q) {
-          const q = sanitizeLike(filters.q);
-          query = query.or(`name.ilike.%${q}%,tagline.ilike.%${q}%,description.ilike.%${q}%`);
+          query = query.or(spellings(sanitizeLike(filters.q)).flatMap((q) => ["name", "tagline", "description"].map((c) => `${c}.ilike.%${q}%`)).join(","));
         }
         const sort = filters.sort ?? "featured";
         if (sort === "alpha") query = query.order("name", { ascending: true });
@@ -168,14 +182,15 @@ export async function getProgramBySlug(slug: string) {
 export async function listMentors() {
   return safe(async () => {
     const { data } = await publicDb().from("mentors").select(MENTOR_PUBLIC).in("status", VISIBLE).order("full_name", { ascending: true });
-    return visible((data ?? []) as unknown as Mentor[]);
+    return visible((data ?? []) as unknown as Mentor[]).map((m) => respelled(m, PERSON_TEXT));
   }, [] as Mentor[]);
 }
 
 export async function getMentorBySlug(slug: string) {
   return safe(async () => {
     const { data } = await publicDb().from("mentors").select(MENTOR_PUBLIC).eq("slug", slug).maybeSingle();
-    return visible(data ? [data as unknown as Mentor] : [])[0] ?? null;
+    const [mentor] = visible(data ? [data as unknown as Mentor] : []);
+    return mentor ? respelled(mentor, PERSON_TEXT) : null;
   }, null);
 }
 
@@ -207,7 +222,7 @@ export async function listEvents(kind: "upcoming" | "past" | "all" = "all", limi
   return safe(async () => {
     const { data } = await publicDb().from("events").select("*").in("status", VISIBLE).order("starts_at", { ascending: kind !== "past" });
     const now = Date.now();
-    let items = visible((data ?? []) as EventItem[]);
+    let items = visible((data ?? []) as EventItem[]).map((e) => respelled(e, ["location"]));
     if (kind === "upcoming") items = items.filter((e) => new Date(e.ends_at ?? e.starts_at).getTime() >= now);
     if (kind === "past") items = items.filter((e) => new Date(e.ends_at ?? e.starts_at).getTime() < now);
     return limit ? items.slice(0, limit) : items;
@@ -217,7 +232,8 @@ export async function listEvents(kind: "upcoming" | "past" | "all" = "all", limi
 export async function getEventBySlug(slug: string) {
   return safe(async () => {
     const { data } = await publicDb().from("events").select("*").eq("slug", slug).maybeSingle();
-    return visible(data ? [data as EventItem] : [])[0] ?? null;
+    const [event] = visible(data ? [data as EventItem] : []);
+    return event ? respelled(event, ["location"]) : null;
   }, null);
 }
 
@@ -277,7 +293,7 @@ export const getSiteSettings = cache(async () =>
     async () => {
       const { data } = await publicDb().from("site_settings").select("key,value").in("key", ["contact", "social", "seo"]);
       const map = Object.fromEntries(((data ?? []) as { key: string; value: unknown }[]).map((r) => [r.key, r.value]));
-      return { contact: (map.contact ?? {}) as ContactSettings, social: (map.social ?? {}) as SocialSettings, seo: (map.seo ?? {}) as SeoSettings };
+      return { contact: respelled((map.contact ?? {}) as ContactSettings, ["address"]), social: (map.social ?? {}) as SocialSettings, seo: (map.seo ?? {}) as SeoSettings };
     },
     { contact: {} as ContactSettings, social: {} as SocialSettings, seo: {} as SeoSettings },
   ),

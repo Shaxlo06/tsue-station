@@ -1,5 +1,6 @@
 import type uz from "@/messages/uz.json";
 import { fallbackLocales, type Locale } from "./config";
+import { modernIfUzbek, modernUzbek, startup } from "./uzbek";
 
 /**
  * Translation helpers without any dictionary in them, so the browser only ever receives the language it shows.
@@ -31,14 +32,15 @@ export function createT(messages: Messages, fallback?: Messages): TFunction {
   return t;
 }
 
-/** Multilingual CMS value, one key per locale. A language that is not filled in falls back (see fallbackLocales). */
+/** Multilingual CMS value, one key per locale. A language that is not filled in falls back (see
+ * fallbackLocales). Uzbek is shown in the alphabet of the site whichever way it was stored (see uzbek.ts). */
 export type I18nText = Partial<Record<Locale, string>> | null | undefined;
 export function tr(value: I18nText | string, locale: Locale): string {
   if (!value) return "";
-  if (typeof value === "string") return value;
+  if (typeof value === "string") return modernIfUzbek(value);
   for (const l of [locale, ...fallbackLocales[locale]]) {
     const text = value[l]?.trim();
-    if (text) return text;
+    if (text) return l === "uz" ? modernUzbek(text) : l === "kaa" ? startup(text) : text;
   }
   return "";
 }

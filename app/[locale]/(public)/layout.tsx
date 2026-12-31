@@ -16,13 +16,13 @@ export default async function PublicLayout({ children, params }: { children: Rea
   const t = getT(locale);
   return (
     <>
-      <SiteHeader user={session ? { name: session.profile.full_name ?? session.email, isStaff: can(session.roles, "admin.access") } : null} />
+      <SiteHeader />
       <Suspense><MotionController /></Suspense>
       <main id="main" className="overflow-x-clip pt-14 lg:pt-[68px]">{children}</main>
       {mode !== "supabase" ? (
         <div className="bg-amber-soft px-5 py-2 text-center text-xs text-[#7a4d00]">{mode === "demo" ? `DEMO · ${t("common.demoNotice")}` : t("common.notConfigured")}</div>
       ) : null}
-      <SiteFooter locale={locale} />
+      <SiteFooter locale={locale} account={!session ? null : can(session.roles, "admin.access") ? "staff" : "user"} />
     </>
   );
 }

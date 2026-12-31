@@ -1,3 +1,5 @@
+import { modernUzbek, startup } from "./uzbek";
+
 /** The one list of site languages. Routes, hreflang, the language menu, admin fields and tests are all built from it. */
 export const locales = ["uz", "en", "ru", "zh-Hans", "kk", "ky", "tg", "kaa"] as const;
 export type Locale = (typeof locales)[number];
@@ -6,7 +8,7 @@ export const LOCALE_COOKIE = "NEXT_LOCALE";
 
 /** Every language is listed under its own name. */
 export const localeNames: Record<Locale, string> = {
-  uz: "O‘zbekcha",
+  uz: "Ōzbekça",
   en: "English",
   ru: "Русский",
   "zh-Hans": "中文（简体）",
@@ -59,7 +61,10 @@ export function alternateLanguages(path: string, base = ""): Record<string, stri
 
 /** Reads one multilingual value out of a form: { uz, en, … } from "name.uz", "name.en", … */
 export function localizedField(form: FormData, name: string, max = 1000): Record<Locale, string> {
-  return Object.fromEntries(locales.map((l) => [l, String(form.get(`${name}.${l}`) ?? "").trim().slice(0, max)])) as Record<Locale, string>;
+  return Object.fromEntries(locales.map((l) => {
+    const text = String(form.get(`${name}.${l}`) ?? "").trim();
+    return [l, (l === "uz" ? modernUzbek(text) : l === "kaa" ? startup(text) : text).slice(0, max)];
+  })) as Record<Locale, string>;
 }
 
 export const intlLocale: Record<Locale, string> = { uz: "uz-Latn-UZ", en: "en-GB", ru: "ru-RU", "zh-Hans": "zh-CN", kk: "ru-RU", ky: "ru-RU", tg: "ru-RU", kaa: "uz-Latn-UZ" };

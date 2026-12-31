@@ -3,17 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronDown, Menu, X } from "lucide-react";
+import { ArrowRight, ChevronDown, Menu, X } from "lucide-react";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { Wordmark } from "./wordmark";
 import { LanguageSwitcher } from "./language-switcher";
-import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { localePath } from "@/lib/i18n/config";
 
 type NavItem = { label: string; href: string; children?: { label: string; href: string }[] };
 
-export function SiteHeader({ user }: { user: { name: string; isStaff: boolean } | null }) {
+/**
+ * The logo on the left; the sections and one globe on the right, nothing else. Signing in, the dashboard and applying have
+ * their links in the footer and in the sections of the pages.
+ */
+export function SiteHeader() {
   const { locale, t } = useI18n();
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -104,15 +107,15 @@ export function SiteHeader({ user }: { user: { name: string; isStaff: boolean } 
         {t("nav.skip")}
       </a>
       <header className="site-header fixed inset-x-0 top-0 z-50 bg-brand text-white on-dark">
-        <div className="mx-auto site-bar flex h-14 max-w-[90rem] items-center gap-1.5 px-4 md:px-6 lg:h-[68px] xl:gap-3">
+        <div className="mx-auto site-bar flex h-14 max-w-[90rem] items-center gap-1.5 px-4 md:px-6 lg:h-[68px] lg:gap-4">
           <Link href={L("/")} className="mr-auto shrink-0" aria-label="TSUE STATION">
             <Wordmark tone="light" />
           </Link>
 
-          <nav ref={navRef} aria-label="Main" className="relative hidden xl:block" onPointerLeave={() => settle()} onPointerOver={(e) => settle((e.target as Element).closest("[data-nav]"))} onFocus={(e) => settle(e.target.closest("[data-nav]"))} onBlur={() => settle()}>
+          <nav ref={navRef} aria-label="Main" className="relative hidden lg:block" onPointerLeave={() => settle()} onPointerOver={(e) => settle((e.target as Element).closest("[data-nav]"))} onFocus={(e) => settle(e.target.closest("[data-nav]"))} onBlur={() => settle()}>
             <span ref={mark} role="presentation" className="pointer-events-none absolute bottom-0.5 left-0 h-0.5 rounded-full bg-accent opacity-0 transition-[transform,width,opacity] duration-500 ease-[var(--ease)]" />
-            <ul className="relative flex items-center gap-5 2xl:gap-7">
-              {nav.map((item) => (
+            <ul className="relative flex items-center gap-5 xl:gap-8">
+              {nav.map((item, n) => (
                 <li key={item.label} className="relative" onMouseEnter={() => item.children && setOpenMenu(item.label)} onMouseLeave={() => item.children && setOpenMenu(null)}>
                   {item.children ? (
                     <>
@@ -127,14 +130,15 @@ export function SiteHeader({ user }: { user: { name: string; isStaff: boolean } 
                         className={navClass}
                       >
                         {item.label}
-                        <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", openMenu === item.label && "rotate-180")} aria-hidden />
+                        <ChevronDown className={cn("h-3.5 w-3.5 transition-transform duration-300 ease-[var(--ease)]", openMenu === item.label && "rotate-180")} aria-hidden />
                       </button>
-                      <div inert={openMenu !== item.label} className={cn("absolute -left-4 top-full pt-3 transition-[opacity,transform] duration-300 ease-[var(--ease)]", openMenu === item.label ? "opacity-100" : "pointer-events-none -translate-y-2 opacity-0")}>
-                        <ul className="min-w-60 rounded-xl bg-white p-1.5 text-ink shadow-[0_24px_48px_-20px_rgb(6_36_81/0.5)]">
+                      <div inert={openMenu !== item.label} data-open={openMenu === item.label} className={cn("nav-menu", n >= nav.length - 2 ? "right-0" : "-left-4")}>
+                        <ul className="min-w-60 rounded-xl bg-white p-1.5 text-ink shadow-[0_24px_48px_-20px_rgb(6_36_81/0.5)] ring-1 ring-line">
                           {item.children.map((c, i) => (
-                            <li key={c.href + c.label} style={{ transitionDelay: openMenu === item.label ? `${i * 35}ms` : "0ms" }} className={cn("transition-[opacity,translate] duration-300 ease-[var(--ease)]", openMenu === item.label ? "opacity-100" : "-translate-y-1.5 opacity-0")}>
-                              <Link href={c.href} onClick={() => setOpenMenu(null)} className="block rounded-lg px-3 py-2 text-sm font-semibold transition-[background-color,padding,color] duration-200 hover:bg-tint hover:pl-5 hover:text-brand focus-visible:outline-brand">
+                            <li key={c.href + c.label} style={{ "--i": i } as React.CSSProperties}>
+                              <Link href={c.href} onClick={() => setOpenMenu(null)} aria-current={pathname === c.href ? "page" : undefined} className="nav-item">
                                 {c.label}
+                                <ArrowRight className="h-4 w-4" aria-hidden />
                               </Link>
                             </li>
                           ))}
@@ -160,26 +164,7 @@ export function SiteHeader({ user }: { user: { name: string; isStaff: boolean } 
 
           <div className="flex items-center gap-1.5">
             <LanguageSwitcher light />
-            {user ? (
-              <>
-                {user.isStaff ? (
-                  <Link href={L("/admin")} className="draw mx-1.5 hidden whitespace-nowrap py-1.5 text-sm font-medium 2xl:block">
-                    {t("nav.admin")}
-                  </Link>
-                ) : null}
-                <Link href={L("/dashboard")} className={cn(buttonVariants({ variant: "outline-light", size: "sm" }), "hidden sm:inline-flex")}>
-                  {t("nav.dashboard")}
-                </Link>
-              </>
-            ) : (
-              <Link href={L("/login")} className="draw mx-1.5 hidden whitespace-nowrap py-1.5 text-sm font-medium sm:block">
-                {t("nav.login")}
-              </Link>
-            )}
-            <Link data-magnetic="" href={L("/apply")} className={cn(buttonVariants({ variant: "white", size: "sm" }), "hidden whitespace-nowrap sm:inline-flex")}>
-              {t("nav.apply")}
-            </Link>
-            <button type="button" className="rounded-full p-2 hover:bg-white/10 xl:hidden" aria-label={t("nav.menu")} aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>
+            <button type="button" className="rounded-full p-2 hover:bg-white/10 lg:hidden" aria-label={t("nav.menu")} aria-expanded={mobileOpen} onClick={() => setMobileOpen(true)}>
               <Menu className="h-6 w-6" aria-hidden />
             </button>
           </div>
@@ -192,7 +177,7 @@ export function SiteHeader({ user }: { user: { name: string; isStaff: boolean } 
         aria-label={t("nav.menu")}
         inert={!mobileOpen}
         className={cn(
-          "on-dark fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-brand text-white transition-[clip-path,visibility] duration-500 ease-[var(--ease)] xl:hidden",
+          "on-dark fixed inset-0 z-[70] flex flex-col overflow-y-auto bg-brand text-white transition-[clip-path,visibility] duration-500 ease-[var(--ease)] lg:hidden",
           mobileOpen ? "visible [clip-path:inset(0_0_0_0)]" : "invisible [clip-path:inset(0_0_100%_0)]",
         )}
       >
@@ -227,15 +212,6 @@ export function SiteHeader({ user }: { user: { name: string; isStaff: boolean } 
               </li>
             ))}
           </ul>
-          <div className="mt-auto flex flex-col gap-3 pt-8">
-            <Link href={L("/apply")} onClick={close} className={buttonVariants({ variant: "white", size: "lg" })}>
-              {t("nav.apply")}
-            </Link>
-            <Link href={user ? L("/dashboard") : L("/login")} onClick={close} className={buttonVariants({ variant: "outline-light", size: "lg" })}>
-              {user ? t("nav.dashboard") : t("nav.login")}
-            </Link>
-            {user?.isStaff ? <Link href={L("/admin")} onClick={close} className="py-2 text-center text-sm font-semibold">{t("nav.admin")}</Link> : null}
-          </div>
         </nav>
       </div>
     </>

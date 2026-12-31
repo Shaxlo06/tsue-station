@@ -38,11 +38,11 @@ export function formatNumber(n: number | null | undefined, locale: Locale) {
   return new Intl.NumberFormat(intlLocale[locale]).format(n ?? 0);
 }
 
-const translit: Record<string, string> = { "‘": "", "’": "", "'": "", ʻ: "", ʼ: "" };
+const translit: Record<string, string> = { "‘": "", "’": "", "'": "", ʻ: "", ʼ: "", ş: "sh", ç: "ch" };
 export function slugify(input: string) {
   return input
     .toLowerCase()
-    .replace(/[‘’'ʻʼ]/g, (m) => translit[m] ?? "")
+    .replace(/[‘’'ʻʼşç]/g, (m) => translit[m] ?? "")
     .normalize("NFKD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9а-яё]+/g, "-")

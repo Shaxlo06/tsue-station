@@ -304,6 +304,15 @@ html[data-world] .world { opacity: 1; }
 @keyframes meridian-2 { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 .lang > button:is(:hover, [aria-expanded="true"]) .lang-meridian:not(.lang-second) { animation: meridian 1.5s linear infinite; }
 .lang > button:is(:hover, [aria-expanded="true"]) .lang-second { animation: meridian-2 1.5s linear infinite; }
+.nav-menu { position: absolute; top: 100%; z-index: 60; padding-top: 0.6rem; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.98); transform-origin: 50% 0; transition: opacity 0.22s, transform 0.35s var(--ease), visibility 0.22s; }
+.nav-menu[data-open="true"] { opacity: 1; visibility: visible; transform: none; }
+.nav-menu li { opacity: 0; translate: 0 -8px; transition: opacity 0.25s, translate 0.4s var(--ease); }
+.nav-menu[data-open="true"] li { opacity: 1; translate: 0 0; transition-delay: calc(var(--i) * 32ms); }
+.nav-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; border-radius: 0.5rem; padding: 0.5rem 0.75rem; font-size: 0.875rem; font-weight: 600; white-space: nowrap; transition: background-color 0.2s, color 0.2s, padding 0.3s var(--ease); }
+.nav-item > svg { opacity: 0; translate: -8px 0; transition: opacity 0.2s, translate 0.35s var(--ease); }
+.nav-item:is(:hover, :focus-visible) { background: var(--tint); color: var(--brand); padding-left: 1rem; }
+.nav-item:is(:hover, :focus-visible) > svg { opacity: 1; translate: 0 0; }
+.nav-item[aria-current] { color: var(--brand); }
 .lang-menu { position: absolute; right: 0; top: 100%; z-index: 60; padding-top: 0.6rem; opacity: 0; visibility: hidden; transform: translateY(-8px) scale(0.97); transform-origin: 90% 0; transition: opacity 0.22s, transform 0.35s var(--ease), visibility 0.22s; }
 .lang-menu[data-open="true"] { opacity: 1; visibility: visible; transform: none; }
 .lang-menu li { opacity: 0; translate: 0 -6px; transition: opacity 0.25s, translate 0.35s var(--ease); }

@@ -7,12 +7,12 @@ export const PRIVACY: Record<Locale, Doc> = {
   uz: {
     updated: "2026-12-17",
     sections: [
-      { h: "1. Umumiy qoidalar", p: ["Ushbu siyosat TSUE STATION platformasi (Toshkent davlat iqtisodiyot universiteti Inkubatsion markazi) foydalanuvchilarining shaxsiy ma’lumotlarini qanday yig‘ishi, saqlashi va ishlatishini tushuntiradi.", "Shaxsiy ma’lumotlar O‘zbekiston Respublikasining “Shaxsga doir ma’lumotlar to‘g‘risida”gi qonuniga muvofiq qayta ishlanadi."] },
-      { h: "2. Qanday ma’lumotlar yig‘iladi", p: ["Hisob ma’lumotlari: ism, elektron pochta, telefon, tashkilot, fakultet, lavozim.", "Ariza ma’lumotlari: loyiha tavsifi, jamoa, biznes-reja va yuklangan hujjatlar.", "Texnik ma’lumotlar: kirish vaqti, xavfsizlik jurnallari (parollar hech qachon ochiq holda saqlanmaydi)."] },
-      { h: "3. Maqsadlar", p: ["Arizalarni ko‘rib chiqish, ekspertiza, mentorlik va dasturlarni boshqarish.", "Ariza holati haqida xabar berish.", "Anonimlashtirilgan statistika va hisobotlar tayyorlash."] },
-      { h: "4. Maxfiylik va kirish huquqi", p: ["Ariza hujjatlari yopiq omborda saqlanadi va faqat vakolatli xodimlar, biriktirilgan ekspertlar hamda arizachining o‘ziga qisqa muddatli imzolangan havola orqali ochiladi.", "Loyiha ma’lumotlari saytda faqat administrator alohida tasdiqlagan ommaviy maydonlar doirasida e’lon qilinadi. Intellektual mulk avtomatik oshkor etilmaydi.", "Investorlarga loyiha ma’lumotlari faqat arizachining roziligi bilan beriladi."] },
-      { h: "5. Huquqlaringiz", p: ["Siz o‘z ma’lumotlaringizni ko‘rish, tuzatish va o‘chirishni so‘rash huquqiga egasiz. So‘rovlarni “Bog‘lanish” sahifasi orqali yuborishingiz mumkin."] },
-      { h: "6. O‘zgarishlar", p: ["Siyosat yangilanganda ushbu sahifadagi sana o‘zgaradi."] },
+      { h: "1. Umumiy qoidalar", p: ["Uşbu siyosat TSUE STATION platformasi (Toşkent davlat iqtisodiyot universiteti Inkubatsion markazi) foydalanuvçilarining şaxsiy ma’lumotlarini qanday yiḡişi, saqlaşi va işlatişini tuşuntiradi.", "Şaxsiy ma’lumotlar Ōzbekiston Respublikasining “Şaxsga doir ma’lumotlar tōḡrisida”gi qonuniga muvofiq qayta işlanadi."] },
+      { h: "2. Qanday ma’lumotlar yiḡiladi", p: ["Hisob ma’lumotlari: ism, elektron poçta, telefon, taşkilot, fakultet, lavozim.", "Ariza ma’lumotlari: loyiha tavsifi, jamoa, biznes-reja va yuklangan hujjatlar.", "Texnik ma’lumotlar: kiriş vaqti, xavfsizlik jurnallari (parollar heç qaçon oçiq holda saqlanmaydi)."] },
+      { h: "3. Maqsadlar", p: ["Arizalarni kōrib çiqiş, ekspertiza, mentorlik va dasturlarni boşqariş.", "Ariza holati haqida xabar beriş.", "Anonimlaştirilgan statistika va hisobotlar tayyorlaş."] },
+      { h: "4. Maxfiylik va kiriş huquqi", p: ["Ariza hujjatlari yopiq omborda saqlanadi va faqat vakolatli xodimlar, biriktirilgan ekspertlar hamda arizaçining ōziga qisqa muddatli imzolangan havola orqali oçiladi.", "Loyiha ma’lumotlari saytda faqat administrator alohida tasdiqlagan ommaviy maydonlar doirasida e’lon qilinadi. Intellektual mulk avtomatik oşkor etilmaydi.", "Investorlarga loyiha ma’lumotlari faqat arizaçining roziligi bilan beriladi."] },
+      { h: "5. Huquqlaringiz", p: ["Siz ōz ma’lumotlaringizni kōriş, tuzatiş va ōçirişni sōraş huquqiga egasiz. Sōrovlarni “Boḡlaniş” sahifasi orqali yuborişingiz mumkin."] },
+      { h: "6. Ōzgarişlar", p: ["Siyosat yangilanganda uşbu sahifadagi sana ōzgaradi."] },
     ],
   },
   en: {
@@ -98,11 +98,11 @@ export const TERMS: Record<Locale, Doc> = {
   uz: {
     updated: "2026-12-17",
     sections: [
-      { h: "1. Platformadan foydalanish", p: ["TSUE STATION — universitet innovatsion ekotizimi uchun raqamli platforma. Ro‘yxatdan o‘tish orqali siz ushbu shartlarga rozilik bildirasiz."] },
-      { h: "2. Arizachining majburiyatlari", p: ["Taqdim etilgan ma’lumotlar to‘g‘ri va to‘liq bo‘lishi kerak.", "Yuklangan materiallar uchinchi shaxslarning huquqlarini buzmasligi kerak."] },
-      { h: "3. Intellektual mulk", p: ["Loyiha va ilmiy ishlanmalar ustidagi huquqlar arizachida qoladi. Markaz ularni faqat ariza ko‘rib chiqish maqsadida ishlatadi."] },
-      { h: "4. Moliyaviy operatsiyalar", p: ["Platforma moliyaviy tranzaksiyalarni amalga oshirmaydi. Moliyalashtirish bo‘yicha kelishuvlar tomonlar o‘rtasida alohida rasmiylashtiriladi."] },
-      { h: "5. Javobgarlikni cheklash", p: ["Ariza topshirish dasturga qabul qilinish yoki moliyalashtirish kafolati emas."] },
+      { h: "1. Platformadan foydalaniş", p: ["TSUE STATION — universitet innovatsion ekotizimi uçun raqamli platforma. Rōyxatdan ōtiş orqali siz uşbu şartlarga rozilik bildirasiz."] },
+      { h: "2. Arizaçining majburiyatlari", p: ["Taqdim etilgan ma’lumotlar tōḡri va tōliq bōlişi kerak.", "Yuklangan materiallar uçinçi şaxslarning huquqlarini buzmasligi kerak."] },
+      { h: "3. Intellektual mulk", p: ["Loyiha va ilmiy işlanmalar ustidagi huquqlar arizaçida qoladi. Markaz ularni faqat ariza kōrib çiqiş maqsadida işlatadi."] },
+      { h: "4. Moliyaviy operatsiyalar", p: ["Platforma moliyaviy tranzaksiyalarni amalga oşirmaydi. Moliyalaştiriş bōyiça kelişuvlar tomonlar ōrtasida alohida rasmiylaştiriladi."] },
+      { h: "5. Javobgarlikni çeklaş", p: ["Ariza topşiriş dasturga qabul qiliniş yoki moliyalaştiriş kafolati emas."] },
     ],
   },
   en: {

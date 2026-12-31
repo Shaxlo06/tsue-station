@@ -25,7 +25,11 @@ Production: https://tsue-station.uz (fallback host https://tsue-station.vercel.a
 
 - Interface text goes into `messages/{uz,en,ru,zh-Hans,kk,ky,tg,kaa}.json` with identical keys (`npm run i18n:check`). Uzbek is
   the default locale and has no URL prefix. Client components import from `lib/i18n/translate.ts`, never `lib/i18n/messages.ts`
-  (all dictionaries). Uzbek Latin: ‘ in o‘/g‘, ’ for tutuq. Database texts are jsonb per locale and fall back (`fallbackLocales`).
+  (all dictionaries). Database texts are jsonb per locale and fall back (`fallbackLocales`).
+- Uzbek is written in the new Latin alphabet: ō ḡ ş ç (never o‘ g‘ sh ch), ’ for tutuq, always "startup", never "startap".
+  `lib/i18n/uzbek.ts` holds the rule and the exempt words (brands, foreign words; add new brands with sh/ch there). Database texts
+  are respelled when shown (`tr`, `modernIfUzbek`) and when saved in the admin; existing rows are not rewritten. Searches use `spellings`.
+- The navbar holds the logo, five sections and one globe, nothing else. Login, dashboard, admin and apply links live in the footer.
 - Never invent statistics, achievements, partners, contacts or dates. Unapproved content stays a draft.
 - Startup cards: `components/cards/startup-card.tsx` is shared by the site and the admin preview. The external link must
   stay a sibling of the stretched card link, never a child of it.

@@ -1,12 +1,12 @@
 {
   "meta": {
     "orgFull": "Tashkent mámleketlik ekonomika universitetiniń Inkubaciyalıq orayı",
-    "slogan": "Ideyadan startapqa.",
-    "description": "TSUE STATION — Tashkent mámleketlik ekonomika universiteti janındaǵı innovaciya, isbilermenlik hám startaplardı rawajlandırıw ekosisteması."
+    "slogan": "Ideyadan startupqa.",
+    "description": "TSUE STATION — Tashkent mámleketlik ekonomika universiteti janındaǵı innovaciya, isbilermenlik hám startuplardı rawajlandırıw ekosisteması."
   },
   "nav": {
     "home": "Bas bet",
-    "startups": "Startaplar",
+    "startups": "Startuplar",
     "programs": "Baǵdarlamalar",
     "events": "Ilajlar",
     "news": "Jańalıqlar",
@@ -127,13 +127,13 @@
   },
   "home": {
     "heroTitle1": "Ideyadan",
-    "heroTitle2": "startapqa",
-    "heroText": "TSUE STATION — Tashkent mámleketlik ekonomika universiteti janındaǵı innovaciya, isbilermenlik hám startaplardı rawajlandırıw ekosisteması.",
+    "heroTitle2": "startupqa",
+    "heroText": "TSUE STATION — Tashkent mámleketlik ekonomika universiteti janındaǵı innovaciya, isbilermenlik hám startuplardı rawajlandırıw ekosisteması.",
     "heroCta": "Arza beriw",
-    "heroCta2": "Startaplardı kóriw",
+    "heroCta2": "Startuplardı kóriw",
     "heroCaption": "Tashkent mámleketlik ekonomika universitetiniń imaratı",
     "featuredTitle": "TSUE STATIONda jaratılǵan",
-    "featuredText": "Universitet ekosistemasında rawajlanıp atırǵan startaplar menen tanısıń.",
+    "featuredText": "Universitet ekosistemasında rawajlanıp atırǵan startuplar menen tanısıń.",
     "featuredEmpty": "Maqullanıp, járiyalanǵan joybarlar usı jerde payda boladı.",
     "programsTitle": "Baǵdarlamalar",
     "programsText": "Ideyadan Demo Dayge shekem — joybarıńızdıń basqıshına say baǵdarlamanı tańlań.",
@@ -150,7 +150,7 @@
     "opportunitiesTitle": "Imkaniyatlar",
     "opportunitiesText": "Házir bar hám rejelestirilgen xızmetler bólek belgilengen.",
     "challengesTitle": "Tańlawlar",
-    "challengesText": "Dawam etip atırǵan hám jaqınlasıp kiyatırǵan startap tańlawları.",
+    "challengesText": "Dawam etip atırǵan hám jaqınlasıp kiyatırǵan startup tańlawları.",
     "mentorsTitle": "Mentorlar hám ekspertler",
     "mentorsText": "Joybarlarǵa baǵdar beretuǵın qánigeler.",
     "introTitle": "Universitettegi ideya bazarǵa usı jerden shıǵadı.",
@@ -158,16 +158,16 @@
     "introLink": "Oray haqqında",
     "firstTitle": "Bul jerde birinshi bolıp sizdiń startabıńız turıwı múmkin.",
     "firstText": "Joybarlar kórip shıǵılıp, maqullanǵannan keyin usı jerde járiyalanadı.",
-    "networkTitle": "Startap jalǵız óspeydi",
-    "orgsTitle": "Ózbekstannıń startap ekosisteması",
-    "orgsText": "Mámlekette innovaciyanı, isbilermenlikti hám startaplardı qollap-quwatlaytuǵın shólkemler.",
+    "networkTitle": "Startup jalǵız óspeydi",
+    "orgsTitle": "Ózbekstannıń startup ekosisteması",
+    "orgsText": "Mámlekette innovaciyanı, isbilermenlikti hám startuplardı qollap-quwatlaytuǵın shólkemler.",
     "orgsNote": "Dizim maǵlıwmat ushın berilgen hám TSUE STATION menen sheriklikti ańlatpaydı."
   },
   "streams": {
     "student": {
       "title": "Studentler",
       "items": [
-        "Studentlik startaplar",
+        "Studentlik startuplar",
         "Biznes-ideyalar",
         "Cifrlı ónimler",
         "Innovaciyalıq studentlik joybarlar",
@@ -181,7 +181,7 @@
         "Akademiyalıq innovaciyalar",
         "Universitettiń cifrlı transformaciyası",
         "Innovaciyalıq bilimlendiriw sheshimleri",
-        "Xızmetkerlerdiń startap baslamaları",
+        "Xızmetkerlerdiń startup baslamaları",
         "Ámeliy texnologiyalıq islenbeler"
       ],
       "cta": "Xızmetkerler joybarları"
@@ -190,7 +190,7 @@
       "title": "Izleniwshiler",
       "items": [
         "Ilimiy islenbeler",
-        "Izertlewge tiykarlanǵan startaplar",
+        "Izertlewge tiykarlanǵan startuplar",
         "Dissertaciyaǵa baylanıslı innovaciyalar",
         "Intellektual menshik hám patentler",
         "Texnologiyalar transferi"
@@ -276,7 +276,7 @@
     "commercialization": "Kommerciyalastırılǵan",
     "completed": "Juwmaqlanǵan",
     "archived": "Arxivlengen",
-    "active": "Aktiv startap"
+    "active": "Aktiv startup"
   },
   "appStatus": {
     "draft": "Qaralama",
@@ -305,7 +305,7 @@
     "applicant": "Arza beriwshi"
   },
   "projectCategories": {
-    "startup": "Startap",
+    "startup": "Startup",
     "business_idea": "Biznes-ideya",
     "digital_product": "Cifrlı ónim",
     "research_development": "Ilimiy islenbe",
@@ -326,7 +326,7 @@
     "masterclass": "Master-klass",
     "seminar": "Seminar",
     "investor_meeting": "Investor menen ushırasıw",
-    "startup_competition": "Startap tańlawı",
+    "startup_competition": "Startup tańlawı",
     "research_expo": "Ilimiy innovaciyalar kórgizbesi"
   },
   "partnerCategories": {
@@ -347,12 +347,12 @@
     "patent": "Patent yamasa gúwalıq"
   },
   "pages": {
-    "startupsTitle": "Startaplar",
+    "startupsTitle": "Startuplar",
     "startupsText": "TSUE STATION ekosistemasında maqullanıp, járiyalanǵan joybarlar katalogı.",
     "programsTitle": "Baǵdarlamalar",
     "programsText": "Inkubaciya, akseleraciya, kommerciyalastırıw hám sheriklik baǵdarlamaları.",
     "researchTitle": "Ilimiy islenbelerdi kommerciyalastırıw",
-    "researchText": "Izertlew nátiyjelerin ámeliy ónimlerge, patentlerge hám startaplarǵa aylandırıw jolı.",
+    "researchText": "Izertlew nátiyjelerin ámeliy ónimlerge, patentlerge hám startuplarǵa aylandırıw jolı.",
     "researchSteps": "Kommerciyalastırıw jolı",
     "researchStep1": "Ilimiy nátiyjeni anıqlaw hám intellektual menshikti bahalaw",
     "researchStep2": "Texnologiyalıq tayarlıq dárejesin anıqlaw",
@@ -374,7 +374,7 @@
     "eventsUpcoming": "Aldaǵı ilajlar",
     "eventsPast": "Ótken ilajlar",
     "competitionsTitle": "Tańlawlar",
-    "competitionsText": "Startaplar hám innovaciyalıq joybarlar tańlawları.",
+    "competitionsText": "Startuplar hám innovaciyalıq joybarlar tańlawları.",
     "newsTitle": "Jańalıqlar",
     "newsText": "TSUE STATION turmısındaǵı waqıyalar.",
     "aboutTitle": "Oray haqqında",
@@ -424,7 +424,7 @@
     "yourApplication": "Sizdiń arzańız",
     "loginToApply": "Arza beriw ushın kiriń",
     "alreadyApplied": "Siz bul tańlawǵa aldın arza bergensiz.",
-    "academyTitle": "Startap akademiyası",
+    "academyTitle": "Startup akademiyası",
     "academyText": "Isbilermenlik kónlikpeleri boyınsha oqıw baǵdarlamaları, master-klasslar hám seminarlar.",
     "academyPrograms": "Oqıw baǵdarlamaları",
     "academyEvents": "Master-klasslar hám seminarlar"
@@ -934,7 +934,7 @@
     "auditActor": "Paydalanıwshı",
     "auditObject": "Obyekt",
     "startup": {
-      "name": "Startap atı",
+      "name": "Startup atı",
       "supportingOrg": "Qollap-quwatlawshı shólkem",
       "short": "Qısqa táriyip",
       "full": "Tolıq táriyip",
@@ -946,7 +946,7 @@
       "moveUp": "Joqarıǵa jıljıtıw",
       "moveDown": "Tómenge jıljıtıw",
       "archive": "Arxivlew",
-      "featureNeedsPublish": "Aldın startaptı járiyalań"
+      "featureNeedsPublish": "Aldın startuptı járiyalań"
     },
     "ecosystem": {
       "shortName": "Qısqa atı",
@@ -1014,7 +1014,7 @@
       "text": "Bazar analizi, biznes-model hám dáslepki klientler menen islew."
     },
     "workspace": {
-      "title": "Startap jumıs maydanı",
+      "title": "Startup jumıs maydanı",
       "text": "Komandalar birge islep, ushırasıw ótkeretuǵın orın."
     },
     "networking": {
@@ -1093,7 +1093,7 @@
       "government": "Mámleketlik uyım",
       "support": "Qollap-quwatlaw shólkemi",
       "venture_fund": "Venchur fond",
-      "accelerator": "Akselerator hám startap orayı",
+      "accelerator": "Akselerator hám startup orayı",
       "other": "Basqa"
     },
     "partner": "Rásmiy sherik"
@@ -1125,19 +1125,19 @@
     }
   },
   "showcase": {
-    "previous": "Aldıńǵı startap",
-    "next": "Keyingi startap"
+    "previous": "Aldıńǵı startup",
+    "next": "Keyingi startup"
   },
   "campus": {
-    "hint": "Virtual kampus. Orındı tańlań: kamera jaqınlasadı, Enter menen ishke kiresiz. Ishinde strelkalar menen átirapqa qarań, + hám − menen jaqınlastırıń, Esc menen qaytıń. Bólmeler usınıs etilip atırǵan startap ortalıǵın kórsetedi.",
+    "hint": "Virtual kampus. Orındı tańlań: kamera jaqınlasadı, Enter menen ishke kiresiz. Ishinde strelkalar menen átirapqa qarań, + hám − menen jaqınlastırıń, Esc menen qaytıń. Bólmeler usınıs etilip atırǵan startup ortalıǵın kórsetedi.",
     "back": "Kampusqa qaytıw",
     "zones": {
       "university": "Universitet maydanı",
-      "workspace": "Studentler startap bólmesi",
+      "workspace": "Studentler startup bólmesi",
       "research": "Ilimiy-izertlew laboratoriyası",
       "mentorship": "Mentorlıq bólmesi",
       "technology": "Texnologiya laboratoriyası",
-      "competition": "Startap tańlawı zalı",
+      "competition": "Startup tańlawı zalı",
       "business": "Biznes ushırasıwlar bólmesi",
       "investment": "Investiciya bólmesi"
     },

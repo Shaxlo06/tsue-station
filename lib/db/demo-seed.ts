@@ -81,8 +81,8 @@ export function buildDemoSeed(): Tables {
 
   // programs (proposed categories, labelled demo)
   const programDefs: [string, ReturnType<typeof t3>, string, "open" | "upcoming" | "closed"][] = [
-    ["startup-incubation", t3("Startap inkubatsiya dasturi", "Startup Incubation Program", "Программа инкубации стартапов"), "incubation", "open"],
-    ["startup-acceleration", t3("Startap akseleratsiya dasturi", "Startup Acceleration Program", "Программа акселерации стартапов"), "acceleration", "upcoming"],
+    ["startup-incubation", t3("Startup inkubatsiya dasturi", "Startup Incubation Program", "Программа инкубации стартапов"), "incubation", "open"],
+    ["startup-acceleration", t3("Startup akseleratsiya dasturi", "Startup Acceleration Program", "Программа акселерации стартапов"), "acceleration", "upcoming"],
     ["research-commercialization", t3("Ilmiy ishlanmalarni tijoratlashtirish dasturi", "Research Commercialization Program", "Программа коммерциализации научных разработок"), "research", "open"],
     ["ai-digital", t3("Sun’iy intellekt va raqamli texnologiyalar", "Artificial Intelligence and Digital Technologies", "Искусственный интеллект и цифровые технологии"), "ai", "upcoming"],
     ["fintech-digital-economy", t3("FinTech va raqamli iqtisodiyot", "FinTech and Digital Economy", "FinTech и цифровая экономика"), "fintech", "upcoming"],
@@ -272,7 +272,7 @@ export function buildDemoSeed(): Tables {
       is_demo: true,
     }),
   );
-  add("competitions", { slug: "demo-startap-tanlovi", title: t3("Demo startap tanlovi", "Demo startup competition", "Демо-конкурс стартапов"), summary: t3("Namunaviy tanlov.", "Sample competition.", "Пример конкурса."), description: t3("Demo maqsadida.", "For demo purposes.", "Для демонстрации."), prize: t3("Mentorlik va inkubatsiya joyi (namuna)", "Mentorship and incubation seat (sample)", "Менторство и место в инкубаторе (пример)"), cover_url: null, registration_deadline: daysFromNow(25).slice(0, 10), starts_at: daysFromNow(30), ends_at: daysFromNow(32), status: "published", publish_at: null, is_demo: true });
+  add("competitions", { slug: "demo-startup-tanlovi", title: t3("Demo startup tanlovi", "Demo startup competition", "Демо-конкурс стартапов"), summary: t3("Namunaviy tanlov.", "Sample competition.", "Пример конкурса."), description: t3("Demo maqsadida.", "For demo purposes.", "Для демонстрации."), prize: t3("Mentorlik va inkubatsiya joyi (namuna)", "Mentorship and incubation seat (sample)", "Менторство и место в инкубаторе (пример)"), cover_url: null, registration_deadline: daysFromNow(25).slice(0, 10), starts_at: daysFromNow(30), ends_at: daysFromNow(32), status: "published", publish_at: null, is_demo: true });
   const newsDefs = ["Demo yangilik: platforma sinov rejimida", "Demo yangilik: arizalar qabuli namunasi", "Demo yangilik: mentorlik uchrashuvi namunasi"];
   newsDefs.forEach((title, i) =>
     add("news", {

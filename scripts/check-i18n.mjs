@@ -2,6 +2,7 @@
 // and keys whose structure differs between the languages.
 import fs from "node:fs";
 import path from "node:path";
+import { modernUzbek } from "../lib/i18n/uzbek.ts";
 
 const root = process.cwd();
 const load = (l) => JSON.parse(fs.readFileSync(path.join(root, "messages", `${l}.json`), "utf8"));
@@ -50,7 +51,9 @@ for (const l of locales) {
   for (const k of Object.keys(F.uz)) if (k in F[l] && vars(F[l][k]) !== vars(F.uz[k])) parity.push(`${l} other placeholders in ${k}`);
   for (const k of Object.keys(F[l])) if (!(k in F.uz)) parity.push(`${l} extra ${k}`);
 }
-// Uzbek and Karakalpak Latin: o‘ g‘ take U+2018, the tutuq belgisi is U+2019; nothing else may stand in for them.
+// Uzbek is written in the alphabet of lib/i18n/uzbek.ts (ō ḡ ş ç, "startup"); the tutuq belgisi is U+2019 in both languages.
+for (const [k, v] of Object.entries(F.uz)) if ([v].flat().some((x) => modernUzbek(x) !== x)) parity.push(`uz old spelling in ${k}`);
+for (const l of locales) for (const [k, v] of Object.entries(F[l])) if (/startap/i.test(String(v))) parity.push(`${l} "startap" in ${k}`);
 for (const l of ["uz", "kaa"]) for (const [k, v] of Object.entries(F[l])) if (/['`ʻʼ´]|[oOgG]’(?=[a-z])/.test(String(v))) parity.push(`${l} apostrophe in ${k}`);
 console.log(`missing (${missing.size}):`);
 for (const [k, f] of [...missing].sort()) console.log(`  ${k}  <- ${f}`);

@@ -25,7 +25,7 @@ const UNIVERSITY = {
 };
 
 /** Structure of the stationf.co footer (identity, link groups, sites, newsletter, legal bar) in the TSUE colour. On the homepage the aircraft lands on its logo. */
-export async function SiteFooter({ locale }: { locale: Locale }) {
+export async function SiteFooter({ locale, account }: { locale: Locale; account: "user" | "staff" | null }) {
   const t = getT(locale);
   const [{ contact, social }, custom] = await Promise.all([getSiteSettings(), getContentSection<FooterContent>("footer")]);
   const L = (p: string) => localePath(locale, p);
@@ -73,7 +73,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
             ) : null}
           </div>
           <nav aria-label={t("footer.explore")} className="above">
-            {group([[t("nav.startups"), "/startups", true], [t("nav.apply"), "/apply"], [t("nav.programs"), "/programs", true], [t("nav.academy"), "/academy"], [t("nav.research"), "/research"]])}
+            {group([[t("nav.startups"), "/startups", true], [t("nav.apply"), "/apply"], account ? [t("nav.dashboard"), "/dashboard"] : [t("nav.login"), "/login"], ...(account === "staff" ? [[t("nav.admin"), "/admin"] as [string, string]] : []), [t("nav.programs"), "/programs", true], [t("nav.academy"), "/academy"], [t("nav.research"), "/research"]])}
           </nav>
           <nav aria-label={t("footer.community")} className="above">
             {group([[t("nav.events"), "/events", true], [t("nav.challenges"), "/competitions"], [t("nav.news"), "/news", true], [t("nav.mentors"), "/mentors"], [t("nav.investors"), "/investors"], [t("nav.partners"), "/partners"]])}

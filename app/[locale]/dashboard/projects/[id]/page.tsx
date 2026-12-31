@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { modernIfUzbek } from "@/lib/i18n/uzbek";
 import { notFound } from "next/navigation";
 import { PageTitle } from "@/components/app/app-shell";
 import { ActionButton } from "@/components/app/action-button";
@@ -92,7 +93,7 @@ export default async function ProjectDetail({ params, searchParams }: PageProps<
               <div><dt className="text-muted">{t("apply.industry")}</dt><dd>{app.industry_code ? t(`industries.${app.industry_code}`) : "—"}</dd></div>
               <div><dt className="text-muted">{t("apply.currentStage")}</dt><dd>{app.current_stage ? t(`stages.${app.current_stage}`) : "—"}</dd></div>
               <div><dt className="text-muted">{t("admin.submittedAt")}</dt><dd>{formatDateTime(app.submitted_at, locale)}</dd></div>
-              <div className="sm:col-span-2"><dt className="text-muted">{t("apply.summary")}</dt><dd className="whitespace-pre-line">{app.summary ?? "—"}</dd></div>
+              <div className="sm:col-span-2"><dt className="text-muted">{t("apply.summary")}</dt><dd className="whitespace-pre-line">{app.summary ? modernIfUzbek(app.summary) : "—"}</dd></div>
             </dl>
           </Card>
           <Card className="p-6">

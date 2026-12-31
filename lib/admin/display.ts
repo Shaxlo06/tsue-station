@@ -1,3 +1,4 @@
+import { modernIfUzbek } from "@/lib/i18n/uzbek";
 import { tr, type TFunction } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/config";
 import type { FieldDef } from "./resources";
@@ -20,7 +21,7 @@ export function displayValue(field: FieldDef | undefined, value: unknown, t: TFu
     case "select":
       return field.optionsPrefix && t.has(`${field.optionsPrefix}.${value}`) ? t(`${field.optionsPrefix}.${value}`) : String(value);
     case "tags":
-      return Array.isArray(value) ? value.join(", ") : String(value);
+      return Array.isArray(value) ? modernIfUzbek(value.join(", ")) : String(value);
     case "number":
       return formatNumber(Number(value), locale);
     default:

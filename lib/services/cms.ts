@@ -7,6 +7,8 @@ import { can } from "@/lib/auth/permissions";
 import type { FieldDef, ResourceDef } from "@/lib/admin/resources";
 import type { SessionUser } from "@/lib/types";
 import { localizedField } from "@/lib/i18n/config";
+import { modernUzbek, spellings } from "@/lib/i18n/uzbek";
+import { tr } from "@/lib/i18n/translate";
 import { slugify } from "@/lib/utils";
 import { IMAGE_TYPES } from "@/lib/constants";
 import { uploadPublicImage } from "@/lib/storage";
@@ -30,15 +32,15 @@ export async function listResource(actor: SessionUser, def: ResourceDef, opts: {
     else query = query.eq("is_published", false).eq("is_archived", opts.status === "archived");
   }
   if (opts.q && def.searchCols?.length) {
-    const q = sanitizeLike(opts.q);
-    query = query.or(def.searchCols.map((c) => `${c}.ilike.%${q}%`).join(","));
+    const words = spellings(sanitizeLike(opts.q));
+    query = query.or(def.searchCols.flatMap((c) => words.map((q) => `${c}.ilike.%${q}%`)).join(","));
   }
   const { data, count } = await query.order(def.orderBy.col, { ascending: def.orderBy.ascending }).range((page - 1) * pageSize, page * pageSize - 1);
   let rows = ((data ?? []) as Row[]).map((r) => withVirtual(def, r));
   // i18n title search (jsonb) is filtered in memory for simplicity on small content tables
   if (opts.q && !def.searchCols?.length) {
-    const q = opts.q.toLowerCase();
-    rows = rows.filter((r) => JSON.stringify(r[def.titleField] ?? "").toLowerCase().includes(q));
+    const q = opts.q.toLowerCase(), modern = modernUzbek(opts.q).toLowerCase();
+    rows = rows.filter((r) => { const title = JSON.stringify(r[def.titleField] ?? ""); return title.toLowerCase().includes(q) || modernUzbek(title).toLowerCase().includes(modern); });
   }
   return { rows, total: count ?? rows.length, page, pageSize };
 }
@@ -72,7 +74,7 @@ export async function relationOptions(def: ResourceDef) {
     const { data } = await adminDb().from(table).select(`${value},${label}`).limit(500);
     return ((data ?? []) as unknown as Row[]).map((r) => {
       const l = r[label];
-      return { value: String(r[value]), label: l && typeof l === "object" ? (l as Record<string, string>).uz || (l as Record<string, string>).en || "—" : String(l ?? "—") };
+      return { value: String(r[value]), label: l && typeof l === "object" ? tr(l as Record<string, string>, "uz") || "—" : label === "name_uz" ? modernUzbek(String(l ?? "—")) : String(l ?? "—") };
     }).sort((a, b) => a.label.localeCompare(b.label));
   }));
   return Object.fromEntries(fields.map((f, i) => [f.name, lists[i]]));
@@ -219,7 +221,7 @@ async function fieldValue(field: FieldDef, form: FormData, row: Row, errors: Rec
     default: {
       const v = raw(field.name);
       if (!v) return field.required ? fail("validation.required") : null;
-      return v.slice(0, field.type === "textarea" ? 20000 : 500);
+      return (field.name.endsWith("_uz") ? modernUzbek(v) : v).slice(0, field.type === "textarea" ? 20000 : 500);
     }
   }
 }

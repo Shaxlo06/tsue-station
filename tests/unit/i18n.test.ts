@@ -29,7 +29,7 @@ describe("i18n", () => {
 
   it("interpolates variables and falls back to Uzbek, then to the key", () => {
     const t = createT({ ...en, dashboard: { ...en.dashboard, welcome: undefined } } as never, uz);
-    expect(t("dashboard.welcome", { name: "Ali" })).toBe("Xush kelibsiz, Ali");
+    expect(t("dashboard.welcome", { name: "Ali" })).toBe("Xuş kelibsiz, Ali");
     expect(t("does.not.exist")).toBe("does.not.exist");
   });
 
@@ -67,7 +67,7 @@ describe("i18n", () => {
   });
 
   it("contains the official slogans", () => {
-    expect(uz.meta.slogan).toBe("G‘oyadan startap sari.");
+    expect(uz.meta.slogan).toBe("Ḡoyadan startup sari.");
     expect(en.meta.slogan).toBe("Where Ideas Become Reality.");
   });
 });
