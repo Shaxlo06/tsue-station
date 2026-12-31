@@ -1,5 +1,6 @@
-import { BackSide, BoxGeometry, Color, FrontSide, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFShadowMap, Scene, Vector2, Vector3, WebGLRenderer, type DirectionalLight, type WebGLRenderTarget } from "three";
+import { BackSide, BoxGeometry, Color, FrontSide, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFShadowMap, Scene, Vector2, WebGLRenderer, type DirectionalLight, type WebGLRenderTarget } from "three";
 import { createAircraft } from "./aircraft";
+import { craftSpot } from "./craft-spot";
 import { breathe } from "./kit";
 import { reflectionsOf, skylight } from "./sky";
 import { SCENES, createExhibition, type Diorama, type Exhibit } from "./scenes";
@@ -102,31 +103,6 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
     aircraft.measure();
   };
 
-  // ---- the campus: whatever the aircraft flies over (or the visitor points at) comes to life
-  const campus = document.querySelector<HTMLElement>("[data-campus]"), pin = campus?.querySelector<HTMLElement>("[data-pin]");
-  const links = campus ? [...campus.querySelectorAll<HTMLElement>("[data-area]")] : [];
-  let pointed: string | null = null, active: string | null = null, since = -9;
-  const point = (e: Event) => { pointed = e.type === "pointerleave" || e.type === "focusout" ? null : (e.target as Element).closest<HTMLElement>("[data-area]")?.dataset.area ?? null; };
-  for (const type of ["pointerover", "pointerleave", "focusin", "focusout"]) campus?.addEventListener(type, point);
-  const flat = new Vector3();
-  const visit = (spot: Spot, time: number) => {
-    const { anchors, camera } = spot.diorama!;
-    const r = spot.box.getBoundingClientRect(), craft = aircraft.position;
-    const place = (key: string) => { flat.copy(anchors![key]).project(camera); return [(flat.x * 0.5 + 0.5) * r.width, (0.5 - flat.y * 0.5) * r.height]; };
-    let next = active, best = r.width * 0.19;
-    for (const key of Object.keys(anchors!)) { const [x, y] = place(key), d = Math.hypot(r.left + x - craft.x, r.top + y - craft.y); if (d < best) { best = d; next = key; } }
-    if (next === active && time - since > 3.4 && links.length) next = links[(links.findIndex((l) => l.dataset.area === active) + 1) % links.length].dataset.area!; // it stands still: go round
-    if (pointed) next = pointed;
-    if (next !== active && (pointed || time - since > 0.7)) {
-      active = next;
-      since = time;
-      spot.diorama!.activate?.(active);
-      for (const l of links) l.toggleAttribute("data-on", l.dataset.area === active);
-      if (pin) pin.textContent = links.find((l) => l.dataset.area === active)?.dataset.title ?? "";
-    }
-    if (pin && active) { const [x, y] = place(active); pin.style.transform = `translate(${Math.min(r.width - 70, Math.max(70, x)).toFixed(1)}px, ${Math.max(26, y).toFixed(1)}px) translate(-50%, -100%)`; pin.dataset.on = ""; }
-  };
-
   const look = new Vector2(), aim = new Vector2();
   const onMove = (e: PointerEvent) => { if (e.pointerType === "mouse") { aim.set((e.clientX / window.innerWidth) * 2 - 1, (e.clientY / window.innerHeight) * 2 - 1); } };
   window.addEventListener("pointermove", onMove, { passive: true });
@@ -152,7 +128,6 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
     s.pen.drawImage(canvas, 0, canvas.height - height, width, height, 0, 0, width, height);
     if (!s.drawn) s.box.dataset.live = "";
     s.drawn = now;
-    if (s.name === "campus") visit(s, time);
   };
 
   // ---- frame
@@ -189,6 +164,7 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
       }
     }
     aircraft.update(dt);
+    Object.assign(craftSpot, aircraft.position, { on: true });
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, canvas.width / ratio, canvas.height / ratio);
     renderer.clear();
@@ -223,6 +199,7 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
     },
     dispose() {
       gone = true;
+      craftSpot.on = false;
       cancelAnimationFrame(raf);
       window.clearTimeout(queued);
       watcher.disconnect();
@@ -232,7 +209,6 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
       window.clearTimeout(settled);
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("ts-scene", onStage);
-      for (const type of ["pointerover", "pointerleave", "focusin", "focusout"]) campus?.removeEventListener(type, point);
       aircraft.dispose();
       for (const s of spots) {
         delete s.box.dataset.live;

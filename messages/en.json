@@ -1127,5 +1127,20 @@
   "showcase": {
     "previous": "Previous startup",
     "next": "Next startup"
+  },
+  "campus": {
+    "hint": "Virtual campus. Choose a place and the camera moves closer; press Enter to go inside. Inside, look around with the arrow keys, zoom with + and −, and return with Esc. The rooms show a proposed startup environment.",
+    "back": "Back to the campus",
+    "zones": {
+      "university": "University square",
+      "workspace": "Student startup workspace",
+      "research": "Research laboratory",
+      "mentorship": "Mentorship room",
+      "technology": "Technology laboratory",
+      "competition": "Startup competition hall",
+      "business": "Business meeting room",
+      "investment": "Investment room"
+    },
+    "credit": "Campus plan: © OpenStreetMap contributors"
   }
 }

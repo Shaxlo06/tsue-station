@@ -1,0 +1,35 @@
+Virtual campus of TSUE STATION: sources and licences
+
+PEOPLE AND MOVEMENTS (people/*.glb, moves.glb)
+Microsoft Rocketbox Avatar Library, https://github.com/microsoft/Microsoft-Rocketbox
+Copyright (c) Microsoft Corporation. MIT License (below). Reduced and compressed for the web.
+The people are generic library models. They do not depict students or staff of the university.
+
+FURNITURE, PLANTS, TREES, SKY (props/*.glb, tree-*.webp, sky.*)
+Poly Haven, https://polyhaven.com, CC0 1.0 (public domain): SchoolChair_01, circuit_board, desk_lamp_arm_01, dining_chair_02,
+drawer_cabinet, industrial_microscope, mid_century_lounge_chair, modern_arm_chair_01, modern_coffee_table_01,
+modern_wooden_cabinet, potted_plant_01, potted_plant_02, retro_multimeter, sofa_02, tree_small_02, island_tree_02,
+kloofendal_48d_partly_cloudy_puresky. Reduced and compressed for the web.
+
+PLAN OF THE CAMPUS (plan.json)
+Outlines of buildings, roads, paths and lawns: (c) OpenStreetMap contributors, Open Database License 1.0,
+https://www.openstreetmap.org/copyright. plan.json is a derived database and is offered under the same licence.
+The positions of single trees are not from OpenStreetMap: they are filled in by scripts/plan-campus.mjs.
+
+DECODER (components/campus/meshopt-decoder.js)
+meshoptimizer, Copyright (c) 2016-2026 Arseny Kapoulkine. MIT License (below).
+
+WHAT IS REAL AND WHAT IS NOT
+Position and outline of the buildings follow the map. The facade of the main tower is modelled after a photograph.
+All other facades are neutral, and the furnished rooms are proposed startup environments, not existing facilities.
+
+MIT License
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation
+files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy,
+modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the
+Software is furnished to do so, subject to the following conditions:
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES
+OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE
+LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN
+CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.

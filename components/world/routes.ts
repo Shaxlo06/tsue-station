@@ -20,8 +20,8 @@ export type Leg = Mood & { name: string; tracks: Track[]; pace: number; rest: nu
 
 const LIGHT: Mood = { air: "#e8f0f9", dark: 0, shadow: 1 }, DEEP: Mood = { air: "#0a2a5e", dark: 1, shadow: 0 }, BLUE: Mood = { air: "#1c5aa6", dark: 1, shadow: 0.35 };
 
-/** Threads its way between the hubs: in front of one, behind the tower, in front of the next. */
-const CAMPUS: P[] = [[1.02, 0.02, 60], [0.86, 0.2, 330], [0.66, 0.36, 150], [0.5, 0.3, -330], [0.26, 0.2, -420], [0.04, 0.34, -60], [0.16, 0.62, 330], [0.42, 0.74, 420], [0.72, 0.66, 180], [0.9, 0.4, -330], [0.74, 0.08, -640], [0.94, -0.12, -420]];
+/** Over the campus: in from the horizon on the left, low past the visitor above the lawns, a wide turn and out again to the right. */
+const CAMPUS: P[] = [[-0.06, 0.1, -900], [0.1, 0.2, -420], [0.3, 0.44, -60], [0.56, 0.6, 60], [0.84, 0.44, -60], [1.02, 0.24, -420], [0.92, 0.08, -900], [0.76, 0.07, -1300], [0.9, 0.2, -640], [0.8, 0.4, -100], [0.52, 0.52, 40], [0.2, 0.42, -60], [0.0, 0.26, -420]];
 /** Climbs in a spiral around the launch tower, then leaves in a wide descending arc. */
 const LAUNCH: P[] = [[0.16, 0.8, 120], [0.5, 0.82, 380], [0.86, 0.7, 60], [0.72, 0.5, -360], [0.26, 0.42, -330], [0.12, 0.34, 100], [0.5, 0.24, 360], [0.86, 0.12, 60], [0.66, -0.02, -380], [0.1, -0.02, -760], [-0.22, 0.3, -560], [-0.1, 0.66, -160]];
 /** A flyby: long and close along the exhibits, a wide turn, and the way back far behind them. */
@@ -98,7 +98,7 @@ export class Route {
       if (el.matches("[data-hero]")) {
         const leg = add(el, el, "hero", [], { air: "#5b86b8", dark: 1, shadow: 0 }, { rest: 0, reach: 0.42 });
         leg.tracks = [this.hero(vw, vh, k, small, world)];
-      } else if (find("[data-scene=campus]")) add(el, find("[data-scene=campus]")!, "campus", [CAMPUS], LIGHT);
+      } else if (find("[data-campus]")) add(el, find("[data-campus]")!, "campus", [CAMPUS], { air: "#b4cbe4", dark: 0.7, shadow: 0 }, { reach: 0.2 });
       else if (find("[data-scene=launch]")) add(el, find("[data-scene=launch]")!, "launch", [LAUNCH], LIGHT, { pace: 0.94 });
       else if (find("[data-scene=exhibit]")) add(el, find("[data-scene=exhibit]")!, "exhibit", [EXHIBIT], LIGHT, { pace: 1.12 });
       else if (el.matches("[data-journey]")) {

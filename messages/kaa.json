@@ -1127,5 +1127,20 @@
   "showcase": {
     "previous": "Aldıńǵı startap",
     "next": "Keyingi startap"
+  },
+  "campus": {
+    "hint": "Virtual kampus. Orındı tańlań: kamera jaqınlasadı, Enter menen ishke kiresiz. Ishinde strelkalar menen átirapqa qarań, + hám − menen jaqınlastırıń, Esc menen qaytıń. Bólmeler usınıs etilip atırǵan startap ortalıǵın kórsetedi.",
+    "back": "Kampusqa qaytıw",
+    "zones": {
+      "university": "Universitet maydanı",
+      "workspace": "Studentler startap bólmesi",
+      "research": "Ilimiy-izertlew laboratoriyası",
+      "mentorship": "Mentorlıq bólmesi",
+      "technology": "Texnologiya laboratoriyası",
+      "competition": "Startap tańlawı zalı",
+      "business": "Biznes ushırasıwlar bólmesi",
+      "investment": "Investiciya bólmesi"
+    },
+    "credit": "Kampus rejesi: © OpenStreetMap qatnasıwshıları"
   }
 }

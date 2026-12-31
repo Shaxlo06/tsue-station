@@ -1,8 +1,8 @@
 import {
-  CatmullRomCurve3, DirectionalLight, Group, HemisphereLight, MathUtils, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, Texture, TextureLoader, Vector2, Vector3,
+  DirectionalLight, Group, HemisphereLight, MathUtils, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, Texture, TextureLoader, Vector2, Vector3,
 } from "three";
-import { C, Kit, armchair, breathe, chair, cup, desk, laptop, make, monitor, papers, phone, picture, plant, printer3d, roundTable, rug, tree, wallScreen, whiteboard, type V3 } from "./kit";
-import { Place, business, idea, incubation, investment, mentorship, networking, pilot, preparation, prototype, ringLight, spark, team, technology, workspace } from "./rooms";
+import { C, Kit, breathe, laptop, make, phone, picture, plant, type V3 } from "./kit";
+import { Place, business, idea, incubation, investment, mentorship, networking, pilot, preparation, prototype, ringLight, team, technology, workspace } from "./rooms";
 
 /**
  * Every 3D picture of the page is a Diorama: its own little scene, drawn by the one renderer of world.ts and copied into
@@ -15,7 +15,6 @@ export interface Diorama {
   update(time: number, dt: number, look: Vector2, progress: number): void;
   /** Named points of the scene, used by the aircraft and by labels. */
   anchors?: Record<string, Vector3>;
-  activate?(key: string | null): void;
   setStage?(position: number): void;
   show?(index: number): void;
   dispose?(): void;
@@ -59,124 +58,6 @@ const single = (build: () => Place, frame: Partial<Frame> = {}) => (): Diorama =
   s.scene.add(place.root);
   return { scene: s.scene, camera: s.camera, update(time, _dt, look, progress) { place.update(time); s.aim(time, look, progress); } };
 };
-
-// ------------------------------------------------------------------ the innovation campus
-/** The main building of the university after its photograph: stone frame, blue glass between ribs, brown portal and stairs. */
-function tower(k: Kit) {
-  const stone = "#d9d0c0", ribs = "#cfc6b6";
-  k.box(4.6, 0.3, 3.4, [0, 0.15, 0], "#b9b2a5", { soft: 0.04 }).box(3.5, 6.6, 2.3, [0, 3.55, 0], "#2f7fc4", { soft: 0.02 });
-  for (const x of [-1, 1]) k.box(0.55, 7.1, 2.6, [x * 1.72, 3.7, 0], stone, { soft: 0.03 });
-  k.box(3.99, 0.5, 2.6, [0, 7.15, 0], stone, { soft: 0.03 });
-  for (let i = 0; i < 6; i++) k.box(0.075, 5.6, 0.09, [-1.15 + i * 0.46, 4.05, 1.18], ribs);
-  for (let r = 0; r < 11; r++) for (let i = 0; i < 7; i++) k.box(0.37, 0.4, 0.02, [-1.38 + i * 0.46, 1.62 + r * 0.5, 1.155], ["#3f94da", "#2a72b8", "#5fb0ec", "#2f7fc4", "#1f63a6"][(r * 3 + i * 5) % 5], { skin: (r * 7 + i * 3) % 11 ? "metal" : "glow" });
-  k.box(2.9, 0.42, 1.1, [0, 1.42, 1.55], "#8a4f36", { soft: 0.03 }).box(1.5, 0.12, 0.03, [0, 1.42, 2.12], "#e0b458", { skin: "metal" });
-  for (const x of [-1, 1]) k.box(0.32, 1.3, 1, [x * 1.28, 0.75, 1.55], "#8a4f36", { soft: 0.02 });
-  k.box(2.1, 0.95, 0.04, [0, 0.75, 1.2], "#21405f", { skin: "metal" });
-  for (let i = 0; i < 5; i++) k.box(2.9, 0.075, 0.24, [0, 0.33 - i * 0.075, 2.05 + i * 0.24], "#a4644a");
-}
-
-/** A roofless pavilion: floor, back wall, glass sides. The furniture inside is seen from above. */
-function pavilion(k: Kit, w: number, d: number, floor: string, wall: string) {
-  k.box(w, 0.2, d, [0, 0.1, 0], "#dfe5ea", { soft: 0.05 }).box(w - 0.24, 0.03, d - 0.24, [0, 0.205, 0], floor);
-  k.box(w - 0.1, 1.5, 0.09, [0, 0.95, -d / 2 + 0.09], wall, { soft: 0.02 }).box(0.09, 1.5, d - 0.14, [-w / 2 + 0.09, 0.95, 0], wall, { soft: 0.02 });
-  k.box(0.04, 0.85, d - 0.2, [w / 2 - 0.09, 0.62, 0], C.glass, { skin: "glass" }).box(0.05, 0.04, d - 0.2, [w / 2 - 0.09, 1.06, 0], C.white);
-}
-
-type Area = { key: string; at: V3; turn?: number; top: number; build: (k: Kit, p: Place) => void; size: [number, number] };
-const up = 0.22;
-const AREAS: Area[] = [
-  { key: "university", at: [0, 0, -4.4], top: 7.7, size: [5, 5.4], build: (k, p) => { tower(k); const w = p.someone(0, "walk", "walk", [0, 0, 3.6], 0); p.moving(new Group(), (t) => { const u = (t * 0.07) % 1; w.group.position.z = 3.4 + (u < 0.5 ? u : 1 - u) * 3; w.group.rotation.y = u < 0.5 ? 0 : Math.PI; }); } },
-  { key: "students", at: [-1.1, 0, 3.7], top: 2, size: [5.2, 3.4], build: (k, p) => {
-    k.box(5, 0.1, 3.2, [0, 0.05, 0], "#cbb48f", { soft: 0.05 });
-    for (const x of [-1.25, 1.2]) { roundTable(k, [x, 0.1, 0.1], 0.62, 0.74, C.oak); laptop(k, x < 0 ? "design" : "code", [x, 0.85, 0.2], 0.2); cup(k, [x + 0.3, 0.85, -0.1], C.orange); }
-    p.seated(k, 2, "type", [-1.25, 0.1, 1], Math.PI, C.emerald); p.seated(k, 1, "talk", [-2.15, 0.1, 0], Math.PI / 2, C.emerald); p.seated(k, 5, "listen", [-0.4, 0.1, -0.2], -Math.PI / 2 - 0.2, C.emerald);
-    p.seated(k, 7, "type", [1.2, 0.1, 1], Math.PI, C.amber); p.someone(3, "stand", "talk", [2.05, 0.1, -0.35], -1.9); p.someone(0, "stand", "hold", [0.75, 0.1, -0.75], 0.5);
-    k.tube(1.15, 0.05, 0.4, [-1.25, 2.35, 0.1], "#e9b24c", { sides: 8 }).tube(0.03, 0.03, 2.3, [-1.25, 1.2, 0.1], C.white);
-  } },
-  { key: "research", at: [-7, 0, -3.3], top: 2.2, size: [4.4, 3.6], build: (k, p) => {
-    pavilion(k, 4.4, 3.6, "#d8dfe6", "#d5e4f1");
-    desk(k, [0, up, -1.05], 0, 3.2, 0.7, C.white); monitor(k, "chart", [-1, up + 0.76, -1.15]);
-    for (let i = 0; i < 5; i++) k.tube(0.05, 0.07, 0.2, [-0.2 + i * 0.22, up + 0.86, -1.05], [C.emerald, C.amber, C.violet, C.sky, C.red][i], { skin: "glass" }).tube(0.045, 0.065, 0.1, [-0.2 + i * 0.22, up + 0.81, -1.05], [C.emerald, C.amber, C.violet, C.sky, C.red][i]);
-    k.tube(0.07, 0.1, 0.05, [1.3, up + 0.79, -1], C.dark).tube(0.03, 0.03, 0.3, [1.3, up + 0.95, -1.05], C.silver, { skin: "metal" }).tube(0.04, 0.05, 0.25, [1.3, up + 1.05, -0.97], C.dark, { turn: [0.5, 0, 0] });
-    p.someone(6, "stand", "write", [0.35, up, -0.25], Math.PI); desk(k, [0.4, up, 0.9], 0, 2, 0.8, C.white); printer3d(k, [0.95, up + 0.76, 0.85]); p.someone(5, "stand", "hold", [-1, up, 0.75], Math.PI / 2); plant(k, [-1.75, up, 1.3], 0.9);
-  } },
-  { key: "programs", at: [7, 0, -3.3], top: 2.2, size: [4.8, 3.6], build: (k, p) => {
-    pavilion(k, 4.8, 3.6, "#d9bd92", "#dbe7da");
-    for (const x of [-1.05, 1.05]) { desk(k, [x, up, -0.15], 0, 1.7, 0.95, C.oakLight); p.seated(k, x < 0 ? 2 : 3, "type", [x, up, -0.95], 0, C.amber); laptop(k, "code", [x, up + 0.76, -0.35], Math.PI); p.seated(k, x < 0 ? 7 : 4, "type", [x + 0.25, up, 0.65], Math.PI, C.blue); monitor(k, x < 0 ? "design" : "app", [x + 0.25, up + 0.76, 0.05]); }
-    plant(k, [2, up, -1.35], 1.1); plant(k, [-2, up, 1.35], 0.8, C.terracotta);
-  } },
-  { key: "mentors", at: [7.3, 0, 1.4], top: 2.1, size: [4.2, 3.4], build: (k, p) => {
-    pavilion(k, 4.2, 3.4, "#c99f6f", "#ecdcc6"); rug(k, [0.1, up, 0.2], 2.6, 1.8, "#3f6f9f");
-    armchair(k, [-0.95, up, 0.1], Math.PI / 2, "#d08a4a"); p.someone(4, "sit", "talk", [-0.92, up + 0.02, 0.1], Math.PI / 2); armchair(k, [1.1, up, 0.1], -Math.PI / 2, "#4f8f74"); p.someone(1, "sit", "write", [1.07, up + 0.02, 0.1], -Math.PI / 2);
-    roundTable(k, [0.08, up, 0.25], 0.42, 0.45, C.walnut); papers(k, [0.05, up + 0.475, 0.2], 0.4, 2); whiteboard(k, [0.2, up + 1.05, -1.5], 0, 1.5, 0.8); plant(k, [1.6, up, -1.2], 0.95);
-  } },
-  { key: "competitions", at: [3.9, 0, 5.1], top: 2.6, size: [4.8, 3.4], build: (k, p) => {
-    k.box(4.8, 0.2, 3.4, [0, 0.1, 0], "#dfe5ea", { soft: 0.05 }).box(3.1, 0.25, 1.1, [0, 0.3, -1], C.walnut, { soft: 0.03 });
-    k.box(0.08, 2.1, 0.08, [-1.2, 1.35, -1.45], C.dark).box(0.08, 2.1, 0.08, [1.2, 1.35, -1.45], C.dark); wallScreen(k, "deck", [0, 1.6, -1.42], 0, 2.2, 1.2);
-    p.someone(3, "stand", "point", [-0.85, 0.42, -0.8], 0.3);
-    for (let r = 0; r < 2; r++) for (let i = 0; i < 4; i++) { const at: V3 = [-1.2 + i * 0.8 + r * 0.12, 0.2, 0.45 + r * 0.8]; if ((r + i) % 3) p.seated(k, (r * 3 + i * 2 + 1) % 8, r ? "clap" : "listen", at, Math.PI, C.blue); else chair(k, at, Math.PI, C.blue); }
-  } },
-  { key: "partners", at: [-7.3, 0, 1.4], top: 2.2, size: [4.2, 3.4], build: (k, p) => {
-    pavilion(k, 4.2, 3.4, "#c3cbd4", "#e3dccd");
-    k.box(1.9, 0.8, 0.7, [0.1, up + 0.4, -0.2], "#5d6c7c", { soft: 0.02 }).box(2.05, 0.07, 0.85, [0.1, up + 0.83, -0.2], C.oak, { soft: 0.02 }); phone(k, "app", [0.5, up + 0.86, -0.25], 0.2, 0.7); printer3d(k, [-0.5, up + 0.86, -0.25]);
-    p.someone(7, "stand", "point", [1.45, up, 0], -Math.PI / 2); p.someone(2, "stand", "hold", [-1.25, up, 0.35], Math.PI / 2 - 0.3); p.someone(0, "stand", "talk", [0.3, up, 1], Math.PI - 0.2); k.box(1.6, 0.05, 0.25, [0.2, up + 1.15, -1.48], C.oak); for (let i = 0; i < 4; i++) k.box(0.2, 0.22, 0.18, [-0.35 + i * 0.36, up + 1.28, -1.48], [C.orange, C.sky, C.emerald, C.violet][i], { soft: 0.02 });
-  } },
-  { key: "investors", at: [-6.1, 0, 5.4], top: 2.2, size: [4.6, 3.2], build: (k, p) => {
-    pavilion(k, 4.6, 3.2, "#9c7650", "#cfdeee"); wallScreen(k, "chart", [0.3, up + 1, -1.44], 0, 1.7, 0.85); desk(k, [0.2, up, 0.05], 0, 2.7, 0.95, C.walnut);
-    p.someone(5, "stand", "point", [-1.35, up, -0.85], 0.4); [[6, "listen"], [4, "write"], [3, "hold"]].forEach(([l, a], i) => p.seated(k, l as number, a as "listen", [-0.6 + i * 0.8, up, 0.9], Math.PI, C.dark)); papers(k, [0.1, up + 0.76, 0.2], 3, 3); laptop(k, "deck", [0.9, up + 0.76, 0.1], 0);
-  } },
-];
-
-const PATHS: V3[][] = [
-  [[0, 0, -1.2], [-0.4, 0, 0.8], [-1, 0, 2.2]], [[0, 0, 0.2], [-3, 0, -0.4], [-6.6, 0, -1.2]], [[0, 0, 0.2], [3, 0, -0.4], [6.6, 0, -1.2]], [[1, 0, 0.6], [3.4, 0, 1.5], [5.2, 0, 1.4]],
-  [[0, 0, 0.6], [2.4, 0, 1.6], [3.7, 0, 3.4]], [[-1, 0, 0.6], [-3.4, 0, 1.5], [-5.2, 0, 1.4]], [[-0.8, 0, 0.8], [-3.6, 0, 2.6], [-5.8, 0, 3.8]],
-];
-
-async function campus(): Promise<Diorama> {
-  const s = stage({ target: [0, 1.75, 0.35], from: [0.12, 0.66, 1], width: 25.4, height: 15.2, fov: 18, sway: 0.09, shade: 14, light: 1.02 });
-  s.sun.position.set(12, 21, 14);
-  s.sun.shadow.camera.far = 60;
-  const ground = new Kit();
-  ground.box(21, 0.5, 16.4, [0, -0.29, 0.6], "#b7a88f", { soft: 0.22 }).box(20.6, 0.16, 16, [0, -0.06, 0.6], C.grass, { soft: 0.07 });
-  ground.box(6.4, 0.03, 4.6, [0, 0.03, -0.2], "#e3dccf");
-  const curves = PATHS.map((points) => new CatmullRomCurve3(points.map((p) => new Vector3(...p))));
-  for (const curve of curves) for (let i = 0, n = Math.round(curve.getLength() / 0.42); i <= n; i++) { const p = curve.getPointAt(i / n), q = curve.getTangentAt(i / n); ground.box(1.05, 0.035, 0.38, [p.x, 0.035, p.z], i % 2 ? "#e9e2d5" : "#ddd5c6", { turn: [0, Math.atan2(q.x, q.z), 0] }); }
-  const trees: [number, number, number, boolean?][] = [[-3.3, -5.6, 1.15], [3.3, -5.6, 1.15], [-3.6, -3.2, 0.85, true], [3.7, -3.1, 0.85, true], [-9.6, -6, 1], [9.7, -6.1, 1], [-9.6, 3.8, 0.9], [9.6, 4, 1], [8, 6.6, 0.85, true], [-2.9, 6.9, 0.8], [1.1, 7.4, 0.8, true], [-9.5, 7.3, 0.8, true], [-4.4, -0.9, 0.62], [4.7, -1, 0.62], [6.7, 7.6, 0.7]];
-  for (const [x, z, size, tall] of trees) tree(ground, [x, 0, z], size, tall);
-  for (const [x, z] of [[-1.9, 0.9], [1.9, 0.9]]) ground.box(1.2, 0.07, 0.36, [x, 0.4, z], C.oak).box(0.08, 0.38, 0.32, [x - 0.45, 0.2, z], C.steel).box(0.08, 0.38, 0.32, [x + 0.45, 0.2, z], C.steel);
-  for (const [x, z] of [[-2.6, -1.2], [2.6, -1.2], [-2.6, 1.9], [4.7, 2.6]]) ground.tube(0.03, 0.04, 1.7, [x, 0.85, z], C.dark, { sides: 8 }).ball(0.11, [x, 1.75, z], "#fff3d6", { skin: "glow" });
-  await breathe();
-  s.scene.add(ground.build());
-
-  const anchors: Record<string, Vector3> = {};
-  const areas: { key: string; place: Place; glow: Mesh<PlaneGeometry, MeshBasicMaterial>; on: number }[] = [];
-  for (const a of AREAS) {
-    await breathe();
-    const place = new Place((k, p) => a.build(k, p));
-    const glow = new Mesh(new PlaneGeometry(a.size[0] + 0.7, a.size[1] + 0.7).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: "#2589ff", transparent: true, opacity: 0 }));
-    glow.position.set(a.at[0], 0.055, a.at[2] + (a.key === "university" ? 0.6 : 0));
-    place.root.position.set(...a.at);
-    s.scene.add(place.root, glow);
-    anchors[a.key] = new Vector3(a.at[0], a.top, a.at[2]);
-    areas.push({ key: a.key, place, glow, on: 0 });
-  }
-  const lights = curves.map((curve, i) => { const dot = spark(i % 2 ? "#2589ff" : "#ffb84d", 0.1); s.scene.add(dot); return { curve, dot, shift: i * 0.37 }; });
-  let active: string | null = null;
-  return {
-    scene: s.scene, camera: s.camera, anchors,
-    activate(key) { active = key; },
-    update(time, dt, look, progress) {
-      for (const a of areas) {
-        a.on += ((a.key === active ? 1 : 0) - a.on) * Math.min(1, dt * 5);
-        a.place.root.position.y = a.on * 0.34;
-        a.glow.material.opacity = a.on * 0.5;
-        a.place.update(time);
-      }
-      for (const { curve, dot, shift } of lights) { const u = (time * 0.11 + shift) % 2; curve.getPointAt(u > 1 ? 2 - u : u, dot.position); dot.position.y = 0.17; }
-      s.aim(time, look, progress);
-    },
-  };
-}
 
 // ------------------------------------------------------------------ the journey: six rooms on one line, one camera
 export const STEP = 9.4;
@@ -327,7 +208,7 @@ function exhibition(items: Exhibit[]): Diorama {
 }
 
 export const SCENES: Record<string, () => Diorama | Promise<Diorama>> = {
-  campus, journey, launch,
+  journey, launch,
   mentorship: single(mentorship, { width: 7.7, height: 4.75 }),
   technology: single(technology, { width: 7.7, height: 4.75 }),
   business: single(business, { width: 7.5, height: 4.7 }),

@@ -253,14 +253,18 @@ html[data-world] .hero-still { opacity: 0; }
 .world { opacity: 0; transition: opacity 0.6s; }
 html[data-world] .world { opacity: 1; }
 
-/* ---- campus */
-.campus-link { position: relative; display: block; padding: 0.6rem 0.5rem 0.6rem 0; transition: padding 0.45s var(--ease); }
-.campus-link::before { content: ""; position: absolute; left: 0; top: -1px; width: 100%; height: 2px; background: var(--electric); transform: scaleX(0); transform-origin: 0 50%; transition: transform 0.6s var(--ease); }
-.campus-link:is([data-on], :hover, :focus-visible)::before { transform: none; }
-.campus-link:is([data-on], :hover, :focus-visible) > :first-child { color: var(--brand-bright); }
-.campus-pin { position: absolute; left: 0; top: 0; opacity: 0; white-space: nowrap; border-radius: 999px; background: var(--brand); padding: 0.3rem 0.8rem; font-size: 0.8125rem; font-weight: 600; color: #fff; pointer-events: none; transition: opacity 0.3s; }
-.campus-pin::after { content: ""; position: absolute; left: 50%; top: 100%; width: 1.5px; height: 14px; background: var(--brand); }
-.scene[data-live] > .campus-pin[data-on]:not(:empty) { opacity: 1; }
+/* ---- campus (components/campus): the still below, the living picture above it. In a room the picture rises over the aircraft
+   (z 40), and where it shows the sky through the open front it is transparent, so the aircraft passes outside the building. */
+.campus { position: relative; height: calc(100svh - 56px); min-height: 460px; max-height: 1200px; background: linear-gradient(#5f8fc4, #a9c6e2 45%, #cfdbe4); overflow: clip; }
+.campus-view { position: absolute; inset: 0; opacity: 0; transition: opacity 0.9s; }
+.campus[data-live] > .campus-view { opacity: 1; }
+.campus[data-live] > .campus-still { opacity: 0; transition: opacity 0.1s 0.9s; }
+.campus:is([data-inside], [data-room]) > .campus-view { z-index: 41; }
+.campus[data-inside] > .campus-view canvas { touch-action: none !important; cursor: grab; }
+.campus[data-inside] > .campus-view canvas:active { cursor: grabbing; }
+.campus-back { position: absolute; left: clamp(1rem, 3vw, 2.25rem); top: clamp(1rem, 3vw, 2rem); z-index: 46; display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 999px; color: #fff; background: rgb(10 36 80 / 0.55); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.35); backdrop-filter: blur(10px); opacity: 0; visibility: hidden; transform: translateX(-10px); transition: opacity 0.4s, transform 0.5s var(--ease), visibility 0.4s, background 0.2s; }
+.campus[data-inside] > .campus-back { opacity: 1; visibility: visible; transform: none; }
+.campus-back:hover { background: var(--brand); }
 
 /* ---- startups */
 .exhibit-more { display: grid; grid-template-rows: 0fr; opacity: 0; transition: grid-template-rows 0.55s var(--ease), opacity 0.4s; }

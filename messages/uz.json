@@ -1127,5 +1127,20 @@
   "showcase": {
     "previous": "Oldingi startap",
     "next": "Keyingi startap"
+  },
+  "campus": {
+    "hint": "Virtual kampus. Joyni tanlang: kamera unga yaqinlashadi, Enter bilan ichkariga kirasiz. Ichkarida strelkalar bilan atrofga qarang, + va − bilan yaqinlashtiring, Esc bilan qayting. Xonalar taklif etilayotgan startap muhitini ko‘rsatadi.",
+    "back": "Kampusga qaytish",
+    "zones": {
+      "university": "Universitet maydoni",
+      "workspace": "Talabalar startap xonasi",
+      "research": "Ilmiy-tadqiqot laboratoriyasi",
+      "mentorship": "Mentorlik xonasi",
+      "technology": "Texnologiya laboratoriyasi",
+      "competition": "Startap tanlovi zali",
+      "business": "Biznes uchrashuvlar xonasi",
+      "investment": "Investitsiya xonasi"
+    },
+    "credit": "Kampus rejasi: © OpenStreetMap ishtirokchilari"
   }
 }

@@ -1127,5 +1127,20 @@
   "showcase": {
     "previous": "上一个初创企业",
     "next": "下一个初创企业"
+  },
+  "campus": {
+    "hint": "虚拟校园。选择一个地点，镜头会靠近；按 Enter 进入。在室内用方向键环顾四周，用 + 和 − 缩放，按 Esc 返回。房间展示的是拟建的创业环境。",
+    "back": "返回校园",
+    "zones": {
+      "university": "大学广场",
+      "workspace": "学生创业空间",
+      "research": "科研实验室",
+      "mentorship": "导师室",
+      "technology": "技术实验室",
+      "competition": "创业大赛厅",
+      "business": "商务会议室",
+      "investment": "投资洽谈室"
+    },
+    "credit": "校园地图：© OpenStreetMap 贡献者"
   }
 }

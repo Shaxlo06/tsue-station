@@ -4,7 +4,8 @@ import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Hero } from "@/components/landing/hero";
 import { EcosystemSection } from "@/components/landing/ecosystem-section";
 import { Journey } from "@/components/landing/journey";
-import { Campus } from "@/components/landing/campus";
+import { Campus, type CampusLabels } from "@/components/landing/campus";
+import { ZONES } from "@/components/campus/zones";
 import { Exhibition } from "@/components/landing/exhibition";
 import { Scene } from "@/components/world/scene";
 import { WorldStage } from "@/components/world/world-stage";
@@ -19,7 +20,6 @@ import { isLocale, localePath, type Locale } from "@/lib/i18n/config";
 import { APPLICANT_CATEGORIES, OPPORTUNITIES, type Opportunity, type OpportunityState } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 
-const AREAS = [["university", "/about"], ["students", "/apply?category=student"], ["research", "/research"], ["mentors", "/mentors"], ["programs", "/programs"], ["competitions", "/competitions"], ["partners", "/partners"], ["investors", "/investors"]] as const;
 const STAGES = ["idea", "team", "prototype", "incubation", "pilot", "investment"] as const;
 const d = (ms: number) => ({ "--d": `${ms}ms` }) as React.CSSProperties;
 
@@ -69,21 +69,15 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         scrollLabel={t("common.scroll")}
       />
 
-      <section id="intro" className="scroll-mt-14 overflow-hidden py-9 md:py-12 lg:py-14">
-        <Container>
-          <Campus
-            title={tr(intro?.title, locale) || t("home.introTitle")}
-            text={tr(intro?.text, locale) || t("home.introText")}
-            link={{ href: L("/about"), label: t("home.introLink") }}
-            label={t("home.networkTitle")}
-            areas={AREAS.map(([key, href]) => ({ key, href: L(href), title: t(`network.${key}.title`), text: t(`network.${key}.text`) }))}
-          />
-          {introImage ? (
-            <div data-reveal="mask" className="relative mt-8 aspect-[21/9] w-full overflow-hidden rounded-2xl bg-tint">
+      <section id="intro" className="scroll-mt-14">
+        <Campus labels={{ title: tr(intro?.title, locale) || t("home.introTitle"), hint: t("campus.hint"), back: t("campus.back"), zones: Object.fromEntries(ZONES.map((z) => [z.key, t(`campus.zones.${z.key}`)])) as CampusLabels["zones"] }} />
+        {introImage ? (
+          <Container className="py-9 md:py-12">
+            <div data-reveal="mask" className="relative aspect-[21/9] w-full overflow-hidden rounded-2xl bg-tint">
               <Image src={introImage} alt="" fill sizes="(min-width: 1280px) 1230px, 100vw" className="pan-y object-cover" unoptimized={introImage.startsWith("/api/")} />
             </div>
-          ) : null}
-        </Container>
+          </Container>
+        ) : null}
       </section>
 
       <section className="overflow-hidden bg-off-white py-9 md:py-12 lg:py-14">

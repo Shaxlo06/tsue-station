@@ -113,6 +113,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
             <Link href={L("/privacy")} className="draw">{t("nav.privacy")}</Link>
             <Link href={L("/terms")} className="draw">{t("nav.terms")}</Link>
             <MotionToggle className="draw inline-flex items-center gap-1.5" />
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer" className="draw">{t("campus.credit")}<span className="sr-only"> ({t("common.newTab")})</span></a>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <p>© {new Date().getFullYear()} TSUE STATION – {t("common.copyright").replace(/\.$/, "")}</p>
