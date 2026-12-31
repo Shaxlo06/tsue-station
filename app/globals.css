@@ -286,6 +286,8 @@ html[data-world] .world { opacity: 1; }
 /* ---- the grounds of the homepage: white and TSUE blue take turns (app/[locale]/(public)/page.tsx)
  * On blue the text tokens turn white; whatever stands on a plate of its own gets the normal ones back. */
 .ground { position: relative; }
+/* Neighbours on white share one gap */
+.ground.bg-white + .ground.bg-white { padding-top: 0; }
 .ground-blue { --ink: #fff; --muted: rgb(255 255 255 / 0.8); --brand: #fff; --line: rgb(255 255 255 / 0.22); background: var(--tsue); color: #fff; }
 .ground-blue :is(.bg-white, .bg-off-white, .bg-tint, .join-card) { --ink: #062451; --muted: #526b85; --brand: var(--tsue); --line: #dbe6f2; }
 @layer base { .ground-blue :is(.bg-white, .bg-off-white, .bg-tint, .join-card) { color: var(--ink); } }

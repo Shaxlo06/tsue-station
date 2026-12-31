@@ -46,8 +46,8 @@ Production: https://tsue-station.uz (fallback host https://tsue-station.vercel.a
   walls that hide it behind the headline and the miniatures). Text blocks have the class `above`, so it flies behind them;
   none of their parents may form a stacking context. Colours outside the palette belong in the 3D objects only.
 - Homepage grounds: below the hero white and TSUE blue take turns (`ground()` in the homepage's page.tsx counts only the sections that are shown):
-  no gradients, no off-white. `.ground-blue` in globals.css turns the text tokens white and gives them back inside white plates; on blue the
-  organization logos stand on plates, never recoloured. The aircraft reads the ground from the class `on-dark`.
+  no gradients, no off-white. `.ground-blue` in globals.css turns the text tokens white and gives them back inside white plates; the
+  ecosystem section is always white (owner's request). The aircraft reads the ground from the class `on-dark`.
 - "Biz bilan birga:", from an idea to a product, always on pure white (`components/landing/story.tsx`, `components/world/story.ts`): plays by itself, five seconds a stage; story.tsx keeps
   the time (position 0…5, 5 is 0 again) and the scene, the texts and the aircraft follow;
   a GSAP timeline is the score; `devices.ts` holds the objects, `screens.ts` what their screens show, `studio.ts` light, materials and the

@@ -46,8 +46,8 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
   const introImage = intro?.images?.[0], introTitle = tr(intro?.title, locale), introText = tr(intro?.text, locale);
   const story = STORY.map((k) => ({ title: t(`story.${k}.title`), text: t(`story.${k}.text`) }));
   const entry = (k: string) => ({ title: t(`join.${k}.title`), text: t(`join.${k}.text`), href: L(`/apply?category=${k}`) });
-  // White and TSUE blue take turns below the hero, whatever is published: the story is white, the next section blue, and so on
-  const shown = ["story", "startups", programs.length && "programs", currentCompetitions.length && "competitions", events.length && "events", mentors.length && "mentors", news.items.length && "news", "join", "ecosystem"].filter(Boolean);
+  // White and TSUE blue take turns below the hero, whatever is published: the story is white, the next section blue, and so on. The ecosystem is always white
+  const shown = ["story", "startups", programs.length && "programs", currentCompetitions.length && "competitions", events.length && "events", mentors.length && "mentors", news.items.length && "news", "join"].filter(Boolean);
   const isBlue = (section: string) => shown.indexOf(section) % 2 === 1;
   const ground = (section: string) => (isBlue(section) ? "ground ground-blue on-dark" : "ground bg-white");
   const more = (href: string) => (
@@ -189,7 +189,7 @@ export default async function HomePage({ params }: { params: Promise<{ locale: s
         words={{ steps: story.map((x) => x.title), cta: t("home.heroCta") }}
       />
 
-      <EcosystemSection locale={locale} blue={isBlue("ecosystem")} ground={ground("ecosystem")} />
+      <EcosystemSection locale={locale} />
       <WorldStage />
     </>
   );

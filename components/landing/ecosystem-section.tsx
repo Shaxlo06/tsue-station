@@ -7,10 +7,10 @@ import { listEcosystem } from "@/lib/services/content";
 import { ECOSYSTEM_LOGOS } from "@/lib/ecosystem";
 import { ecosystemDescription } from "@/lib/ecosystem-i18n";
 import type { EcosystemOrganization } from "@/lib/types";
-import { cn, safeExternalUrl } from "@/lib/utils";
+import { safeExternalUrl } from "@/lib/utils";
 
-/** Organizations of the national ecosystem, directly above the footer. Not partners unless the administrator confirmed it. On blue every logo keeps its colours and stands on a white plate. */
-export async function EcosystemSection({ locale, blue, ground }: { locale: Locale; blue: boolean; ground: string }) {
+/** Organizations of the national ecosystem, directly above the footer. Not partners unless the administrator confirmed it. Always on white, the ground the logos are made for. */
+export async function EcosystemSection({ locale }: { locale: Locale }) {
   const orgs = await listEcosystem();
   if (!orgs.length) return null;
   const t = getT(locale);
@@ -25,7 +25,7 @@ export async function EcosystemSection({ locale, blue, ground }: { locale: Local
     const high = shape > 7 ? 27 : shape > 4.5 ? 36 : shape > 3.6 ? 44 : shape > 2.95 ? 39 : shape > 2 ? 56 : 64;
     const mark = own ? (
       <>
-        <Image src={own.src} alt={own.named ? "" : name} width={Math.round(high * shape)} height={high} style={{ height: high, width: "auto" }} className={own.dark && !blue ? "box-content rounded-lg bg-[#06142b] px-4 py-3" : undefined} unoptimized={own.src.endsWith(".svg")} loading="eager" fetchPriority="low" />
+        <Image src={own.src} alt={own.named ? "" : name} width={Math.round(high * shape)} height={high} style={{ height: high, width: "auto" }} className={own.dark ? "box-content rounded-lg bg-[#06142b] px-4 py-3" : undefined} unoptimized={own.src.endsWith(".svg")} loading="eager" fetchPriority="low" />
         {own.named ? <span className="max-w-44 text-[15px] font-bold leading-snug text-ink">{name}</span> : null}
       </>
     ) : o.logo_url ? (
@@ -39,9 +39,9 @@ export async function EcosystemSection({ locale, blue, ground }: { locale: Local
         {o.is_confirmed_partner ? <Badge tone="brand">{t("ecosystem.partner")}</Badge> : null}
       </>
     );
-    const cls = cn("org-logo flex items-center gap-3.5", blue ? "my-2.5 h-[5.5rem] rounded-2xl px-6" : "h-24", blue && (own?.dark ? "bg-[#06142b]" : "bg-white"));
+    const cls = "org-logo flex h-24 items-center gap-3.5";
     return (
-      <li key={o.id} className={cn("shrink-0", blue ? "px-2 md:px-2.5" : "px-6 md:px-9")}>
+      <li key={o.id} className="shrink-0 px-6 md:px-9">
         {url ? (
           <a href={url} target="_blank" rel="noopener noreferrer" tabIndex={copy ? -1 : undefined} title={ecosystemDescription(o.slug, o.description, locale) || name} className={cls}>
             {body}
@@ -55,7 +55,7 @@ export async function EcosystemSection({ locale, blue, ground }: { locale: Local
   };
 
   return (
-    <section data-orgs="" className={cn("overflow-x-clip py-9 md:py-12 lg:py-14", ground)} aria-labelledby="ecosystem-title">
+    <section data-orgs="" className="ground overflow-x-clip bg-white py-9 md:py-12 lg:py-14" aria-labelledby="ecosystem-title">
       <Container className="above">
         <h2 id="ecosystem-title" data-split="" className="display-lg">{t("home.orgsTitle")}</h2>
         <p data-reveal="" className="mt-3 max-w-xl text-[15px] text-muted md:text-base">{t("home.orgsText")}</p>
