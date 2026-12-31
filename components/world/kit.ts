@@ -84,6 +84,9 @@ export class Kit {
   }
 }
 
+/** Lets the browser answer clicks and scrolling between two pieces of building work. */
+export const breathe = () => new Promise<void>((done) => { setTimeout(done, 0); });
+
 export const make = (fn: (k: Kit) => void) => {
   const k = new Kit();
   fn(k);

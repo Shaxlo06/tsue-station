@@ -1,6 +1,6 @@
-import { Mesh, NeutralToneMapping, PCFShadowMap, PMREMGenerator, Vector2, Vector3, WebGLRenderer, type DirectionalLight, type WebGLRenderTarget } from "three";
-import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { BackSide, BoxGeometry, Color, CubeCamera, FrontSide, HalfFloatType, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFShadowMap, Scene, Vector2, Vector3, WebGLCubeRenderTarget, WebGLRenderer, type DirectionalLight, type WebGLRenderTarget } from "three";
 import { createAircraft } from "./aircraft";
+import { breathe } from "./kit";
 import { SCENES, createExhibition, type Diorama, type Exhibit } from "./scenes";
 
 /**
@@ -15,6 +15,40 @@ type Spot = { name: string; box: HTMLElement; canvas: HTMLCanvasElement; pen: Ca
 
 export type World = { play(): void; pause(): void; dispose(): void };
 
+/** What the metal and the glass reflect: a bright room with light panels. */
+function photoStudio() {
+  const scene = new Scene();
+  const box = (color: string, power: number, size: [number, number, number], at: [number, number, number], inside = false) => {
+    const mesh = new Mesh(new BoxGeometry(...size), new MeshBasicMaterial({ color: new Color(color).multiplyScalar(power), side: inside ? BackSide : FrontSide }));
+    mesh.position.set(...at);
+    scene.add(mesh);
+  };
+  box("#c9d6e6", 0.75, [20, 12, 20], [0, 0, 0], true);
+  box("#b8a88f", 0.5, [19.8, 0.2, 19.8], [0, -5.8, 0]);
+  box("#ffffff", 9, [7, 0.2, 3.5], [0, 5.7, 1]);
+  box("#fff3df", 12, [0.2, 4, 5], [-9.7, 1.5, 3]);
+  box("#dcecff", 8, [0.2, 3, 7], [9.7, 2, -2]);
+  box("#ffffff", 7, [5, 3, 0.2], [2, 2, 9.7]);
+  box("#4a6d99", 0.7, [6, 5, 0.3], [-3, -1, -9.6]);
+  return scene;
+}
+
+/**
+ * The room as a small cube map whose mipmaps stand for rougher and rougher surfaces. three's PMREMGenerator filters them
+ * more exactly, but its shader blocks the page for half a second while it compiles, and nothing here is a mirror.
+ */
+function reflections(renderer: WebGLRenderer) {
+  const target = new WebGLCubeRenderTarget(64, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter });
+  const room = photoStudio(), clear = renderer.autoClear;
+  renderer.autoClear = true;
+  new CubeCamera(0.1, 50, target).update(renderer, room);
+  renderer.autoClear = clear;
+  room.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); (o.material as MeshBasicMaterial).dispose(); } });
+  target.texture.isPMREMTexture = true;
+  target.texture.mipmaps = Array.from({ length: 6 }, (_, i) => ({ width: 64 >> i, height: 64 >> i })) as typeof target.texture.mipmaps; // only counted: 64 … 2 pixels
+  return target;
+}
+
 export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: { small: boolean; onWeak: () => void }): Promise<World> {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
   renderer.setClearColor(0, 0);
@@ -22,8 +56,10 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
   renderer.toneMapping = NeutralToneMapping;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFShadowMap;
-  const studio = new PMREMGenerator(renderer), surroundings = studio.fromScene(new RoomEnvironment(), 0.04);
-  studio.dispose();
+  renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; // asking would wait for the graphics driver
+  await breathe();
+  const surroundings = reflections(renderer);
+  await breathe();
   const aircraft = createAircraft(small);
   aircraft.scene.environment = surroundings.texture;
   aircraft.scene.environmentIntensity = 0.9;
@@ -39,7 +75,7 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
   let shadows: WebGLRenderTarget | null = null, building = false;
   const build = async (spot: Spot) => {
     building = true;
-    const made = spot.name === "exhibit" ? createExhibition(JSON.parse(spot.box.dataset.items ?? "[]") as Exhibit[]) : SCENES[spot.name]?.();
+    const made = spot.name === "exhibit" ? createExhibition(JSON.parse(spot.box.dataset.items ?? "[]") as Exhibit[]) : await SCENES[spot.name]?.();
     if (!made) return void (building = false);
     made.scene.environment = surroundings.texture;
     made.scene.environmentIntensity = 0.45;
@@ -48,6 +84,8 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
       // Every scene draws its shadows right before itself, so all of them can use the same map
       if (sun.isDirectionalLight && sun.castShadow) { sun.shadow.mapSize.setScalar(small ? 1024 : 2048); if (shadows) sun.shadow.map = shadows; }
     });
+    await breathe();
+    if (gone) return;
     await renderer.compileAsync(made.scene, made.camera).catch(() => undefined);
     building = false;
     if (gone) return;
@@ -171,7 +209,9 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
   };
 
   await document.fonts.ready;
+  await breathe();
   size();
+  await breathe();
   await renderer.compileAsync(aircraft.scene, aircraft.camera);
   let queued = 0;
   const later = () => { window.clearTimeout(queued); queued = window.setTimeout(size, 160); };

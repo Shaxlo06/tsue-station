@@ -1,7 +1,7 @@
 import {
   CatmullRomCurve3, DirectionalLight, Group, HemisphereLight, MathUtils, Mesh, MeshBasicMaterial, PerspectiveCamera, PlaneGeometry, Scene, SRGBColorSpace, Texture, TextureLoader, Vector2, Vector3,
 } from "three";
-import { C, Kit, armchair, chair, cup, desk, laptop, make, monitor, papers, phone, picture, plant, printer3d, roundTable, rug, tree, wallScreen, whiteboard, type V3 } from "./kit";
+import { C, Kit, armchair, breathe, chair, cup, desk, laptop, make, monitor, papers, phone, picture, plant, printer3d, roundTable, rug, tree, wallScreen, whiteboard, type V3 } from "./kit";
 import { Place, business, idea, incubation, investment, mentorship, networking, pilot, preparation, prototype, ringLight, spark, team, technology, workspace } from "./rooms";
 
 /**
@@ -132,7 +132,7 @@ const PATHS: V3[][] = [
   [[0, 0, 0.6], [2.4, 0, 1.6], [3.7, 0, 3.4]], [[-1, 0, 0.6], [-3.4, 0, 1.5], [-5.2, 0, 1.4]], [[-0.8, 0, 0.8], [-3.6, 0, 2.6], [-5.8, 0, 3.8]],
 ];
 
-function campus(): Diorama {
+async function campus(): Promise<Diorama> {
   const s = stage({ target: [0, 1.75, 0.35], from: [0.12, 0.66, 1], width: 25.4, height: 15.2, fov: 18, sway: 0.09, shade: 14, light: 1.02 });
   s.sun.position.set(12, 21, 14);
   s.sun.shadow.camera.far = 60;
@@ -145,18 +145,21 @@ function campus(): Diorama {
   for (const [x, z, size, tall] of trees) tree(ground, [x, 0, z], size, tall);
   for (const [x, z] of [[-1.9, 0.9], [1.9, 0.9]]) ground.box(1.2, 0.07, 0.36, [x, 0.4, z], C.oak).box(0.08, 0.38, 0.32, [x - 0.45, 0.2, z], C.steel).box(0.08, 0.38, 0.32, [x + 0.45, 0.2, z], C.steel);
   for (const [x, z] of [[-2.6, -1.2], [2.6, -1.2], [-2.6, 1.9], [4.7, 2.6]]) ground.tube(0.03, 0.04, 1.7, [x, 0.85, z], C.dark, { sides: 8 }).ball(0.11, [x, 1.75, z], "#fff3d6", { skin: "glow" });
+  await breathe();
   s.scene.add(ground.build());
 
   const anchors: Record<string, Vector3> = {};
-  const areas = AREAS.map((a) => {
+  const areas: { key: string; place: Place; glow: Mesh<PlaneGeometry, MeshBasicMaterial>; on: number }[] = [];
+  for (const a of AREAS) {
+    await breathe();
     const place = new Place((k, p) => a.build(k, p));
     const glow = new Mesh(new PlaneGeometry(a.size[0] + 0.7, a.size[1] + 0.7).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: "#2589ff", transparent: true, opacity: 0 }));
     glow.position.set(a.at[0], 0.055, a.at[2] + (a.key === "university" ? 0.6 : 0));
     place.root.position.set(...a.at);
     s.scene.add(place.root, glow);
     anchors[a.key] = new Vector3(a.at[0], a.top, a.at[2]);
-    return { key: a.key, place, glow, on: 0 };
-  });
+    areas.push({ key: a.key, place, glow, on: 0 });
+  }
   const lights = curves.map((curve, i) => { const dot = spark(i % 2 ? "#2589ff" : "#ffb84d", 0.1); s.scene.add(dot); return { curve, dot, shift: i * 0.37 }; });
   let active: string | null = null;
   return {
@@ -177,9 +180,16 @@ function campus(): Diorama {
 
 // ------------------------------------------------------------------ the journey: six rooms on one line, one camera
 export const STEP = 9.4;
-function journey(): Diorama {
+async function journey(): Promise<Diorama> {
   const s = stage({ target: [0, 1, 0], from: [0.66, 0.6, 1.2], width: 9, height: 5.95, light: 1.06, sway: 0.05 });
-  const places = [idea, team, prototype, incubation, pilot, investment].map((build, i) => { const p = build(); p.root.position.x = i * STEP; s.scene.add(p.root); return p; });
+  const places: Place[] = [];
+  for (const build of [idea, team, prototype, incubation, pilot, investment]) {
+    await breathe();
+    const p = build();
+    p.root.position.x = places.length * STEP;
+    s.scene.add(p.root);
+    places.push(p);
+  }
   const bridge = new Kit();
   for (let i = 0; i < 5; i++) for (let j = 0; j < 5; j++) bridge.box(0.4, 0.07, 1, [i * STEP + 3.75 + j * 0.5, -0.1, 0.9], j % 2 ? "#c9d9ea" : "#dbe7f3", { soft: 0.03 });
   s.scene.add(bridge.build());
@@ -316,7 +326,7 @@ function exhibition(items: Exhibit[]): Diorama {
   };
 }
 
-export const SCENES: Record<string, () => Diorama> = {
+export const SCENES: Record<string, () => Diorama | Promise<Diorama>> = {
   campus, journey, launch,
   mentorship: single(mentorship, { width: 7.7, height: 4.75 }),
   technology: single(technology, { width: 7.7, height: 4.75 }),
