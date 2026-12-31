@@ -36,10 +36,13 @@ Production: https://tsue-station.uz (fallback host https://tsue-station.vercel.a
   the page is up. Endless CSS animations need `data-loop` (paused off screen); everything must stay readable with reduced
   motion, without JavaScript and with the footer switch off.
 - 3D (`components/world`): one renderer for the whole homepage. `world.ts` draws each miniature and copies it into its `[data-scene]`,
-  then draws the aircraft on the fixed layer. `aircraft.ts` plans the flight from elements of the page (`plan()`): a new section
-  gives it a point there. There is only ever one aircraft. Text blocks have the class `above`, so it flies behind them; none
-  of their parents may form a stacking context. Colours outside the palette belong in the 3D objects only.
-- After changing a scene take the stills again: `scripts/capture-scenes.mjs` (they replace WebGL where it cannot run).
+  then draws the aircraft on the fixed layer. There is only ever one aircraft, and it is flown, never placed: `flight.ts`
+  (physics, tested in `tests/unit/flight.test.ts`) steers it towards the track of the section, `routes.ts` lays the tracks (a new
+  section gets its own figure there), `aircraft-model.ts` is the model, `aircraft.ts` renders it (motion blur, shadow, vapour,
+  walls that hide it behind the headline and the miniatures). Text blocks have the class `above`, so it flies behind them;
+  none of their parents may form a stacking context. Colours outside the palette belong in the 3D objects only.
+- After changing a scene take the stills again: `scripts/capture-scenes.mjs` (they replace WebGL where it cannot run);
+  after changing the aircraft `scripts/render-aircraft.mjs`.
 - Blurred building photo: `scripts/make-hero-photo.mjs`.
 - Organization logos: official files only, listed in `ECOSYSTEM_LOGOS` (`lib/ecosystem.ts`); an upload in the admin replaces them.
   Never redraw, recolour or generate one.

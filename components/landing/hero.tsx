@@ -38,8 +38,8 @@ function Letters({ text, from }: { text: string; from: number }) {
 export function Hero({ content, imageAlt, primary, secondary, scrollLabel }: { content: HeroText; imageAlt: string; primary: Cta; secondary: Cta; scrollLabel: string }) {
   const { images } = content;
   return (
-    <section data-hero="" data-loop="" className="hero on-dark relative isolate grid place-items-center overflow-hidden text-white" aria-labelledby="hero-title">
-      <div className="hero-photo -z-20">
+    <section data-hero="" data-loop="" className="hero on-dark relative grid place-items-center overflow-hidden text-white" aria-labelledby="hero-title">
+      <div className="hero-photo">
         {images.length ? (
           <>
             {images.length > 1 ? <style>{slideCss(images.length)}</style> : null}
@@ -53,10 +53,10 @@ export function Hero({ content, imageAlt, primary, secondary, scrollLabel }: { c
           <Image src="/images/tsue-building-soft.webp" alt={imageAlt} fill priority fetchPriority="high" sizes="100vw" className="camera object-cover object-[50%_18%]" />
         )}
       </div>
-      <div className="hero-veil absolute inset-0 -z-10" aria-hidden />
-      <Image src="/scenes/aircraft.webp" alt="" width={300} height={300} className="hero-still" />
+      <div className="hero-veil absolute inset-0" aria-hidden />
+      <Image src="/scenes/aircraft-3d.webp" alt="" width={300} height={300} className="hero-still" />
 
-      <div className="mx-auto w-full max-w-5xl px-4 pb-16 pt-24 text-center md:px-6 md:pb-20 md:pt-28">
+      <div className="relative mx-auto w-full max-w-5xl px-4 pb-16 pt-24 text-center md:px-6 md:pb-20 md:pt-28">
         <h1 id="hero-title" className="display-xl uppercase">
           <span className="sr-only">{content.title1} {content.title2}</span>
           <span data-letters="" className="inline-block" aria-hidden>
@@ -64,8 +64,8 @@ export function Hero({ content, imageAlt, primary, secondary, scrollLabel }: { c
             <span className="hero-ink block"><Letters text={content.title2} from={content.title1.length} /></span>
           </span>
         </h1>
-        <p className="rise mx-auto mt-5 max-w-[38rem] text-[15px] leading-relaxed text-white/90 md:mt-6 md:text-[17px]" style={{ "--d": "620ms" } as React.CSSProperties}>{content.text}</p>
-        <div className="rise mt-7 flex flex-wrap justify-center gap-3" style={{ "--d": "760ms" } as React.CSSProperties}>
+        <p className="above rise mx-auto mt-5 max-w-[38rem] text-[15px] leading-relaxed text-white/90 md:mt-6 md:text-[17px]" style={{ "--d": "620ms" } as React.CSSProperties}>{content.text}</p>
+        <div className="above rise mt-7 flex flex-wrap justify-center gap-3" style={{ "--d": "760ms" } as React.CSSProperties}>
           <Link data-magnetic="" href={primary.href} className={buttonVariants({ variant: "white", size: "lg" })}>{primary.label}</Link>
           <Link data-magnetic="" href={secondary.href} className={buttonVariants({ variant: "outline-light", size: "lg" })}>{secondary.label}</Link>
         </div>

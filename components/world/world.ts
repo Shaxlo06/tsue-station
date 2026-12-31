@@ -1,6 +1,7 @@
-import { BackSide, BoxGeometry, Color, CubeCamera, FrontSide, HalfFloatType, LinearMipmapLinearFilter, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFShadowMap, Scene, Vector2, Vector3, WebGLCubeRenderTarget, WebGLRenderer, type DirectionalLight, type WebGLRenderTarget } from "three";
+import { BackSide, BoxGeometry, Color, FrontSide, Mesh, MeshBasicMaterial, NeutralToneMapping, PCFShadowMap, Scene, Vector2, Vector3, WebGLRenderer, type DirectionalLight, type WebGLRenderTarget } from "three";
 import { createAircraft } from "./aircraft";
 import { breathe } from "./kit";
+import { reflectionsOf, skylight } from "./sky";
 import { SCENES, createExhibition, type Diorama, type Exhibit } from "./scenes";
 
 /**
@@ -15,7 +16,7 @@ type Spot = { name: string; box: HTMLElement; canvas: HTMLCanvasElement; pen: Ca
 
 export type World = { play(): void; pause(): void; dispose(): void };
 
-/** What the metal and the glass reflect: a bright room with light panels. */
+/** What the metal and the glass in the rooms reflect: a bright room with light panels. */
 function photoStudio() {
   const scene = new Scene();
   const box = (color: string, power: number, size: [number, number, number], at: [number, number, number], inside = false) => {
@@ -33,22 +34,6 @@ function photoStudio() {
   return scene;
 }
 
-/**
- * The room as a small cube map whose mipmaps stand for rougher and rougher surfaces. three's PMREMGenerator filters them
- * more exactly, but its shader blocks the page for half a second while it compiles, and nothing here is a mirror.
- */
-function reflections(renderer: WebGLRenderer) {
-  const target = new WebGLCubeRenderTarget(64, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter });
-  const room = photoStudio(), clear = renderer.autoClear;
-  renderer.autoClear = true;
-  new CubeCamera(0.1, 50, target).update(renderer, room);
-  renderer.autoClear = clear;
-  room.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); (o.material as MeshBasicMaterial).dispose(); } });
-  target.texture.isPMREMTexture = true;
-  target.texture.mipmaps = Array.from({ length: 6 }, (_, i) => ({ width: 64 >> i, height: 64 >> i })) as typeof target.texture.mipmaps; // only counted: 64 … 2 pixels
-  return target;
-}
-
 export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: { small: boolean; onWeak: () => void }): Promise<World> {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: "high-performance", failIfMajorPerformanceCaveat: true });
   renderer.setClearColor(0, 0);
@@ -58,11 +43,12 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
   renderer.shadowMap.type = PCFShadowMap;
   renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production"; // asking would wait for the graphics driver
   await breathe();
-  const surroundings = reflections(renderer);
+  const studio = photoStudio(), surroundings = reflectionsOf(renderer, studio, 64);
+  studio.traverse((o) => { if (o instanceof Mesh) { o.geometry.dispose(); (o.material as MeshBasicMaterial).dispose(); } });
   await breathe();
-  const aircraft = createAircraft(small);
-  aircraft.scene.environment = surroundings.texture;
-  aircraft.scene.environmentIntensity = 0.9;
+  const sky = skylight(renderer, small ? 128 : 256);
+  await breathe();
+  const aircraft = createAircraft(small, sky.texture);
 
   let ratio = Math.min(window.devicePixelRatio, small ? 1.6 : 1.75), gone = false;
   const floor = small ? 0.9 : 1;
@@ -159,6 +145,7 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
     renderer.setScissor(0, 0, s.w, s.h);
     renderer.clear();
     renderer.render(d.scene, d.camera);
+    aircraft.mask(renderer, s.name, s.box, s.canvas.width, s.canvas.height);
     if (!shadows) d.scene.traverse((o) => { const sun = o as DirectionalLight; if (sun.isDirectionalLight && sun.castShadow) shadows = sun.shadow.map as WebGLRenderTarget; });
     const { width, height } = s.canvas;
     s.pen.globalCompositeOperation = "copy";
@@ -201,18 +188,18 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
         });
       }
     }
-    aircraft.update(time, dt);
+    aircraft.update(dt);
     renderer.setScissorTest(false);
     renderer.setViewport(0, 0, canvas.width / ratio, canvas.height / ratio);
     renderer.clear();
-    renderer.render(aircraft.scene, aircraft.camera);
+    aircraft.render(renderer, ratio);
   };
 
   await document.fonts.ready;
   await breathe();
   size();
   await breathe();
-  await renderer.compileAsync(aircraft.scene, aircraft.camera);
+  await aircraft.prepare(renderer);
   let queued = 0;
   const later = () => { window.clearTimeout(queued); queued = window.setTimeout(size, 160); };
   // The address bar of a phone comes and goes: not a new size
@@ -253,6 +240,7 @@ export async function createWorld(canvas: HTMLCanvasElement, { small, onWeak }: 
         s.diorama?.scene.traverse((o) => { if (o instanceof Mesh) o.geometry.dispose(); });
       }
       surroundings.dispose();
+      sky.dispose();
       renderer.dispose();
     },
   };

@@ -154,8 +154,8 @@ body {
  *   data-loop              endless animation, paused while it is off screen
  *   data-split             headings, in four different ways (splitIn in motion-controller.tsx, GSAP SplitText)
  *   data-magnetic / -tilt  follow the pointer (mouse only)
- * On the homepage one aircraft, the rocket of the logo, flies through every section: components/world (world.ts draws
- * everything in WebGL with one renderer, aircraft.ts is the flight, rooms.ts and scenes.ts are the miniatures). [data-scene]
+ * On the homepage one aircraft, that of the logo, flies through every section: components/world (world.ts draws
+ * everything in WebGL with one renderer, flight.ts and routes.ts fly it, rooms.ts and scenes.ts are the miniatures). [data-scene]
  * marks the places of the 3D pictures; each holds a still from public/scenes until and unless WebGL runs.
  * Lenis smooths the mouse wheel; a thin ring trails the cursor (motion-controller.tsx).
  * html[data-motion="off"] is the visitor's own switch in the footer.
