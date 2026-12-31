@@ -252,7 +252,7 @@ class Visit {
   private clock = 0; private since = 0; private away = 0; private close = 0; private fov = 36;
   private over: Zone | null = null; private overSince = 0;
   private x = 0; private y = 0; private px = 0; private py = 0; private inside = false; private keep = false;
-  private slow = 0; private frames = 0; private dpr = Math.min(window.devicePixelRatio, 1.5);
+  private slow = 0; private warm = 0; private lag = 0; private moved = 0; private dpr = Math.min(window.devicePixelRatio, 1.5);
   private down: { x: number; y: number; t: number } | null = null;
   private readonly goal = new Vector3(); private readonly from = new Vector3(); private readonly to = new Vector3(); private readonly local = new Vector3();
   private readonly quit = new AbortController();
@@ -267,7 +267,7 @@ class Visit {
     });
     const el = gl.domElement, o = { signal: this.quit.signal };
     const at = (e: PointerEvent) => { const r = el.getBoundingClientRect(); this.x = ((e.clientX - r.left) / r.width) * 2 - 1; this.y = 1 - ((e.clientY - r.top) / r.height) * 2; };
-    el.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { at(e); this.inside = true; this.keep = false; } }, o);
+    el.addEventListener("pointermove", (e) => { if (e.pointerType === "mouse") { at(e); this.inside = true; this.keep = false; this.moved = 0; } }, o);
     el.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") this.inside = false; }, o);
     el.addEventListener("pointerdown", (e) => { at(e); this.down = { x: e.clientX, y: e.clientY, t: e.timeStamp }; }, o);
     el.addEventListener("pointerup", (e) => {
@@ -289,15 +289,18 @@ class Visit {
   }
   private go(zone: Zone | null, tour: boolean) {
     if (this.zone === zone && this.tour === tour) return;
-    this.zone = zone; this.tour = tour; this.away = 0; this.since = this.clock; this.keep = false;
+    this.zone = zone; this.tour = tour; this.away = this.moved = 0; this.since = this.clock; this.keep = false;
     if (zone) this.campus.prepare(zone, this.gl);
     this.fly(true); this.on().onMode({ zone: zone?.key ?? null, tour });
   }
   frame(delta: number, width: number, height: number) {
     const { campus, gl, still, small } = this, c = this.controls(); if (!this.loaded || !c) return;
-    const dt = Math.min(0.05, delta), aspect = width / height; this.clock += dt;
-    if (aspect !== this.aspect) { this.aspect = aspect; if (!this.zone) this.fly(false); }
     this.quality(delta);
+    // Seen from above and left alone the campus hardly changes: half the pictures are enough and the device stays cool
+    this.lag += delta; this.moved += delta;
+    if (this.lag < (!this.zone && !this.tour && this.close === 0 && this.moved > 1.5 ? 0.03 : 0.0125)) return;
+    const dt = Math.min(0.05, this.lag), aspect = width / height; this.lag = 0; this.clock += dt;
+    if (aspect !== this.aspect) { this.aspect = aspect; if (!this.zone) this.fly(false); }
     // Pointing at a place for a moment brings the camera there; leaving it brings the campus back
     if (!this.tour && !small) {
       if (!this.zone) {
@@ -331,17 +334,17 @@ class Visit {
     this.fov += (want - this.fov) * (still ? 1 : Math.min(1, dt * 2.6)); v.fov = this.fov; v.aspect = aspect; v.updateProjectionMatrix(); v.updateMatrixWorld();
     campus.frame(gl, dt, { zone, close: this.close, tour, focus: v.position.distanceTo(to) });
   }
-  /** Fewer pixels, then no contact shadows, before the picture starts to stutter. */
+  /** Fewer pixels, then no contact shadows, before the picture starts to stutter. Counted in seconds, so that a slow device is helped first. */
   private quality(delta: number) {
-    if (this.campus.busy || document.hidden) this.frames = this.slow = 0;
-    if (this.frames++ < 40) return;
-    this.slow = delta > (this.dpr > 0.9 ? 0.0215 : 0.027) ? this.slow + 1 : Math.max(0, this.slow - 0.5);
-    if (this.slow < 40) return;
-    this.slow = this.frames = 0;
-    const { settings } = this.campus.finish;
-    if (this.dpr > 0.71) this.setDpr((this.dpr = Math.max(0.7, this.dpr - (this.dpr > 1 ? 0.25 : 0.15))));
-    else if (settings.contact > 0) settings.contact = 0;
-    else if (delta > 0.09) this.on().onWeak();
+    if (this.campus.busy || document.hidden || delta > 0.5) { this.warm = this.slow = 0; return; }
+    if ((this.warm += delta) < 0.7) return;
+    this.slow = delta > (this.dpr > 0.9 ? 0.0215 : 0.027) ? this.slow + delta : Math.max(0, this.slow - delta * 0.5);
+    const { settings } = this.campus.finish, floor = this.dpr <= 0.6 && settings.contact === 0;
+    if (this.slow < (floor ? 4 : 0.8)) return;
+    this.slow = this.warm = 0;
+    if (floor) { if (delta > 0.2) this.on().onWeak(); }
+    else if (this.dpr > 0.6) this.setDpr((this.dpr = Math.max(0.6, this.dpr - (this.dpr > 1 || delta > 0.045 ? 0.25 : 0.15))));
+    else settings.contact = 0;
   }
   dispose() { this.quit.abort(); this.campus.dispose(); }
 }
