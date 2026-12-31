@@ -5,7 +5,6 @@ import { localePath, type Locale } from "@/lib/i18n/config";
 import { getContentSection, getSiteSettings, type FooterContent } from "@/lib/services/content";
 import { MotionToggle } from "@/components/motion/motion-toggle";
 import { safeExternalUrl } from "@/lib/utils";
-import { LanguageSwitcher } from "./language-switcher";
 import { NewsletterForm } from "./newsletter-form";
 import { SocialIcon } from "./social-icon";
 import { Wordmark } from "./wordmark";
@@ -24,10 +23,8 @@ const UNIVERSITY = {
     linkedin: "https://www.linkedin.com/company/tsueuzofficial/",
   },
 };
-/** Lines that flow behind the footer. */
-const FLOW = [0, 1, 2, 3, 4, 5, 6].map((i) => `M-60 ${70 + i * 46}C${260 + i * 22} ${-70 + i * 66} ${520 - i * 14} ${300 + i * 16} ${860 + i * 10} ${130 + i * 34}S1280 ${40 + i * 58} 1510 ${190 + i * 24}`);
 
-/** Structure of the stationf.co footer (identity, link groups, sites, newsletter, legal bar) in the TSUE colour. */
+/** Structure of the stationf.co footer (identity, link groups, sites, newsletter, legal bar) in the TSUE colour. On the homepage the aircraft lands on its logo. */
 export async function SiteFooter({ locale }: { locale: Locale }) {
   const t = getT(locale);
   const [{ contact, social }, custom] = await Promise.all([getSiteSettings(), getContentSection<FooterContent>("footer")]);
@@ -57,19 +54,11 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
     </ul>
   );
   return (
-    <footer data-loop="" className="on-dark relative overflow-hidden bg-brand-deep text-white">
-      <svg viewBox="0 0 1440 440" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full" fill="none" aria-hidden>
-        {FLOW.map((path, i) => (
-          <g key={path}>
-            <path d={path} stroke="#83c9f4" strokeOpacity="0.09" />
-            <path d={path} pathLength={100} stroke={i % 2 ? "#2589ff" : "#83c9f4"} strokeOpacity="0.55" strokeWidth="1.5" strokeDasharray="7 93" strokeLinecap="round" className="flow" style={{ animationDuration: `${15 + i * 3}s`, animationDelay: `${-i * 5}s` }} />
-          </g>
-        ))}
-      </svg>
-      <div className="mx-auto max-w-7xl relative px-4 pt-11 md:px-6 md:pt-14">
-        <div className="grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-[1.7fr_1fr_1fr_1fr_2fr]">
+    <footer className="on-dark relative overflow-hidden bg-brand-deep text-white">
+      <div className="mx-auto max-w-7xl relative px-4 pt-10 md:px-6 md:pt-12">
+        <div className="grid grid-cols-2 gap-x-8 gap-y-8 lg:grid-cols-[1.7fr_1fr_1fr_1fr_2fr]">
           <div className="col-span-2 lg:col-span-1">
-            <Wordmark tone="light" />
+            <Wordmark tone="light" landing />
             <p className="mt-4 max-w-[16rem] text-sm leading-relaxed text-white/75">{tr(custom?.text, locale) || t("meta.orgFull")}</p>
             <ul className="mt-4 space-y-2 text-sm text-white/75">
               {contact.address ? <li className="flex gap-2"><MapPin className="h-4 w-4 shrink-0" aria-hidden /> {contact.address}</li> : null}
@@ -83,13 +72,13 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
               </>
             ) : null}
           </div>
-          <nav aria-label={t("footer.explore")}>
+          <nav aria-label={t("footer.explore")} className="above">
             {group([[t("nav.startups"), "/startups", true], [t("nav.apply"), "/apply"], [t("nav.programs"), "/programs", true], [t("nav.academy"), "/academy"], [t("nav.research"), "/research"]])}
           </nav>
-          <nav aria-label={t("footer.community")}>
+          <nav aria-label={t("footer.community")} className="above">
             {group([[t("nav.events"), "/events", true], [t("nav.challenges"), "/competitions"], [t("nav.news"), "/news", true], [t("nav.mentors"), "/mentors"], [t("nav.investors"), "/investors"], [t("nav.partners"), "/partners"]])}
           </nav>
-          <nav aria-label={t("footer.center")} className="col-span-2 grid grid-cols-2 gap-x-8 gap-y-8 lg:col-span-1 lg:block lg:space-y-8">
+          <nav aria-label={t("footer.center")} className="above col-span-2 grid grid-cols-2 gap-x-8 gap-y-8 lg:col-span-1 lg:block lg:space-y-8">
             {group([[t("nav.about"), "/about", true], [t("nav.team"), "/team"], [t("nav.contact"), "/contact"]])}
             <div>
               <h2 className="text-[15px] font-bold">{t("footer.sites")}</h2>
@@ -104,7 +93,7 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
               </ul>
             </div>
           </nav>
-          <div className="col-span-2 lg:col-span-1">
+          <div className="above col-span-2 lg:col-span-1">
             <h2 className="text-[15px] font-bold">{t("footer.contacts")}</h2>
             <ul className="mt-2.5 flex flex-wrap gap-x-5 gap-y-2">
               <li><a href={`tel:${UNIVERSITY.phone.replace(/ /g, "")}`} className={link}><Phone className="h-4 w-4 shrink-0" aria-hidden /> {UNIVERSITY.phone}</a></li>
@@ -118,13 +107,12 @@ export async function SiteFooter({ locale }: { locale: Locale }) {
         </div>
       </div>
 
-      <div className="relative mx-auto mt-10 max-w-7xl px-4 pb-6 md:mt-12 md:px-6">
+      <div className="above mx-auto mt-8 max-w-7xl px-4 pb-5 md:mt-10 md:px-6">
         <div className="flex flex-col gap-4 border-t border-white/15 pt-5 text-[13px] text-white/70 lg:flex-row lg:items-center lg:justify-between">
           <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
             <Link href={L("/privacy")} className="draw">{t("nav.privacy")}</Link>
             <Link href={L("/terms")} className="draw">{t("nav.terms")}</Link>
             <MotionToggle className="draw inline-flex items-center gap-1.5" />
-            <LanguageSwitcher light />
           </div>
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
             <p>© {new Date().getFullYear()} TSUE STATION – {t("common.copyright").replace(/\.$/, "")}</p>

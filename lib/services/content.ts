@@ -2,6 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { publicDb } from "@/lib/db";
 import { ecosystemFallback } from "@/lib/ecosystem";
+import type { Locale } from "@/lib/i18n/config";
+import { getT, tr } from "@/lib/i18n/messages";
 import type { Category, Competition, CompetitionCriterion, CompetitionJuror, EcosystemOrganization, EventItem, Investor, Mentor, NewsItem, Partner, Program, Project } from "@/lib/types";
 
 /**
@@ -52,9 +54,13 @@ export const getCategories = cache(async () =>
   }, [] as Category[]),
 );
 
-export function categoryName(categories: Category[], code: string | null, locale: "uz" | "en" | "ru") {
+export function categoryName(categories: Category[], code: string | null, locale: Locale) {
   const c = categories.find((x) => x.code === code);
-  return c ? c[`name_${locale}`] || c.name_uz : null;
+  if (!c) return null;
+  // The table has names in three languages; the standard categories are translated in the dictionaries.
+  const t = getT(locale);
+  const own = (c as unknown as Record<string, string | undefined>)[`name_${locale}`];
+  return own || (t.has(`industries.${code}`) ? t(`industries.${code}`) : tr({ uz: c.name_uz, en: c.name_en, ru: c.name_ru }, locale));
 }
 
 export type ProjectFilters = {

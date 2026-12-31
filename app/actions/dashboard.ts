@@ -15,6 +15,7 @@ import type { ApplicationDraftInput } from "@/lib/validations/application";
 import type { UploadTarget } from "@/lib/storage";
 import { createLinkCode } from "@/lib/integrations/telegram";
 import { isTelegramEnabled } from "@/lib/env";
+import { locales } from "@/lib/i18n/config";
 import { APPLICANT_CATEGORIES } from "@/lib/constants";
 import { ServiceError } from "@/lib/services/errors";
 
@@ -82,7 +83,7 @@ const profileSchema = z.object({
   faculty: z.string().trim().max(300),
   department: z.string().trim().max(300),
   position: z.string().trim().max(300),
-  locale: z.enum(["uz", "en", "ru"]),
+  locale: z.enum(locales),
 });
 
 export async function updateProfileAction(_: unknown, form: FormData): Promise<ActionResult> {
@@ -90,7 +91,12 @@ export async function updateProfileAction(_: unknown, form: FormData): Promise<A
     const user = await requireUser();
     const v = profileSchema.parse(Object.fromEntries(form));
     // Only whitelisted, non-privileged columns. Roles are never editable here.
-    must(await adminDb().from("profiles").update({ ...v, applicant_category: v.applicant_category || null }).eq("id", user.id), "profile");
+    const values = { ...v, applicant_category: v.applicant_category || null };
+    const saved = await adminDb().from("profiles").update(values).eq("id", user.id);
+    // Until migration 20261231000003 is applied the column accepts uz, en and ru only: keep the rest of the profile.
+    if (saved.error?.code === "23514") {
+      must(await adminDb().from("profiles").update({ ...values, locale: undefined }).eq("id", user.id), "profile");
+    } else must(saved, "profile");
     revalidatePath("/[locale]/dashboard", "layout");
   }, "dashboard.profileSaved");
 }

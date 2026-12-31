@@ -10,8 +10,25 @@ export function formatDate(value: string | null | undefined, locale: Locale, opt
   if (!value) return "";
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return "";
-  return new Intl.DateTimeFormat(intlLocale[locale], { timeZone: "Asia/Tashkent", ...opts }).format(d);
+  const own = MONTHS[locale];
+  if (!own || !opts.month) return new Intl.DateTimeFormat(intlLocale[locale], { timeZone: "Asia/Tashkent", hourCycle: "h23", ...opts }).format(d);
+  const parts = Object.fromEntries(new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Tashkent", hourCycle: "h23", ...opts, month: "numeric" }).formatToParts(d).map((p) => [p.type, p.value]));
+  const month = own[opts.month === "short" ? 1 : 0].split(" ")[Number(parts.month) - 1];
+  const date = [opts.day === "2-digit" ? parts.day : parts.day && Number(parts.day), month, parts.year].filter(Boolean).join(" ");
+  return parts.hour ? `${date}, ${parts.hour}:${parts.minute}` : date;
 }
+
+/**
+ * Month names of the languages that browsers and servers do not reliably know. Taking them from Intl would print another
+ * language, or give the server and the browser different text.
+ */
+const MONTHS: Partial<Record<Locale, [string, string]>> = {
+  uz: ["yanvar fevral mart aprel may iyun iyul avgust sentabr oktabr noyabr dekabr", "yan fev mar apr may iyn iyl avg sen okt noy dek"],
+  kk: ["қаңтар ақпан наурыз сәуір мамыр маусым шілде тамыз қыркүйек қазан қараша желтоқсан", "қаң ақп нау сәу мам мау шіл там қыр қаз қар жел"],
+  ky: ["январь февраль март апрель май июнь июль август сентябрь октябрь ноябрь декабрь", "янв фев мар апр май июн июл авг сен окт ноя дек"],
+  tg: ["январи феврали марти апрели майи июни июли августи сентябри октябри ноябри декабри", "янв фев мар апр май июн июл авг сен окт ноя дек"],
+  kaa: ["yanvar fevral mart aprel may iyun iyul avgust sentyabr oktyabr noyabr dekabr", "yan fev mar apr may iyn iyl avg sen okt noy dek"],
+};
 
 export function formatDateTime(value: string | null | undefined, locale: Locale) {
   return formatDate(value, locale, { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });

@@ -6,6 +6,7 @@ import { audit } from "./audit";
 import { can } from "@/lib/auth/permissions";
 import type { FieldDef, ResourceDef } from "@/lib/admin/resources";
 import type { SessionUser } from "@/lib/types";
+import { localizedField } from "@/lib/i18n/config";
 import { slugify } from "@/lib/utils";
 import { IMAGE_TYPES } from "@/lib/constants";
 import { uploadPublicImage } from "@/lib/storage";
@@ -53,7 +54,7 @@ function withVirtual(def: ResourceDef, row: Row): Row {
   if (def.key !== "startups") return row;
   const localized = (value: unknown, fallback: unknown) => {
     const v = (value ?? {}) as Record<string, string>;
-    return v.uz || v.en || v.ru ? v : { uz: String(fallback ?? "") };
+    return Object.values(v).some(Boolean) ? v : { uz: String(fallback ?? "") };
   };
   return {
     ...row,
@@ -136,7 +137,7 @@ async function fieldValue(field: FieldDef, form: FormData, row: Row, errors: Rec
   switch (field.type) {
     case "i18n":
     case "i18n-textarea": {
-      const value = { uz: raw(`${field.name}.uz`).slice(0, 20000), en: raw(`${field.name}.en`).slice(0, 20000), ru: raw(`${field.name}.ru`).slice(0, 20000) };
+      const value = localizedField(form, field.name, 20000);
       if (field.required && !value.uz) return fail("validation.required");
       return value;
     }

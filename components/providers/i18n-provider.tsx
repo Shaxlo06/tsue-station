@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo } from "react";
-import { createT, type Messages, type TFunction } from "@/lib/i18n/messages";
+import { createT, type Messages, type TFunction } from "@/lib/i18n/translate";
 import type { Locale } from "@/lib/i18n/config";
 
 const I18nContext = createContext<{ locale: Locale; t: TFunction } | null>(null);

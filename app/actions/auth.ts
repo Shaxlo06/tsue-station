@@ -13,7 +13,7 @@ import { rateLimit } from "@/lib/security/rate-limit";
 import { runAction, type ActionResult } from "@/lib/actions";
 import { ServiceError } from "@/lib/services/errors";
 import { audit } from "@/lib/services/audit";
-import { isLocale, localePath, type Locale } from "@/lib/i18n/config";
+import { isLocale, localePath, stripLocale, type Locale } from "@/lib/i18n/config";
 
 const email = z.string().trim().toLowerCase().email("validation.email").max(200);
 const password = z.string().regex(PASSWORD_RULE, "validation.passwordWeak");
@@ -21,7 +21,7 @@ const password = z.string().regex(PASSWORD_RULE, "validation.passwordWeak");
 function safeNext(next: unknown, locale: Locale) {
   const v = typeof next === "string" ? next : "";
   const path = v.startsWith("/") && !v.startsWith("//") ? v : "/dashboard";
-  return localePath(locale, path.replace(/^\/(en|ru)(?=\/|$)/, "") || "/dashboard");
+  return localePath(locale, stripLocale(path) || "/dashboard");
 }
 
 function formLocale(form: FormData): Locale {

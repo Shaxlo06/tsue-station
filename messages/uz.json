@@ -1,6 +1,5 @@
 {
   "meta": {
-    "siteName": "TSUE STATION",
     "orgFull": "Toshkent davlat iqtisodiyot universiteti Inkubatsion markazi",
     "slogan": "G‘oyadan startap sari.",
     "description": "TSUE STATION — Toshkent davlat iqtisodiyot universiteti qoshida tashkil etilgan innovatsiya, tadbirkorlik va startaplarni rivojlantirish ekotizimi."
@@ -21,19 +20,13 @@
     "menu": "Menyu",
     "close": "Yopish",
     "language": "Til",
-    "incubation": "Inkubatsiya",
-    "acceleration": "Akseleratsiya",
     "research": "Ilmiy ishlanmalarni tijoratlashtirish",
-    "dual": "Dual ta’lim",
     "mentorship": "Mentorlik",
-    "investmentReadiness": "Investitsiyaga tayyorlash",
     "aboutCenter": "Markaz haqida",
     "team": "Jamoamiz",
     "mentors": "Mentorlar",
     "investors": "Investorlar",
     "partners": "Hamkorlar",
-    "infrastructure": "Infratuzilma",
-    "competitions": "Tanlovlar",
     "privacy": "Maxfiylik siyosati",
     "terms": "Foydalanish shartlari",
     "skip": "Asosiy kontentga o‘tish",
@@ -133,26 +126,19 @@
     "moreFilters": "Boshqa filtrlar"
   },
   "home": {
-    "heroLabel": "TDIU INKUBATSION MARKAZI",
     "heroTitle1": "G‘oyadan",
     "heroTitle2": "startap sari",
     "heroText": "TSUE STATION — Toshkent davlat iqtisodiyot universiteti qoshida tashkil etilgan innovatsiya, tadbirkorlik va startaplarni rivojlantirish ekotizimi.",
     "heroCta": "Ariza topshirish",
     "heroCta2": "Startaplarni ko‘rish",
     "heroCaption": "Toshkent davlat iqtisodiyot universiteti binosi",
-    "streamsTitle": "Har bir g‘oya uchun yangi imkoniyat",
-    "streamsText": "TSUE STATION to‘rt teng yo‘nalishda ishlaydi — har bir ishtirokchi o‘z loyihasi uchun mos yo‘lni topadi.",
     "featuredTitle": "TSUE STATION’da yaratilgan",
     "featuredText": "Universitet ekotizimida rivojlanayotgan startaplar bilan tanishing.",
-    "featuredAll": "Barcha loyihalarni ko‘rish",
     "featuredEmpty": "Tasdiqlangan va nashr etilgan loyihalar shu yerda paydo bo‘ladi.",
     "programsTitle": "Dasturlar",
     "programsText": "G‘oyadan Demo Day’gacha — loyihangiz bosqichiga mos dasturni tanlang.",
-    "programsAll": "Barcha dasturlarni ko‘rish",
-    "benefitsTitle": "TSUE STATION sizga nima beradi?",
     "lifecycleTitle": "G‘oyadan investitsiyagacha",
     "lifecycleText": "Olti bosqich, bitta yo‘l. Har birida jamoa keyingi pog‘onaga ko‘tariladi.",
-    "partnersTitle": "Hamkorlar",
     "partnersEmpty": "Rasmiy hamkorlik shartnomalari tasdiqlangach, hamkorlar shu yerda ko‘rsatiladi.",
     "eventsTitle": "Yaqin tadbirlar",
     "eventsEmpty": "Rejalashtirilgan tadbirlar e’lon qilingach, shu yerda ko‘rinadi.",
@@ -160,24 +146,19 @@
     "newsEmpty": "Yangiliklar e’lon qilingach, shu yerda ko‘rinadi.",
     "ctaTitle": "TSUE STATION’ga qo‘shiling",
     "ctaText": "O‘zingizga mos yo‘nalishni tanlang va arizangizni yuboring.",
-    "ctaContact": "Biz bilan bog‘lanish",
     "programsEmpty": "Dasturlar tasdiqlangach shu yerda e’lon qilinadi.",
     "opportunitiesTitle": "Imkoniyatlar",
     "opportunitiesText": "Hozir mavjud va rejalashtirilgan xizmatlar alohida belgilangan.",
     "challengesTitle": "Tanlovlar",
     "challengesText": "Faol va yaqinlashayotgan startap tanlovlari.",
-    "challengesEmpty": "Hozircha e’lon qilingan tanlov yo‘q.",
     "mentorsTitle": "Mentorlar va ekspertlar",
     "mentorsText": "Loyihalarga yo‘l ko‘rsatadigan mutaxassislar.",
-    "mentorsEmpty": "Mentorlar profillari tasdiqlangach shu yerda chiqadi.",
     "introTitle": "Universitetdagi g‘oya bozorga shu yerdan chiqadi.",
     "introText": "TSUE STATION talabalar, izlanuvchilar va xodimlarning loyihalarini mentorlik, ekspertiza, pilot sinov va investorlar bilan bog‘laydi. Ariza topshirishdan Demo Day’gacha — bitta platformada.",
     "introLink": "Markaz haqida",
     "firstTitle": "Bu yerda birinchi bo‘lib sizning startapingiz turishi mumkin.",
     "firstText": "Loyihalar ko‘rib chiqilib, tasdiqlangach shu yerda e’lon qilinadi.",
     "networkTitle": "Startap yolg‘iz o‘smaydi",
-    "networkText": "Loyihangiz atrofida kimlar borligini ko‘ring: yo‘nalishni tanlang.",
-    "networkCenter": "Sizning startapingiz",
     "orgsTitle": "O‘zbekiston startap ekotizimi",
     "orgsText": "Mamlakatda innovatsiya, tadbirkorlik va startaplarni qo‘llab-quvvatlaydigan tashkilotlar.",
     "orgsNote": "Ro‘yxat ma’lumot uchun berilgan va TSUE STATION bilan hamkorlikni anglatmaydi."
@@ -340,7 +321,7 @@
   },
   "eventTypes": {
     "startup_weekend": "Startup Weekend",
-    "hackathon": "Hakaton",
+    "hackathon": "Xakaton",
     "demo_day": "Demo Day",
     "masterclass": "Master-klass",
     "seminar": "Seminar",
@@ -389,7 +370,7 @@
     "partnersTitle": "Hamkorlar",
     "partnersText": "Davlat, biznes, ilmiy va xalqaro hamkorlarimiz.",
     "eventsTitle": "Tadbirlar",
-    "eventsText": "Hakatonlar, Demo Day, master-klasslar va investor uchrashuvlari.",
+    "eventsText": "Xakatonlar, Demo Day, master-klasslar va investor uchrashuvlari.",
     "eventsUpcoming": "Yaqinlashayotgan tadbirlar",
     "eventsPast": "O‘tgan tadbirlar",
     "competitionsTitle": "Tanlovlar",
@@ -444,22 +425,18 @@
     "loginToApply": "Ariza uchun kiring",
     "alreadyApplied": "Siz bu tanlovga allaqachon ariza topshirgansiz.",
     "academyTitle": "Startap akademiyasi",
-    "academyText": "Tadbirkorlik ko‘nikmalari uchun o‘quv dasturlari, masterklasslar va seminarlar.",
+    "academyText": "Tadbirkorlik ko‘nikmalari uchun o‘quv dasturlari, master-klasslar va seminarlar.",
     "academyPrograms": "O‘quv dasturlari",
-    "academyEvents": "Masterklasslar va seminarlar"
+    "academyEvents": "Master-klasslar va seminarlar"
   },
   "footer": {
-    "about": "TSUE STATION — G‘oyadan startap sari.",
     "explore": "Ekotizim",
     "community": "Hamjamiyat",
     "center": "Markaz",
     "newsletterTitle": "Yangiliklarga obuna bo‘ling",
-    "newsletterText": "Dasturlar, tanlovlar va tadbirlar haqida birinchilardan bo‘lib xabar oling.",
     "newsletterPlaceholder": "Elektron pochta",
-    "newsletterConsent": "Obuna bo‘lish orqali maxfiylik siyosatiga rozilik bildirasiz.",
     "subscribe": "Obuna bo‘lish",
     "subscribed": "Rahmat! Obuna qabul qilindi.",
-    "social": "Ijtimoiy tarmoqlar",
     "follow": "Bizni kuzating",
     "sites": "Saytlar",
     "university": "Universitet sayti",
@@ -490,8 +467,6 @@
     "required": "Ushbu maydon majburiy",
     "email": "To‘g‘ri elektron pochta kiriting",
     "phone": "To‘g‘ri telefon raqamini kiriting",
-    "min": "Kamida {n} ta belgi kiriting",
-    "max": "Ko‘pi bilan {n} ta belgi",
     "passwordMismatch": "Parollar mos kelmaydi",
     "passwordWeak": "Parol kamida 8 belgi, harf va raqamdan iborat bo‘lsin",
     "consent": "Davom etish uchun rozilik bering",
@@ -506,7 +481,7 @@
     "url": "To‘g‘ri havola kiriting",
     "imageSize": "Rasm hajmi 4 MB dan oshmasligi kerak",
     "imageHost": "Rasmni fayl sifatida yuklang: tashqi saytdagi rasm havolalari ishlamaydi",
-    "schemaOutdated": "Ma’lumotlar bazasi yangilanmagan: 20261230000001_station_platform.sql migratsiyasini qo‘llang."
+    "schemaOutdated": "Ma’lumotlar bazasi yangilanmagan: supabase/migrations papkasidagi so‘nggi migratsiyani qo‘llang."
   },
   "auth": {
     "loginTitle": "Kirish",
@@ -626,7 +601,7 @@
     "startApplication": "Ariza boshlash",
     "timeline": "Holat tarixi",
     "feedback": "Ekspert xulosalari",
-    "milestones": "Bosqichlar (milestones)",
+    "milestones": "Bosqichlar",
     "noMilestones": "Bosqichlar hali belgilanmagan.",
     "continueEdit": "Tahrirlashni davom ettirish",
     "withdraw": "Arizani qaytarib olish",
@@ -948,9 +923,6 @@
     "resultsPublished": "Natijalarni saytda ko‘rsatish",
     "completedAt": "Yakunlangan sana",
     "completedHint": "To‘ldirilsa, dastur “yakunlangan” deb hisoblanadi",
-    "nameUz": "Nomi (UZ)",
-    "nameEn": "Nomi (EN)",
-    "nameRu": "Nomi (RU)",
     "opportunitiesHint": "Faqat haqiqatda ko‘rsatilayotgan xizmatni “Mavjud” deb belgilang.",
     "mediaText": "Admin panel orqali yuklangan rasmlar",
     "uploadImage": "Rasm yuklash",
@@ -991,7 +963,11 @@
     "newImage": "Yangi rasm yuklash",
     "sectionText": "Matn",
     "linkLabel": "Havola nomi",
-    "linkUrl": "Manzil (/news yoki https://…)"
+    "linkUrl": "Manzil (/news yoki https://…)",
+    "translationHint": "Tarjimasi kiritilmagan tilda zaxira til matni ko‘rsatiladi. O‘zbekcha matn majburiy.",
+    "nameUz": "Nomi (UZ)",
+    "nameEn": "Nomi (EN)",
+    "nameRu": "Nomi (RU)"
   },
   "notifications": {
     "statusChanged": "Ariza holati o‘zgardi",
@@ -1079,6 +1055,10 @@
     "withdrawn": "Qaytarib olindi"
   },
   "network": {
+    "university": {
+      "title": "Universitet",
+      "text": "Barcha yo‘nalishlar bitta kampusda uchrashadi."
+    },
     "students": {
       "title": "Talabalar",
       "text": "G‘oya va birinchi jamoa shu yerdan boshlanadi."
@@ -1107,14 +1087,6 @@
       "title": "Investorlar",
       "text": "Tayyor loyihalar moliyalashtirish bilan bog‘lanadi."
     }
-  },
-  "marquee": {
-    "w1": "G‘oya",
-    "w2": "Prototip",
-    "w3": "MVP",
-    "w4": "Pilot",
-    "w5": "Demo Day",
-    "w6": "Investitsiya"
   },
   "ecosystem": {
     "categories": {
@@ -1154,10 +1126,6 @@
   },
   "showcase": {
     "previous": "Oldingi startap",
-    "next": "Keyingi startap",
-    "logo": "Logotip",
-    "name": "Nomi va sohasi",
-    "stage": "Rivojlanish bosqichi",
-    "site": "Veb-sayt"
+    "next": "Keyingi startap"
   }
 }

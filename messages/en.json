@@ -1,6 +1,5 @@
 {
   "meta": {
-    "siteName": "TSUE STATION",
     "orgFull": "Tashkent State University of Economics Incubation Center",
     "slogan": "Where Ideas Become Reality.",
     "description": "TSUE STATION is an innovation, entrepreneurship and startup development ecosystem established at Tashkent State University of Economics."
@@ -21,19 +20,13 @@
     "menu": "Menu",
     "close": "Close",
     "language": "Language",
-    "incubation": "Incubation",
-    "acceleration": "Acceleration",
     "research": "Research commercialization",
-    "dual": "Dual education",
     "mentorship": "Mentorship",
-    "investmentReadiness": "Investment readiness",
     "aboutCenter": "About the center",
     "team": "Our team",
     "mentors": "Mentors",
     "investors": "Investors",
     "partners": "Partners",
-    "infrastructure": "Infrastructure",
-    "competitions": "Competitions",
     "privacy": "Privacy policy",
     "terms": "Terms of use",
     "skip": "Skip to main content",
@@ -133,26 +126,19 @@
     "moreFilters": "More filters"
   },
   "home": {
-    "heroLabel": "TSUE INCUBATION CENTER",
     "heroTitle1": "From idea",
     "heroTitle2": "to startup",
     "heroText": "TSUE STATION is an innovation, entrepreneurship and startup development ecosystem established at Tashkent State University of Economics.",
     "heroCta": "Apply now",
     "heroCta2": "Explore startups",
     "heroCaption": "Tashkent State University of Economics building",
-    "streamsTitle": "A new opportunity for every idea",
-    "streamsText": "TSUE STATION runs four equal streams — every participant finds the right path for their project.",
     "featuredTitle": "Proudly built at TSUE STATION",
     "featuredText": "Meet the startups growing in our university ecosystem.",
-    "featuredAll": "View all projects",
     "featuredEmpty": "Approved and published projects will appear here.",
     "programsTitle": "Programs",
     "programsText": "From first idea to Demo Day: choose the program that fits your stage.",
-    "programsAll": "View all programs",
-    "benefitsTitle": "What does TSUE STATION give you?",
     "lifecycleTitle": "From idea to investment",
     "lifecycleText": "Six stages, one path. At each of them the team climbs to the next level.",
-    "partnersTitle": "Partners",
     "partnersEmpty": "Partners will be shown here once official agreements are approved.",
     "eventsTitle": "Upcoming events",
     "eventsEmpty": "Scheduled events will appear here once announced.",
@@ -160,24 +146,19 @@
     "newsEmpty": "News will appear here once published.",
     "ctaTitle": "Join TSUE STATION",
     "ctaText": "Choose the path that describes you and send your application.",
-    "ctaContact": "Contact us",
     "programsEmpty": "Programs will be announced here once they are approved.",
     "opportunitiesTitle": "Opportunities",
     "opportunitiesText": "Services available today and services still being planned are marked separately.",
     "challengesTitle": "Challenges and competitions",
     "challengesText": "Active and upcoming startup competitions.",
-    "challengesEmpty": "No competitions have been announced yet.",
     "mentorsTitle": "Mentors and experts",
     "mentorsText": "The professionals who guide our projects.",
-    "mentorsEmpty": "Mentor profiles will appear here once verified.",
     "introTitle": "Where a university idea starts its way to market.",
     "introText": "TSUE STATION connects projects by students, researchers and staff with mentoring, expert review, pilots and investors. From application to Demo Day, on one platform.",
     "introLink": "About the center",
     "firstTitle": "Yours could be the first startup on this wall.",
     "firstText": "Projects are published here once they have been reviewed and approved.",
     "networkTitle": "No startup grows alone",
-    "networkText": "See who stands around your project: pick a direction.",
-    "networkCenter": "Your startup",
     "orgsTitle": "Uzbekistan startup ecosystem",
     "orgsText": "Organizations that support innovation, entrepreneurship and startups across the country.",
     "orgsNote": "This list is for information and does not imply a partnership with TSUE STATION."
@@ -449,17 +430,13 @@
     "academyEvents": "Masterclasses and seminars"
   },
   "footer": {
-    "about": "TSUE STATION — Where Ideas Become Reality.",
     "explore": "Ecosystem",
     "community": "Community",
     "center": "Center",
     "newsletterTitle": "Subscribe to updates",
-    "newsletterText": "Be the first to hear about programs, competitions and events.",
     "newsletterPlaceholder": "Email address",
-    "newsletterConsent": "By subscribing you agree to the privacy policy.",
     "subscribe": "Subscribe",
     "subscribed": "Thank you! You are subscribed.",
-    "social": "Social media",
     "follow": "Follow us",
     "sites": "Sites",
     "university": "University website",
@@ -490,8 +467,6 @@
     "required": "This field is required",
     "email": "Enter a valid email",
     "phone": "Enter a valid phone number",
-    "min": "Enter at least {n} characters",
-    "max": "At most {n} characters",
     "passwordMismatch": "Passwords do not match",
     "passwordWeak": "Use at least 8 characters with letters and numbers",
     "consent": "Please give consent to continue",
@@ -506,7 +481,7 @@
     "url": "Enter a valid link",
     "imageSize": "The image must not exceed 4 MB",
     "imageHost": "Upload the image as a file: links to images on other sites are not supported",
-    "schemaOutdated": "The database is out of date: apply the migration 20261230000001_station_platform.sql."
+    "schemaOutdated": "The database is out of date: apply the latest migration from supabase/migrations."
   },
   "auth": {
     "loginTitle": "Log in",
@@ -948,9 +923,6 @@
     "resultsPublished": "Show results on the website",
     "completedAt": "Completed on",
     "completedHint": "When set, the program is counted as completed",
-    "nameUz": "Name (UZ)",
-    "nameEn": "Name (EN)",
-    "nameRu": "Name (RU)",
     "opportunitiesHint": "Mark a service “Available” only if it is already being provided.",
     "mediaText": "Images uploaded through the admin panel",
     "uploadImage": "Upload an image",
@@ -991,7 +963,11 @@
     "newImage": "Upload a new image",
     "sectionText": "Text",
     "linkLabel": "Link label",
-    "linkUrl": "Address (/news or https://…)"
+    "linkUrl": "Address (/news or https://…)",
+    "translationHint": "If a translation is empty, the fallback language is shown. The Uzbek text is required.",
+    "nameUz": "Name (UZ)",
+    "nameEn": "Name (EN)",
+    "nameRu": "Name (RU)"
   },
   "notifications": {
     "statusChanged": "Application status changed",
@@ -1079,6 +1055,10 @@
     "withdrawn": "Withdrawn"
   },
   "network": {
+    "university": {
+      "title": "University",
+      "text": "Every path meets on one campus."
+    },
     "students": {
       "title": "Students",
       "text": "Where the idea and the first team begin."
@@ -1107,14 +1087,6 @@
       "title": "Investors",
       "text": "Ready projects are connected with funding."
     }
-  },
-  "marquee": {
-    "w1": "Idea",
-    "w2": "Prototype",
-    "w3": "MVP",
-    "w4": "Pilot",
-    "w5": "Demo Day",
-    "w6": "Investment"
   },
   "ecosystem": {
     "categories": {
@@ -1154,10 +1126,6 @@
   },
   "showcase": {
     "previous": "Previous startup",
-    "next": "Next startup",
-    "logo": "Logo",
-    "name": "Name and industry",
-    "stage": "Development stage",
-    "site": "Website"
+    "next": "Next startup"
   }
 }

@@ -1,6 +1,6 @@
 import "server-only";
 import type { Metadata } from "next";
-import { isLocale, localePath, type Locale } from "./config";
+import { alternateLanguages, isLocale, localePath, type Locale } from "./config";
 import { getT } from "./messages";
 
 export async function resolveLocale(params: Promise<{ locale: string }>): Promise<Locale> {
@@ -14,7 +14,7 @@ export function pageMeta(locale: Locale, path: string, title: string, descriptio
   return {
     title,
     description: description || t("meta.description"),
-    alternates: { canonical: localePath(locale, path), languages: { uz: localePath("uz", path), en: localePath("en", path), ru: localePath("ru", path) } },
+    alternates: { canonical: localePath(locale, path), languages: alternateLanguages(path) },
     openGraph: { title: `${title} · TSUE STATION`, description: description || t("meta.description"), url: localePath(locale, path) },
   };
 }

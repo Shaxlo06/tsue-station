@@ -5,6 +5,7 @@ import { getT, tr } from "@/lib/i18n/messages";
 import type { Locale } from "@/lib/i18n/config";
 import { listEcosystem } from "@/lib/services/content";
 import { ECOSYSTEM_LOGOS } from "@/lib/ecosystem";
+import { ecosystemDescription } from "@/lib/ecosystem-i18n";
 import type { EcosystemOrganization } from "@/lib/types";
 import { safeExternalUrl } from "@/lib/utils";
 
@@ -42,7 +43,7 @@ export async function EcosystemSection({ locale }: { locale: Locale }) {
     return (
       <li key={o.id} className="shrink-0 px-6 md:px-9">
         {url ? (
-          <a href={url} target="_blank" rel="noopener noreferrer" tabIndex={copy ? -1 : undefined} title={tr(o.description, locale) || name} className={cls}>
+          <a href={url} target="_blank" rel="noopener noreferrer" tabIndex={copy ? -1 : undefined} title={ecosystemDescription(o.slug, o.description, locale) || name} className={cls}>
             {body}
             <span className="sr-only"> ({t("common.newTab")})</span>
           </a>
@@ -54,19 +55,19 @@ export async function EcosystemSection({ locale }: { locale: Locale }) {
   };
 
   return (
-    <section className="overflow-hidden bg-white py-14 md:py-20" aria-labelledby="ecosystem-title">
-      <Container>
+    <section data-orgs="" className="overflow-hidden bg-white py-9 md:py-12 lg:py-14" aria-labelledby="ecosystem-title">
+      <Container className="above">
         <h2 id="ecosystem-title" data-split="" className="display-lg">{t("home.orgsTitle")}</h2>
         <p data-reveal="" className="mt-3 max-w-xl text-[15px] text-muted md:text-base">{t("home.orgsText")}</p>
       </Container>
-      <div className="mt-6 space-y-2 md:mt-8 md:space-y-4">
+      <div className="above mt-4 space-y-1 md:mt-5 md:space-y-2">
         {rows.map((row, i) => (
           <div key={i} data-reveal={i ? "from-left" : "from-right"}><Marquee hold reverse={i === 1} seconds={row.length * (i ? 8.5 : 6.5)} className="marquee-fade" copy={<ul className="contents">{row.map((o) => item(o, true))}</ul>}>
             <ul className="contents">{row.map((o) => item(o))}</ul>
           </Marquee></div>
         ))}
       </div>
-      {orgs.some((o) => !o.is_confirmed_partner) ? <Container className="mt-6"><p className="text-[13px] text-muted">{t("home.orgsNote")}</p></Container> : null}
+      {orgs.some((o) => !o.is_confirmed_partner) ? <Container className="above mt-4"><p className="text-[13px] text-muted">{t("home.orgsNote")}</p></Container> : null}
     </section>
   );
 }

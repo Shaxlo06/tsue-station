@@ -1,17 +1,19 @@
 import type { Metadata, Viewport } from "next";
 import { notFound } from "next/navigation";
-import { Cabin, Fira_Sans } from "next/font/google";
+import localFont from "next/font/local";
 import { Toaster } from "sonner";
 import "../globals.css";
-import { isLocale, locales, localePath, type Locale } from "@/lib/i18n/config";
+import { alternateLanguages, htmlLang, isLocale, locales, localePath, type Locale } from "@/lib/i18n/config";
 import { getMessages, getT } from "@/lib/i18n/messages";
 import { I18nProvider } from "@/components/providers/i18n-provider";
 import { siteUrl } from "@/lib/env";
 
-// The text family of stationf.co (SIL Open Font License). It has no Cyrillic, so Russian falls through to Fira Sans.
-// adjustFontFallback is off: its Arial metric fallback contains Cyrillic and would win over it.
-const cabin = Cabin({ subsets: ["latin", "latin-ext"], variable: "--font-cabin", display: "swap", adjustFontFallback: false });
-const cabinCyrillic = Fira_Sans({ subsets: ["cyrillic"], weight: ["400", "500", "600", "700"], variable: "--font-cabin-cyr", display: "swap", preload: false, adjustFontFallback: false });
+// Geist (SIL Open Font License, app/fonts): the only candidate with every Latin and Cyrillic letter of the site. The files
+// are cut by scripts/make-fonts.py. adjustFontFallback is off: its Arial fallback would win over the families that follow.
+const latin = localFont({ src: "../fonts/geist-latin.woff2", weight: "400 700", variable: "--font-geist", display: "swap", adjustFontFallback: false });
+const cyrillic = localFont({ src: "../fonts/geist-cyrillic.woff2", weight: "400 700", variable: "--font-geist-cyrillic", display: "swap", preload: false, adjustFontFallback: false, declarations: [{ prop: "unicode-range", value: "U+0300-0304, U+0400-052F" }] });
+// Used by the Chinese pages only (see :lang(zh-Hans) in globals.css), so no other language downloads it.
+const chinese = localFont({ src: "../fonts/noto-sans-sc.woff2", weight: "400 700", variable: "--font-sc", display: "swap", preload: false, adjustFontFallback: false });
 
 // Every page depends on the session (header, dashboards) and on scheduled content visibility,
 // so pages render per request; data reads are de-duplicated per request with React cache().
@@ -30,8 +32,8 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
     title: { default: `TSUE STATION — ${t("meta.slogan")}`, template: "%s · TSUE STATION" },
     description: t("meta.description"),
     applicationName: "TSUE STATION",
-    alternates: { canonical: localePath(l, "/"), languages: { uz: "/", en: "/en", ru: "/ru" } },
-    openGraph: { type: "website", siteName: "TSUE STATION", locale: l, title: `TSUE STATION — ${t("meta.slogan")}`, description: t("meta.description"), images: [{ url: "/images/tsue-building.webp", width: 1094, height: 730, alt: t("home.heroCaption") }] },
+    alternates: { canonical: localePath(l, "/"), languages: alternateLanguages("/") },
+    openGraph: { type: "website", siteName: "TSUE STATION", locale: htmlLang[l], title: `TSUE STATION — ${t("meta.slogan")}`, description: t("meta.description"), images: [{ url: "/images/tsue-building.webp", width: 1094, height: 730, alt: t("home.heroCaption") }] },
     twitter: { card: "summary_large_image" },
     icons: {
       icon: [
@@ -52,7 +54,7 @@ export default async function LocaleLayout({ children, params }: { children: Rea
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
   return (
-    <html lang={locale === "uz" ? "uz-Latn" : locale} className={`${cabin.variable} ${cabinCyrillic.variable}`}>
+    <html lang={htmlLang[locale]} className={`${latin.variable} ${cyrillic.variable} ${chinese.variable}`}>
       <body className="min-h-screen bg-white">
         <I18nProvider locale={locale} messages={getMessages(locale)}>
           {children}

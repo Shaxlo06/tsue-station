@@ -2,8 +2,6 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
-import { HeroStage } from "@/components/motion/hero-stage";
-import { cn } from "@/lib/utils";
 
 type HeroText = { title1: string; title2: string; text: string; images: string[] };
 type Cta = { href: string; label: string };
@@ -19,59 +17,60 @@ function slideCss(n: number) {
   }).join("");
 }
 
-/** Every word rises out of its own mask; screen readers still get one plain sentence. */
-function Words({ text, from }: { text: string; from: number }) {
-  return text.split(" ").map((w, i) => (
-    <span key={i} className="word"><span style={{ "--d": `${(from + i) * 90}ms` } as React.CSSProperties}>{w}</span>{" "}</span>
+/** Letters rise out of a mask one by one, and later a light runs over them. The aircraft reads their places (data-ch). */
+function Letters({ text, from }: { text: string; from: number }) {
+  let i = from;
+  return text.split(" ").map((word, w) => (
+    <span key={w}>
+      {w ? " " : null}
+      <span className="hero-word">
+        {Array.from(word).map((ch, c) => <span key={c} data-ch="" className="hero-ch" style={{ "--i": i++ } as React.CSSProperties}>{ch}</span>)}
+      </span>
+    </span>
   ));
 }
 
 /**
- * The university behind, the Earth in front. The photograph is blurred beforehand (scripts/make-hero-photo.mjs) and moves
- * like a slow camera; the globe is a still picture until components/motion/hero-scene.ts replaces it with the real one.
- * Photographs set by the administrator take the place of the building, with the same blur and blue veil.
+ * The university behind, the headline in the middle, the aircraft of the logo around and between its letters
+ * (components/world/aircraft.ts). The photograph is blurred beforehand (scripts/make-hero-photo.mjs) and moves like a slow
+ * camera; photographs set by the administrator take its place with the same blur and blue veil.
  */
 export function Hero({ content, imageAlt, primary, secondary, scrollLabel }: { content: HeroText; imageAlt: string; primary: Cta; secondary: Cta; scrollLabel: string }) {
   const { images } = content;
   return (
-    <section data-hero="" data-loop="" className="hero on-dark relative isolate flex min-h-[max(600px,calc(100svh-3.5rem))] flex-col overflow-hidden text-white lg:min-h-[max(600px,calc(100svh-4.25rem))]" aria-labelledby="hero-title">
-      <div data-parallax="" className="hero-photo -z-20">
+    <section data-hero="" data-loop="" className="hero on-dark relative isolate grid place-items-center overflow-hidden text-white" aria-labelledby="hero-title">
+      <div className="hero-photo -z-20">
         {images.length ? (
           <>
             {images.length > 1 ? <style>{slideCss(images.length)}</style> : null}
             {images.map((src, i) => (
               <div key={src} className="absolute inset-0" style={i ? { opacity: 0, animation: `hero-slide-${i} ${images.length * SLIDE}s linear infinite` } : undefined}>
-                <Image src={src} alt={i ? "" : imageAlt} fill priority={i === 0} fetchPriority={i === 0 ? "high" : undefined} sizes="100vw" className="camera object-cover blur-[5px]" unoptimized={src.startsWith("/api/")} />
+                <Image src={src} alt={i ? "" : imageAlt} fill priority={i === 0} fetchPriority={i === 0 ? "high" : undefined} sizes="100vw" className="camera object-cover blur-[4px]" unoptimized={src.startsWith("/api/")} />
               </div>
             ))}
           </>
         ) : (
-          <Image src="/images/tsue-building-soft.webp" alt={imageAlt} fill priority fetchPriority="high" sizes="100vw" className="camera object-cover object-[50%_22%]" />
+          <Image src="/images/tsue-building-soft.webp" alt={imageAlt} fill priority fetchPriority="high" sizes="100vw" className="camera object-cover object-[50%_18%]" />
         )}
       </div>
-      <div className="hero-veil absolute inset-0 -z-20" aria-hidden />
-      <div className="hero-space absolute inset-0 -z-10" aria-hidden>
-        <div data-globe="" className="hero-globe">
-          <Image src="/globe/still.webp" alt="" fill sizes="(min-width: 1024px) 56vw, 108vw" loading="eager" />
-        </div>
-      </div>
-      <HeroStage />
+      <div className="hero-veil absolute inset-0 -z-10" aria-hidden />
+      <Image src="/scenes/aircraft.webp" alt="" width={300} height={300} className="hero-still" />
 
-      <div className="mx-auto flex w-full max-w-7xl flex-1 flex-col px-4 pt-9 pb-20 md:px-6 md:pt-14 lg:justify-center lg:py-14">
-        <h1 id="hero-title" className="display-xl max-w-[12em] uppercase">
+      <div className="mx-auto w-full max-w-5xl px-4 pb-16 pt-24 text-center md:px-6 md:pb-20 md:pt-28">
+        <h1 id="hero-title" className="display-xl uppercase">
           <span className="sr-only">{content.title1} {content.title2}</span>
-          <span aria-hidden>
-            <span className="block"><Words text={content.title1} from={0} /></span>
-            <span className="hero-ink block"><Words text={content.title2} from={2} /></span>
+          <span data-letters="" className="inline-block" aria-hidden>
+            <span className="block"><Letters text={content.title1} from={0} /></span>
+            <span className="hero-ink block"><Letters text={content.title2} from={content.title1.length} /></span>
           </span>
         </h1>
-        <p className="rise mt-4 max-w-[29rem] text-[15px] leading-relaxed text-white/90 md:text-[17px] lg:mt-6" style={{ "--d": "420ms" } as React.CSSProperties}>{content.text}</p>
-        <div className="rise mt-6 flex flex-wrap gap-3 lg:mt-8" style={{ "--d": "540ms" } as React.CSSProperties}>
+        <p className="rise mx-auto mt-5 max-w-[38rem] text-[15px] leading-relaxed text-white/90 md:mt-6 md:text-[17px]" style={{ "--d": "620ms" } as React.CSSProperties}>{content.text}</p>
+        <div className="rise mt-7 flex flex-wrap justify-center gap-3" style={{ "--d": "760ms" } as React.CSSProperties}>
           <Link data-magnetic="" href={primary.href} className={buttonVariants({ variant: "white", size: "lg" })}>{primary.label}</Link>
-          <Link data-magnetic="" href={secondary.href} className={cn(buttonVariants({ variant: "outline-light", size: "lg" }))}>{secondary.label}</Link>
+          <Link data-magnetic="" href={secondary.href} className={buttonVariants({ variant: "outline-light", size: "lg" })}>{secondary.label}</Link>
         </div>
       </div>
-      <a href="#intro" aria-label={scrollLabel} className="absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full p-2 transition-colors hover:text-accent">
+      <a href="#intro" aria-label={scrollLabel} className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full p-2 transition-colors hover:text-accent">
         <ArrowDown className="nudge h-5 w-5" strokeWidth={1.5} aria-hidden />
       </a>
     </section>

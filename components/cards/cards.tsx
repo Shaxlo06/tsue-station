@@ -97,7 +97,6 @@ export function ProgramCard({ program, locale, large }: { program: Program; loca
 export function EventCard({ event, locale }: { event: EventItem; locale: Locale }) {
   const t = getT(locale);
   const title = tr(event.title, locale);
-  const d = new Date(event.starts_at);
   return (
     <article className="group relative flex gap-5 border-t border-line py-6">
       <div className="w-20 shrink-0 text-center">
@@ -115,7 +114,7 @@ export function EventCard({ event, locale }: { event: EventItem; locale: Locale 
           </Link>
         </h3>
         <p className="mt-1 flex flex-wrap gap-x-4 text-sm text-muted">
-          <span>{d.toLocaleTimeString(locale === "uz" ? "uz-UZ" : locale, { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Tashkent" })}</span>
+          <span>{formatDate(event.starts_at, locale, { hour: "2-digit", minute: "2-digit" })}</span>
           {event.location ? (
             <span className="inline-flex items-center gap-1">
               <MapPin className="h-3.5 w-3.5" aria-hidden />

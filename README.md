@@ -49,7 +49,7 @@ empty states, sign-in is disabled and no demo data is shown.
 | `npm run lint` | ESLint |
 | `npm run typecheck` | TypeScript (`tsconfig.typecheck.json`, independent of generated `.next` types) |
 | `npm test` | Vitest: unit tests + SQL migration tests on embedded Postgres (PGlite) |
-| `npm run i18n:check` | Finds translation keys used in code but missing in `messages/*.json`, and uz/en/ru drift |
+| `npm run i18n:check` | Finds translation keys used in code but missing in `messages/*.json`, and drift between the eight languages |
 | `npm run check` | lint + typecheck + test + build |
 
 ## Structure
@@ -66,7 +66,7 @@ lib/db                    Supabase clients + in-memory demo database with the sa
 lib/auth                  session, roles → permissions
 supabase/migrations       schema, RLS, workflow functions, storage buckets
 supabase/full-setup.sql   all migrations in one repeatable file for the SQL Editor (npm run db:bundle)
-messages/{uz,en,ru}.json  all UI text
+messages/{uz,en,ru,zh-Hans,kk,ky,tg,kaa}.json  all UI text
 docs/                     architecture, database, deployment, Telegram integration
 ```
 

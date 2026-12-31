@@ -23,25 +23,29 @@ Production: https://tsue-station.uz (fallback host https://tsue-station.vercel.a
 
 ## Rules that are easy to break
 
-- Interface text goes into `messages/{uz,en,ru}.json` with identical keys (`npm run i18n:check`). Uzbek is the default
-  locale and has no URL prefix.
+- Interface text goes into `messages/{uz,en,ru,zh-Hans,kk,ky,tg,kaa}.json` with identical keys (`npm run i18n:check`). Uzbek is
+  the default locale and has no URL prefix. Client components import from `lib/i18n/translate.ts`, never `lib/i18n/messages.ts`
+  (all dictionaries). Uzbek Latin: ‘ in o‘/g‘, ’ for tutuq. Database texts are jsonb per locale and fall back (`fallbackLocales`).
 - Never invent statistics, achievements, partners, contacts or dates. Unapproved content stays a draft.
 - Startup cards: `components/cards/startup-card.tsx` is shared by the site and the admin preview. The external link must
   stay a sibling of the stretched card link, never a child of it.
 - Forms use `submitWithoutReset` (`components/forms/submit.ts`); a plain `action={...}` makes React wipe the user's input.
 - Admin CRUD is declarative: add fields in `lib/admin/resources.ts`. Every write checks permissions on the server
   (`lib/auth/permissions.ts`) in addition to RLS.
-- Motion: the list of what moves where is at the top of "motion" in `app/globals.css`; every section has its own idea, do not
-  reuse one for another. Three.js (`hero-scene.ts`), GSAP (`gsap.ts`) and Lenis are only ever loaded with `import()` after the
-  page is up. `.hero-globe` in globals.css alone decides where the globe stands; the scene reads it. After changing the scene,
-  capture `public/globe/still.webp` again (it is shown before and instead of WebGL). 2D scenes use `useCanvas`. Endless CSS
-  animations need `data-loop` (paused off screen); everything must stay readable with reduced motion, without JavaScript and
-  with the footer switch off.
-- `public/globe/` comes from `scripts/make-globe.mjs`, the blurred building photo from `scripts/make-hero-photo.mjs`.
+- Motion: overview at the top of "motion" in `app/globals.css`. GSAP, Lenis and three.js are only ever loaded with `import()` after
+  the page is up. Endless CSS animations need `data-loop` (paused off screen); everything must stay readable with reduced
+  motion, without JavaScript and with the footer switch off.
+- 3D (`components/world`): one renderer for the whole homepage. `world.ts` draws each miniature and copies it into its `[data-scene]`,
+  then draws the aircraft on the fixed layer. `aircraft.ts` plans the flight from elements of the page (`plan()`): a new section
+  gives it a point there. There is only ever one aircraft. Text blocks have the class `above`, so it flies behind them; none
+  of their parents may form a stacking context. Colours outside the palette belong in the 3D objects only.
+- After changing a scene take the stills again: `scripts/capture-scenes.mjs` (they replace WebGL where it cannot run).
+- Blurred building photo: `scripts/make-hero-photo.mjs`.
 - Organization logos: official files only, listed in `ECOSYSTEM_LOGOS` (`lib/ecosystem.ts`); an upload in the admin replaces them.
   Never redraw, recolour or generate one.
 - The public site shows no statistics counters. Homepage sections without published content are left out.
 - `ecosystem_organizations` are not partners unless `is_confirmed_partner` is set. `lib/ecosystem.ts` and the migration hold
   the same list (tested).
-- Type: Cabin, with Fira Sans for Cyrillic. Hero 32-60px, section titles 24-38px, text 14-16px. No black: `--ink` is navy.
+- Type: Geist (Latin and Cyrillic) and Noto Sans SC, both OFL, in `app/fonts`; after changing Chinese texts run
+  `scripts/make-fonts.py`, which subsets it. Hero 36-76px, section titles 26-42px, text 15-17px. No black: `--ink` is navy.
 - The Telegram webhook host is pinned in `scripts/setup-telegram-webhook.mjs`; it runs in `postbuild` on Vercel Production.

@@ -62,8 +62,8 @@ the SQL workflow functions so demo behaviour matches production.
 
 Uzbek is the default locale and unprefixed (`/startups`), English and Russian are `/en/...` and `/ru/...`.
 `proxy.ts` rewrites unprefixed paths to `/uz/...`, redirects `/uz/...` to the unprefixed URL and honours the
-`NEXT_LOCALE` cookie. All UI text lives in `messages/{uz,en,ru}.json`; CMS content is stored as
-`{ uz, en, ru }` JSON and falls back to Uzbek. `npm run i18n:check` and the Vitest parity test keep the three
+`NEXT_LOCALE` cookie. All UI text lives in `messages/{uz,en,ru,zh-Hans,kk,ky,tg,kaa}.json`; CMS content is stored as
+`per-locale` JSON and falls back to Uzbek. `npm run i18n:check` and the Vitest parity test keep the eight
 files in sync.
 
 ## Rendering & SEO

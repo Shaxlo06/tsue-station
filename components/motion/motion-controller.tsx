@@ -4,14 +4,30 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { RocketGlyph } from "./rocket-glyph";
 
-/** Lines of a heading rise one after another; the heading gets its plain text back afterwards. */
+/**
+ * How a heading appears; the heading gets its plain text back afterwards.
+ *   data-split=""       lines rise out of a mask        data-split="type"   typed letter by letter, once per visit
+ *   data-split="flip"   letters turn up like a board     data-split="focus"  words light up one after another
+ */
 async function splitIn(el: HTMLElement) {
   try {
     const { gsap, SplitText } = await import("./gsap");
     await document.fonts.ready;
-    const split = SplitText.create(el, { type: "lines", mask: "lines", aria: "none" });
+    const kind = el.dataset.split || "lines", once = `ts-typed:${el.textContent}`;
+    if (kind === "type" && sessionStorage.getItem(once)) return el.setAttribute("data-rv", "in");
+    const split = SplitText.create(el, { type: kind === "lines" ? "lines" : kind === "focus" ? "words" : "words,chars", mask: kind === "lines" ? "lines" : undefined, aria: "none" });
     el.setAttribute("data-rv", "in");
-    gsap.from(split.lines, { yPercent: 105, rotate: 2.5, transformOrigin: "0 100%", duration: 1, ease: "power4.out", stagger: 0.09, onComplete: () => split.revert() });
+    const onComplete = () => split.revert();
+    if (kind === "type") {
+      sessionStorage.setItem(once, "1");
+      gsap.fromTo(split.chars, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01, stagger: Math.min(0.034, 1.7 / split.chars.length), onComplete });
+    } else if (kind === "flip") {
+      gsap.from(split.chars, { yPercent: 60, rotateX: -95, transformPerspective: 500, transformOrigin: "50% 100%", autoAlpha: 0, duration: 0.7, ease: "power3.out", stagger: 0.018, onComplete });
+    } else if (kind === "focus") {
+      gsap.from(split.words, { opacity: 0.16, letterSpacing: "0.03em", duration: 0.6, ease: "power2.out", stagger: 0.09, onComplete });
+    } else {
+      gsap.from(split.lines, { yPercent: 105, duration: 0.9, ease: "power4.out", stagger: 0.08, onComplete });
+    }
   } catch {
     el.setAttribute("data-rv", "in");
   }

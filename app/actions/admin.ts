@@ -15,6 +15,7 @@ import { getResource } from "@/lib/admin/resources";
 import { ServiceError } from "@/lib/services/errors";
 import { deleteMedia, uploadMedia } from "@/lib/services/media";
 import { APPLICATION_STATUSES, FOOTER_LINK_SLOTS, OPPORTUNITIES, PROJECT_STAGES, ROLES, type ApplicationStatus, type ProjectStage, type Role } from "@/lib/constants";
+import { localizedField } from "@/lib/i18n/config";
 import { slugify } from "@/lib/utils";
 
 const revalidateAll = () => revalidatePath("/", "layout");
@@ -124,7 +125,7 @@ export async function saveCriterionAction(_: unknown, form: FormData): Promise<A
     await saveCriterion(actor, {
       id,
       code: String(form.get("code") ?? ""),
-      name: { uz: String(form.get("name.uz") ?? ""), en: String(form.get("name.en") ?? ""), ru: String(form.get("name.ru") ?? "") },
+      name: localizedField(form, "name"),
       max_points: Number(form.get("max_points")),
       sort_order: Number(form.get("sort_order") ?? 0),
       is_active: form.get("is_active") === "on",
@@ -219,7 +220,7 @@ export async function saveHeroAction(_: unknown, form: FormData): Promise<Action
   }, "admin.saved");
 }
 
-const i18nField = (form: FormData) => (k: string) => Object.fromEntries((["uz", "en", "ru"] as const).map((l) => [l, String(form.get(`${k}.${l}`) ?? "").trim().slice(0, 1000)]));
+const i18nField = (form: FormData) => (k: string) => localizedField(form, k);
 const sectionStatus = (form: FormData) => (form.get("status") === "published" ? "published" : "draft");
 
 /** Image addresses, one per line, plus an optional newly uploaded file. */

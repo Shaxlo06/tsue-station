@@ -1,23 +1,23 @@
 "use client";
 
-import { useState } from "react";
 import { useI18n } from "@/components/providers/i18n-provider";
 import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { AdminForm } from "./admin-forms";
 import { broadcastAction, saveCriterionAction, saveFooterAction, saveHeroAction, saveIntroAction, saveOpportunitiesAction, saveSettingsAction } from "@/app/actions/admin";
 import { FOOTER_LINK_SLOTS, OPPORTUNITIES, ROLES } from "@/lib/constants";
-import { locales } from "@/lib/i18n/config";
+import { localeNames, locales } from "@/lib/i18n/config";
+import { LocaleTabs } from "./locale-tabs";
 
 export function CriterionForm({ c }: { c?: { id: string; code: string; name: Record<string, string>; max_points: number; sort_order: number; is_active: boolean } }) {
   const { t } = useI18n();
   return (
-    <AdminForm action={saveCriterionAction} className="grid items-end gap-2 md:grid-cols-[120px_1fr_1fr_1fr_80px_70px_auto_auto]" reset={!c}>
+    <AdminForm action={saveCriterionAction} className="grid items-end gap-2 sm:grid-cols-2 md:grid-cols-5" reset={!c}>
       {({ pending }) => (
         <>
           {c ? <input type="hidden" name="id" value={c.id} /> : null}
           <Field label="Code" htmlFor={`cc-${c?.id ?? "new"}`}><Input id={`cc-${c?.id ?? "new"}`} name="code" defaultValue={c?.code} required pattern="[a-z0-9_]{2,40}" /></Field>
-          {locales.map((l) => <Field key={l} label={`${t("admin.criterionName")} (${l})`} htmlFor={`cn-${l}-${c?.id ?? "new"}`}><Input id={`cn-${l}-${c?.id ?? "new"}`} name={`name.${l}`} defaultValue={c?.name?.[l]} required={l === "uz"} /></Field>)}
+          {locales.map((l) => <Field key={l} label={`${t("admin.criterionName")} (${localeNames[l]})`} htmlFor={`cn-${l}-${c?.id ?? "new"}`}><Input id={`cn-${l}-${c?.id ?? "new"}`} name={`name.${l}`} defaultValue={c?.name?.[l]} required={l === "uz"} /></Field>)}
           <Field label={t("admin.maxPoints")} htmlFor={`cm-${c?.id ?? "new"}`}><Input id={`cm-${c?.id ?? "new"}`} name="max_points" type="number" min={1} max={100} defaultValue={c?.max_points ?? 10} /></Field>
           <Field label="#" htmlFor={`co-${c?.id ?? "new"}`}><Input id={`co-${c?.id ?? "new"}`} name="sort_order" type="number" min={0} defaultValue={c?.sort_order ?? 100} /></Field>
           <label className="flex items-center gap-1 pb-3 text-xs"><Checkbox name="is_active" defaultChecked={c?.is_active ?? true} />{t("admin.active")}</label>
@@ -84,27 +84,23 @@ export function OpportunitiesForm({ values }: { values: Record<string, string> }
 type I18n = Record<string, string>;
 type SectionField = { name: string; label: string; rows?: number };
 
-/** Texts in three languages, photographs and the publication status of a homepage section. */
+/** Texts in every language, photographs and the publication status of a homepage section. */
 function SectionForm({ id, action, fields, values, images, status }: { id: string; action: typeof saveHeroAction; fields: SectionField[]; values: Record<string, I18n | undefined>; images: string[]; status: string }) {
   const { t } = useI18n();
-  const [tab, setTab] = useState<(typeof locales)[number]>("uz");
   return (
     <AdminForm action={action} className="space-y-4">
       {({ pending }) => (
         <>
           <p className="text-xs text-muted">{t("admin.heroHint")}</p>
-          <div role="tablist" className="inline-flex rounded-full border border-line p-1">
-            {locales.map((l) => <button key={l} type="button" role="tab" aria-selected={tab === l} onClick={() => setTab(l)} className={`rounded-full px-4 py-1 text-xs font-semibold uppercase ${tab === l ? "bg-ink text-white" : "text-muted"}`}>{l}</button>)}
-          </div>
-          {locales.map((l) => (
-            <div key={l} hidden={tab !== l} className="space-y-3">
-              {fields.map((f) => (
-                <Field key={f.name} label={`${f.label} (${l})`} htmlFor={`${id}-${f.name}-${l}`}>
+          <LocaleTabs hint filled={(l) => fields.some((f) => Boolean(values[f.name]?.[l]))}>
+            {(l) =>
+              fields.map((f) => (
+                <Field key={f.name} label={`${f.label} (${localeNames[l]})`} htmlFor={`${id}-${f.name}-${l}`}>
                   {f.rows ? <Textarea id={`${id}-${f.name}-${l}`} name={`${f.name}.${l}`} rows={f.rows} maxLength={1000} defaultValue={values[f.name]?.[l] ?? ""} /> : <Input id={`${id}-${f.name}-${l}`} name={`${f.name}.${l}`} maxLength={200} defaultValue={values[f.name]?.[l] ?? ""} />}
                 </Field>
-              ))}
-            </div>
-          ))}
+              ))
+            }
+          </LocaleTabs>
           <Field label={t("admin.sectionImages")} htmlFor={`${id}-images`} hint={t("admin.sectionImagesHint")}><Textarea key={images.join()} id={`${id}-images`} name="images" rows={3} defaultValue={images.join("\n")} /></Field>
           <Field label={t("admin.newImage")} htmlFor={`${id}-file`} hint={t("admin.uploadHint")}><Input key={images.length} id={`${id}-file`} name="file" type="file" accept="image/png,image/jpeg,image/webp" /></Field>
           <Field label={t("common.status")} htmlFor={`${id}-status`}><Select id={`${id}-status`} name="status" defaultValue={status}><option value="draft">{t("contentStatus.draft")}</option><option value="published">{t("contentStatus.published")}</option></Select></Field>
@@ -129,20 +125,22 @@ export function IntroForm({ content, status }: { content: { title?: I18n; text?:
 
 export function FooterForm({ content }: { content: { text?: I18n; links?: { label: I18n; url: string }[] } }) {
   const { t } = useI18n();
+  const slots = Array.from({ length: FOOTER_LINK_SLOTS }, (_, i) => i);
   return (
     <AdminForm action={saveFooterAction} className="space-y-4">
       {({ pending }) => (
         <>
-          <div className="grid gap-3 md:grid-cols-3">
-            {locales.map((l) => <Field key={l} label={`${t("admin.sectionText")} (${l})`} htmlFor={`ft-text-${l}`}><Textarea id={`ft-text-${l}`} name={`text.${l}`} rows={2} maxLength={1000} defaultValue={content.text?.[l] ?? ""} /></Field>)}
+          <LocaleTabs hint filled={(l) => Boolean(content.text?.[l] || content.links?.some((x) => x.label[l]))}>
+            {(l) => (
+              <>
+                <Field label={`${t("admin.sectionText")} (${localeNames[l]})`} htmlFor={`ft-text-${l}`}><Textarea id={`ft-text-${l}`} name={`text.${l}`} rows={2} maxLength={1000} defaultValue={content.text?.[l] ?? ""} /></Field>
+                <div className="grid gap-3 md:grid-cols-3">{slots.map((i) => <Field key={i} label={`${t("admin.linkLabel")} ${i + 1} (${localeNames[l]})`} htmlFor={`ft-${i}-${l}`}><Input id={`ft-${i}-${l}`} name={`link${i}.${l}`} maxLength={80} defaultValue={content.links?.[i]?.label[l] ?? ""} /></Field>)}</div>
+              </>
+            )}
+          </LocaleTabs>
+          <div className="grid gap-3 border-t border-line pt-3 md:grid-cols-3">
+            {slots.map((i) => <Field key={i} label={`${t("admin.linkUrl")} ${i + 1}`} htmlFor={`ft-${i}-url`}><Input id={`ft-${i}-url`} name={`link${i}.url`} maxLength={500} defaultValue={content.links?.[i]?.url ?? ""} /></Field>)}
           </div>
-          {Array.from({ length: FOOTER_LINK_SLOTS }, (_, i) => (
-            <fieldset key={i} className="grid gap-2 border-t border-line pt-3 md:grid-cols-[1fr_1fr_1fr_1.5fr]">
-              <legend className="sr-only">{`${t("admin.linkLabel")} ${i + 1}`}</legend>
-              {locales.map((l) => <Field key={l} label={`${t("admin.linkLabel")} (${l})`} htmlFor={`ft-${i}-${l}`}><Input id={`ft-${i}-${l}`} name={`link${i}.${l}`} maxLength={80} defaultValue={content.links?.[i]?.label[l] ?? ""} /></Field>)}
-              <Field label={t("admin.linkUrl")} htmlFor={`ft-${i}-url`}><Input id={`ft-${i}-url`} name={`link${i}.url`} maxLength={500} defaultValue={content.links?.[i]?.url ?? ""} /></Field>
-            </fieldset>
-          ))}
           <Button type="submit" disabled={pending}>{t("common.save")}</Button>
         </>
       )}

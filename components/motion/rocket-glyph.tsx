@@ -1,4 +1,4 @@
-/** The rocket of the TSUE STATION logo in small, flying along +x. The hero has it in three dimensions (hero-scene.ts). */
+/** The rocket of the TSUE STATION logo in small, flying along +x. The homepage has it in three dimensions (world/aircraft.ts). */
 export function RocketGlyph({ className }: { className?: string }) {
   return (
     <g className={className}>

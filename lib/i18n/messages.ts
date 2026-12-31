@@ -1,47 +1,23 @@
 import uz from "@/messages/uz.json";
 import en from "@/messages/en.json";
 import ru from "@/messages/ru.json";
+import zhHans from "@/messages/zh-Hans.json";
+import kk from "@/messages/kk.json";
+import ky from "@/messages/ky.json";
+import tg from "@/messages/tg.json";
+import kaa from "@/messages/kaa.json";
 import type { Locale } from "./config";
+import { createT, type Messages, type TFunction } from "./translate";
 
-export type Messages = typeof uz;
-const all: Record<Locale, Messages> = { uz, en: en as Messages, ru: ru as Messages };
+export { createT, tr, type I18nText, type Messages, type TFunction } from "./translate";
+
+// Holds every dictionary: never import this file from a client component, use "./translate" there.
+const all: Record<Locale, Messages> = { uz, en, ru, "zh-Hans": zhHans, kk, ky, tg, kaa };
 
 export function getMessages(locale: Locale): Messages {
   return all[locale] ?? all.uz;
 }
 
-type Vars = Record<string, string | number>;
-
-function lookup(messages: unknown, key: string): unknown {
-  return key.split(".").reduce<unknown>((acc, part) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[part] : undefined), messages);
-}
-
-export type TFunction = ((key: string, vars?: Vars) => string) & { list: (key: string) => string[]; has: (key: string) => boolean };
-
-/** Create a translator. Falls back to Uzbek, then to the key itself (never throws). */
-export function createT(messages: Messages): TFunction {
-  const t = ((key: string, vars?: Vars) => {
-    let value = lookup(messages, key);
-    if (typeof value !== "string") value = lookup(all.uz, key);
-    if (typeof value !== "string") return key;
-    return vars ? value.replace(/\{(\w+)\}/g, (_, k: string) => String(vars[k] ?? `{${k}}`)) : value;
-  }) as TFunction;
-  t.list = (key: string) => {
-    const value = lookup(messages, key) ?? lookup(all.uz, key);
-    return Array.isArray(value) ? (value as string[]) : [];
-  };
-  t.has = (key: string) => typeof lookup(messages, key) === "string";
-  return t;
-}
-
 export function getT(locale: Locale): TFunction {
-  return createT(getMessages(locale));
-}
-
-/** Multilingual CMS value: { uz, en, ru }. Falls back to Uzbek. */
-export type I18nText = Partial<Record<Locale, string>> | null | undefined;
-export function tr(value: I18nText | string, locale: Locale): string {
-  if (!value) return "";
-  if (typeof value === "string") return value;
-  return value[locale]?.trim() || value.uz?.trim() || value.en?.trim() || value.ru?.trim() || "";
+  return createT(getMessages(locale), all.uz);
 }

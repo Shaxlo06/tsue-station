@@ -1,6 +1,7 @@
 import "server-only";
 import { adminDb } from "@/lib/db";
 import { isTelegramEnabled } from "@/lib/env";
+import type { Locale } from "@/lib/i18n/config";
 import { getT } from "@/lib/i18n/messages";
 import { renderNotification } from "./notifications";
 import type { NotificationRow } from "@/lib/types";
@@ -21,7 +22,7 @@ export async function dispatchOutbox(limit = 50) {
   let failed = 0;
   for (const item of (data ?? []) as OutboxRow[]) {
     const { data: profile } = await db.from("profiles").select("locale").eq("id", item.profile_id).maybeSingle();
-    const t = getT(((profile as { locale?: "uz" | "en" | "ru" } | null)?.locale ?? "uz") as "uz");
+    const t = getT((profile as { locale?: Locale } | null)?.locale ?? "uz");
     const text = renderNotification({ type: item.payload.type, data: item.payload.data ?? {} } as NotificationRow, t);
     try {
       const res = await fetch(`https://api.telegram.org/bot${process.env.TELEGRAM_BOT_TOKEN}/sendMessage`, {

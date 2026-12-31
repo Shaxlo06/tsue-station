@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import { StartupPreview } from "./startup-preview";
 import type { FieldDef } from "@/lib/admin/resources";
 import type { ActionResult } from "@/lib/actions";
-import { localePath, locales } from "@/lib/i18n/config";
+import { LocaleTabList } from "./locale-tabs";
+import { localeNames, localePath, locales, type Locale } from "@/lib/i18n/config";
 
 type Row = Record<string, unknown>;
 
@@ -31,7 +32,7 @@ export function ResourceForm({ resource, fields, row, action, projects, relation
   const { t, locale } = useI18n();
   const router = useRouter();
   const [state, formAction, pending] = useActionState(action, null);
-  const [tab, setTab] = useState<(typeof locales)[number]>("uz");
+  const [tab, setTab] = useState<Locale>("uz");
   useEffect(() => {
     if (!state) return;
     if (state.ok) {
@@ -49,10 +50,9 @@ export function ResourceForm({ resource, fields, row, action, projects, relation
     <form ref={formRef} action={formAction} onSubmit={submitWithoutReset(formAction)} className="space-y-5" encType="multipart/form-data" data-resource={resource}>
       {resource === "startups" ? <StartupPreview formRef={formRef} locale={tab} /> : null}
       {hasI18n ? (
-        <div role="tablist" aria-label={t("nav.language")} className="inline-flex rounded-full border border-line p-1">
-          {locales.map((l) => (
-            <button key={l} type="button" role="tab" aria-selected={tab === l} onClick={() => setTab(l)} className={`rounded-full px-4 py-1 text-xs font-semibold uppercase ${tab === l ? "bg-ink text-white" : "text-muted"}`}>{l}</button>
-          ))}
+        <div className="space-y-2">
+          <LocaleTabList tab={tab} onChange={setTab} filled={(l) => fields.some((f) => f.type.startsWith("i18n") && Boolean((row?.[f.name] as Record<string, string> | null)?.[l]))} />
+          <p className="text-xs text-muted">{t("admin.translationHint")}</p>
         </div>
       ) : null}
       <div className="grid gap-4 md:grid-cols-2">
@@ -70,7 +70,7 @@ export function ResourceForm({ resource, fields, row, action, projects, relation
                 <div key={f.name} className={cls}>
                   {locales.map((l) => (
                     <div key={l} hidden={tab !== l}>
-                      <Field label={<>{label} <span className="text-xs uppercase text-muted">({l})</span></>} htmlFor={`${id}-${l}`} required={f.required && l === "uz"} error={l === "uz" ? fe(f.name) : undefined} hint={hint(f)}>
+                      <Field label={<>{label} <span className="text-xs text-muted">({localeNames[l]})</span></>} htmlFor={`${id}-${l}`} required={f.required && l === "uz"} error={l === "uz" ? fe(f.name) : undefined} hint={hint(f)}>
                         {f.type === "i18n" ? <Input id={`${id}-${l}`} name={`${f.name}.${l}`} defaultValue={obj[l] ?? ""} /> : <Textarea id={`${id}-${l}`} name={`${f.name}.${l}`} rows={f.name === "short_description" ? 3 : 6} defaultValue={obj[l] ?? ""} />}
                       </Field>
                     </div>

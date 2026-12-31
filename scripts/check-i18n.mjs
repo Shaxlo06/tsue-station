@@ -1,11 +1,11 @@
 // Lists translation keys used as string literals in t("...") calls that are missing from messages/uz.json,
-// and keys whose structure differs between uz/en/ru.
+// and keys whose structure differs between the languages.
 import fs from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
 const load = (l) => JSON.parse(fs.readFileSync(path.join(root, "messages", `${l}.json`), "utf8"));
-const msgs = { uz: load("uz"), en: load("en"), ru: load("ru") };
+const locales = fs.readdirSync(path.join(root, "messages")).map((f) => f.replace(".json", ""));
 const flat = (o, p = "", out = {}) => {
   for (const [k, v] of Object.entries(o)) {
     const key = p ? `${p}.${k}` : k;
@@ -14,7 +14,7 @@ const flat = (o, p = "", out = {}) => {
   }
   return out;
 };
-const F = { uz: flat(msgs.uz), en: flat(msgs.en), ru: flat(msgs.ru) };
+const F = Object.fromEntries(locales.map((l) => [l, flat(load(l))]));
 const has = (key) => key in F.uz || Object.keys(F.uz).some((k) => k.startsWith(key + "."));
 
 const files = [];
@@ -44,10 +44,14 @@ for (const f of files) {
   }
 }
 const parity = [];
-for (const l of ["en", "ru"]) {
+const vars = (v) => (String(v).match(/\{\w+\}/g) ?? []).sort().join();
+for (const l of locales) {
   for (const k of Object.keys(F.uz)) if (!(k in F[l])) parity.push(`${l} missing ${k}`);
+  for (const k of Object.keys(F.uz)) if (k in F[l] && vars(F[l][k]) !== vars(F.uz[k])) parity.push(`${l} other placeholders in ${k}`);
   for (const k of Object.keys(F[l])) if (!(k in F.uz)) parity.push(`${l} extra ${k}`);
 }
+// Uzbek and Karakalpak Latin: o‘ g‘ take U+2018, the tutuq belgisi is U+2019; nothing else may stand in for them.
+for (const l of ["uz", "kaa"]) for (const [k, v] of Object.entries(F[l])) if (/['`ʻʼ´]|[oOgG]’(?=[a-z])/.test(String(v))) parity.push(`${l} apostrophe in ${k}`);
 console.log(`missing (${missing.size}):`);
 for (const [k, f] of [...missing].sort()) console.log(`  ${k}  <- ${f}`);
 console.log(`parity issues (${parity.length})`);

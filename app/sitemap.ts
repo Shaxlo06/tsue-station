@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
 import { siteUrl } from "@/lib/env";
 import { listCompetitions, listEvents, listMentors, listNews, listPrograms, listProjects } from "@/lib/services/content";
-import { locales, localePath } from "@/lib/i18n/config";
+import { alternateLanguages, localePath } from "@/lib/i18n/config";
 
 export const dynamic = "force-dynamic";
 
@@ -19,6 +19,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
   return [...staticPaths, ...dynamicPaths].map((path) => ({
     url: `${base}${localePath("uz", path)}`,
-    alternates: { languages: Object.fromEntries(locales.map((l) => [l, `${base}${localePath(l, path)}`])) },
+    alternates: { languages: alternateLanguages(path, base) },
   }));
 }
